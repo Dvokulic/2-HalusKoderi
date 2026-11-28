@@ -6,8 +6,20 @@ Bez API kľúča (mock) beží deterministická náhradná logika.
 
 from __future__ import annotations
 
+import json
+import random
+from functools import lru_cache
+from pathlib import Path
+
 from .llm import LLM
 from .pripady import akcia, norm
+
+HLASKY = Path(__file__).resolve().parent.parent / "web" / "texty" / "hlasky.json"
+
+
+@lru_cache(maxsize=1)
+def _hlasky() -> dict:
+    return json.loads(HLASKY.read_text(encoding="utf-8")) if HLASKY.exists() else {}
 
 # ------------------------------------------------------------------ pacient
 
@@ -25,6 +37,10 @@ def _pacient_kontext(p: dict) -> str:
     pac = p["pacient"]
     riadky = [f"Si: {pac['meno']} (typ: {pac['typ']})", f"Úvod: {pac['uvod']}", "Karta:"]
     riadky += [f"- {k}" for k in pac["karta"]]
+    if p.get("povaha"):
+        riadky.append(f"Povaha: {p['povaha']}")
+    if p.get("nevie"):
+        riadky.append(f"Nevieš: {', '.join(p['nevie'])}")
     riadky.append("Tvoje odpovede:")
     for o in p["otazky"]:
         klame = " (KLAMEŠ)" if o.get("klame") else ""
@@ -53,7 +69,9 @@ def odpoved_pacienta(p: dict, text: str, llm: LLM | None = None) -> dict:
             najlepsia, zhoda = o, z
     if najlepsia:
         return {"odpoved": najlepsia["odpoved"], "otazka_id": najlepsia["id"]}
-    return {"odpoved": "Prepáčte, pán doktor, tomu nerozumiem. Na to si nespomínam.", "otazka_id": None}
+    nevie = _hlasky().get("pacient_nevie", {})
+    hlasky_typu = nevie.get(p["pacient"]["typ"]) or nevie.get("iny") or ["Prepáčte, pán doktor, tomu nerozumiem."]
+    return {"odpoved": random.choice(hlasky_typu), "otazka_id": None}
 
 
 # ------------------------------------------------------------------ tím doktorov

@@ -64,9 +64,12 @@ def vykonaj(a: Akcia):
         typ, z = akcia(p, a.id)
     except KeyError as e:
         raise HTTPException(404, str(e)) from e
+    sprievod = p.get("sprievod_reakcie", {}).get(a.id)
     if typ == "otazka":
-        return {"typ": typ, "id": a.id, "text": z["odpoved"], "nazov": z["otazka"], "cena": 0, "cas": cas_akcie(p, a.id)}
-    return {"typ": typ, "id": a.id, "text": z["vysledok"], "nazov": z["nazov"], "cena": z["cena"], "cas": cas_akcie(p, a.id)}
+        return {"typ": typ, "id": a.id, "text": z["odpoved"], "nazov": z["otazka"], "cena": 0,
+                "cas": cas_akcie(p, a.id), "sprievod": sprievod}
+    return {"typ": typ, "id": a.id, "text": z["vysledok"], "nazov": z["nazov"], "cena": z["cena"],
+            "cas": cas_akcie(p, a.id), "sprievod": sprievod}
 
 
 class VolnaOtazka(BaseModel):
@@ -76,7 +79,10 @@ class VolnaOtazka(BaseModel):
 
 @app.post("/api/otazka")
 def volna_otazka(o: VolnaOtazka):
-    return ai.odpoved_pacienta(_p(o.pacient), o.text, llm)
+    p = _p(o.pacient)
+    out = ai.odpoved_pacienta(p, o.text, llm)
+    out["sprievod"] = p.get("sprievod_reakcie", {}).get(out.get("otazka_id"))
+    return out
 
 
 class Porada(BaseModel):

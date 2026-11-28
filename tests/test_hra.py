@@ -83,6 +83,61 @@ def test_prop_je_volitelne():
     assert "prop" not in vp["vysetrenia"][0]
 
 
+def test_povaha_a_nevie_v_prompte_pacienta():
+    p = pripady.pacient("pacientka-unava")
+    ctx = ai._pacient_kontext(p)
+    assert p["povaha"] in ctx
+    assert p["nevie"][0] in ctx
+
+
+def test_mock_odpoved_neviem_pouziva_hlasky():
+    p = pripady.pacient("pacientka-unava")
+    out = ai.odpoved_pacienta(p, "Aký je najobľúbenejší film vesmírneho piráta?")
+    hlasky_typu = ai._hlasky()["pacient_nevie"]["clovek"]
+    assert out["odpoved"] in hlasky_typu
+    assert out["otazka_id"] is None
+
+
+def test_sprievod_reakcia_cez_api(klient):
+    p = pripady.pacient("pacientka-unava")
+    reakcie = p.get("sprievod_reakcie", {})
+    aid = next(iter(reakcie))
+    r = klient.post("/api/akcia", json={"pacient": "pacientka-unava", "id": aid}).json()
+    assert r["sprievod"] == reakcie[aid]
+    volna_id = next((o["id"] for o in p["otazky"] + p["vysetrenia"] if o["id"] not in reakcie), None)
+    if volna_id:
+        r2 = klient.post("/api/akcia", json={"pacient": "pacientka-unava", "id": volna_id}).json()
+        assert r2["sprievod"] is None
+
+
+def _ciele_na_mape() -> set[str]:
+    koren = pripady.PRIECINOK.parent.parent
+    mapa = json.loads((koren / "web" / "mapa" / "nemocnica.json").read_text(encoding="utf-8"))
+
+    def objekty(layers):
+        out = []
+        for l in layers:
+            if l.get("type") == "objectgroup":
+                out += l.get("objects", [])
+            if "layers" in l:
+                out += objekty(l["layers"])
+        return out
+
+    return {p["value"] for o in objekty(mapa["layers"]) for p in o.get("properties", []) if p["name"] == "ciel"}
+
+
+def test_prop_sedi_s_mapou_a_hlaskami():
+    koren = pripady.PRIECINOK.parent.parent
+    hlasky = json.loads((koren / "web" / "texty" / "hlasky.json").read_text(encoding="utf-8"))
+    pristroje = set(hlasky.get("pristroje", {})) - {"_info"}
+    ciele = _ciele_na_mape()
+    for p in vsetky().values():
+        for v in p["vysetrenia"]:
+            if "prop" in v:
+                assert v["prop"] in ciele, f"{p['id']}: prop {v['prop']!r} nie je na mape"
+                assert v["prop"] in pristroje, f"{p['id']}: prop {v['prop']!r} chýba v hlasky.json → pristroje"
+
+
 def test_data_ai_ma_prednost_pred_pacientom(tmp_path, monkeypatch):
     pac_dir, ai_dir = tmp_path / "pacienti", tmp_path / "ai"
     pac_dir.mkdir()

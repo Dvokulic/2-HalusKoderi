@@ -51,6 +51,9 @@ Každý mení **len svoje súbory**. Spoločné (`HRA*.md`, `PLAN.md`, `TIM.md`,
 ```json
 {"id", "nazov", "domena", "cas_limit": 120,
  "pacient": {"meno", "typ": "clovek|server|rozvadzac|ucet|...", "uvod", "karta": [..], "sprievod"},
+ "povaha": "1-2 vety, ako pacient rozpráva (voliteľné, do promptu AI pacienta)",
+ "nevie": ["veci, ktoré pacient nevie (voliteľné, do promptu AI pacienta)"],
+ "sprievod_reakcie": {"id otázky alebo vyšetrenia": "hláška sprievodu hneď po tej akcii (voliteľné)"},
  "otazky": [{"id", "otazka", "odpoved", "klame": false}],
  "vysetrenia": [{"id", "nazov", "miestnost": "vysetrovna|archiv", "prop": "termokamera", "cena", "cas", "popis", "vysledok", "falosna_stopa": false}],
  "optimalny_postup": ["id", ...],
@@ -64,8 +67,8 @@ Každý mení **len svoje súbory**. Spoločné (`HRA*.md`, `PLAN.md`, `TIM.md`,
 |---|---|---|
 | `GET /api/pacienti` | | `[{id, nazov, domena, typ, meno}]` |
 | `GET /api/pacient/{id}` | | verejný pohľad (bez odpovedí, výsledkov a pravdy) + `super` (popis, istota) + `cas_limit`, `urovne_rady`; vyšetrenia obsahujú aj voliteľné `prop` (názov prístroja na mape) |
-| `POST /api/akcia` | `{pacient, id}` | `{typ, id, nazov, text, cena, cas}` |
-| `POST /api/otazka` | `{pacient, text}` | `{odpoved, otazka_id}` |
+| `POST /api/akcia` | `{pacient, id}` | `{typ, id, nazov, text, cena, cas, sprievod}` (`sprievod` = hláška z `sprievod_reakcie` alebo `null`) |
+| `POST /api/otazka` | `{pacient, text}` | `{odpoved, otazka_id, sprievod}` (`sprievod` podľa `otazka_id`, inak `null`) |
 | `POST /api/tim` | `{pacient, doktor, videne, hypoteza, uroven 1-3, nalez?}` – `nalez` = voliteľné id akcie z inventára (musí byť vo `videne`, inak 400; neexistujúce 404), doktor komentuje práve ten výsledok | `{doktor, rada, uroven, nalez, cas, trest}` (`nalez` = id alebo `null`) |
 | `POST /api/diagnoza` | `{pacient, text, akcie, rady:[úrovne], cas, hrac}` | `{spravne, pravda, ty, super, optimum, ...}` |
 | `GET /api/rebricek`, `/api/statistiky` | | top 20, % ľudia/AI/s tímom/bez tímu |
