@@ -18,7 +18,7 @@ Repozitár: https://github.com/Dvokulic/2-HalusKoderi · Devpost: `2 - HalušKó
  backend a AI       pacienti a texty     engine (Phaser)     grafika a mapa
    └──────────── Commit + Sync každých 20–30 min (skill odovzdanie) ────────────┘
 ```
-Každý mení **len svoje súbory**. Spoločné (`HRA*.md`, `PLAN.md`, `TIM.md`, `requirements.txt`) mení Dávid.
+Každý mení **len svoje súbory**. Spoločné (`HRA*.md`, `PLAN.md`, `TIM.md`, `AGENTS.md`, `CLAUDE.md`, `requirements.txt`) mení Dávid.
 
 ## 🚀 Ako začať (každý, cca 10 minút)
 1. **GitHub:** pošli Dávidovi svoje **GitHub meno** → príde ti pozvánka e-mailom → **prijmi ju** (bez nej nemôžeš pushovať).
