@@ -66,7 +66,7 @@ Každý mení **len svoje súbory**. Spoločné (`HRA*.md`, `PLAN.md`, `TIM.md`,
 | `GET /api/pacient/{id}` | | verejný pohľad (bez odpovedí, výsledkov a pravdy) + `super` (popis, istota) + `cas_limit`, `urovne_rady` |
 | `POST /api/akcia` | `{pacient, id}` | `{typ, id, nazov, text, cena, cas}` |
 | `POST /api/otazka` | `{pacient, text}` | `{odpoved, otazka_id}` |
-| `POST /api/tim` | `{pacient, doktor, videne, hypoteza, uroven 1-3}` (+ čoskoro `nalez`) | `{doktor, rada, uroven, cas, trest}` |
+| `POST /api/tim` | `{pacient, doktor, videne, hypoteza, uroven 1-3, nalez?}` – `nalez` = voliteľné id akcie z inventára (musí byť vo `videne`, inak 400; neexistujúce 404), doktor komentuje práve ten výsledok | `{doktor, rada, uroven, nalez, cas, trest}` (`nalez` = id alebo `null`) |
 | `POST /api/diagnoza` | `{pacient, text, akcie, rady:[úrovne], cas, hrac}` | `{spravne, pravda, ty, super, optimum, ...}` |
 | `GET /api/rebricek`, `/api/statistiky` | | top 20, % ľudia/AI/s tímom/bez tímu |
 

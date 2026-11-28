@@ -131,3 +131,40 @@ def test_super_rieši_krok_po_kroku():
     assert [c.get("id") for c in cesta[:-1]] == p["optimalny_postup"][:2]
     assert cesta[-1]["akcia"] == "diagnoza" and cesta[-1]["spravne"]
     assert cena_postupu(p, p["optimalny_postup"]) > 0
+
+
+# ---------------------------------------------------------------- ukáž nález doktorovi
+class ZachytLLM:
+    """Falošný model (mock=False), ktorý si zapamätá prompt."""
+    mock = False
+
+    def __init__(self):
+        self.prompty = []
+
+    def json(self, rola, system, user, temperature=0.3):
+        self.prompty.append(system + "\n" + user)
+        return {"rada": "ok"}
+
+
+def test_nalez_je_v_prompte_bez_pravdy():
+    for p in vsetky().values():
+        for v in p["vysetrenia"]:
+            llm = ZachytLLM()
+            out = ai.rada_timu(p, "skeptik", [v["id"]], "", 2, llm, nalez=v["id"])
+            prompt = llm.prompty[-1]
+            assert out["nalez"] == v["id"]
+            assert "NÁLEZ, KTORÝ TI DOKTOR UKAZUJE" in prompt and v["vysledok"] in prompt
+            assert p["pravda"]["pricina"] not in prompt
+            assert p["pravda"]["falosna_stopa"] not in prompt
+
+
+def test_nalez_cez_api(klient):
+    p = next(iter(vsetky().values()))
+    v = p["vysetrenia"][0]["id"]
+    r = klient.post("/api/tim", json={"pacient": p["id"], "doktor": "detektiv", "videne": [v], "nalez": v})
+    assert r.status_code == 200 and r.json()["nalez"] == v and r.json()["rada"]
+    # nález mimo inventára alebo neexistujúci
+    assert klient.post("/api/tim", json={"pacient": p["id"], "doktor": "detektiv", "videne": [], "nalez": v}).status_code == 400
+    assert klient.post("/api/tim", json={"pacient": p["id"], "doktor": "detektiv", "videne": ["xx"], "nalez": "xx"}).status_code == 404
+    # bez nálezu funguje ako predtým
+    assert klient.post("/api/tim", json={"pacient": p["id"], "doktor": "detektiv"}).json()["nalez"] is None

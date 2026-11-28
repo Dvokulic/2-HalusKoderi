@@ -110,8 +110,18 @@ def _zistene(p: dict, videne: list[str]) -> str:
     return "\n".join(riadky) or "(zatiaľ nič)"
 
 
+NALEZ_POKYN = ("Doktor ti ukazuje KONKRÉTNY NÁLEZ (nižšie). Komentuj predovšetkým jeho: čo znamená, "
+               "či je podozrivý alebo môže byť falošnou stopou a ako súvisí s ostatnými faktami.")
+
+
+def _nazov_nalezu(p: dict, nalez: str) -> str:
+    typ, z = akcia(p, nalez)
+    return z["otazka"] if typ == "otazka" else z["nazov"]
+
+
 def rada_timu(p: dict, doktor: str, videne: list[str], hypoteza: str = "", uroven: int = 2,
-              llm: LLM | None = None) -> dict:
+              llm: LLM | None = None, nalez: str | None = None) -> dict:
+    """Rada doktora z tímu. `nalez` = id akcie z inventára, ktorú má doktor okomentovať."""
     meno, rola = TIM[doktor]
     uroven = uroven if uroven in UROVNE_POKYN else 2
     llm = llm or LLM()
@@ -121,12 +131,17 @@ def rada_timu(p: dict, doktor: str, videne: list[str], hypoteza: str = "", urove
         user = (f"PACIENT: {pac['meno']}\nÚVOD: {pac['uvod']}\nKARTA: {'; '.join(pac['karta'])}\n"
                 f"SPRIEVOD: {pac.get('sprievod', '')}\n\nZISTENÉ FAKTY:\n{_zistene(p, videne)}\n\n"
                 f"DOSTUPNÉ VYŠETRENIA: {dostupne}\n\nAKTUÁLNA HYPOTÉZA DOKTORA: {hypoteza or '(nemá)'}")
+        system = f"{rola}\n{UROVNE_POKYN[uroven]}\n{TIM_SPOLOCNE}"
+        if nalez:
+            user += f"\n\nNÁLEZ, KTORÝ TI DOKTOR UKAZUJE:\n{_zistene(p, [nalez])}"
+            system = f"{rola}\n{NALEZ_POKYN}\n{UROVNE_POKYN[uroven]}\n{TIM_SPOLOCNE}"
         try:
-            out = llm.json("tim", f"{rola}\n{UROVNE_POKYN[uroven]}\n{TIM_SPOLOCNE}", user, 0.4)
-            return {"doktor": meno, "rada": out.get("rada", "…"), "uroven": uroven}
+            out = llm.json("tim", system, user, 0.4)
+            return {"doktor": meno, "rada": out.get("rada", "…"), "uroven": uroven, "nalez": nalez}
         except Exception:  # noqa: BLE001
             pass
-    return {"doktor": meno, "rada": MOCK_RADY[doktor] + MOCK_DOPLNOK[uroven], "uroven": uroven}
+    uvod = f"K nálezu „{_nazov_nalezu(p, nalez)}“: " if nalez else ""
+    return {"doktor": meno, "rada": uvod + MOCK_RADY[doktor] + MOCK_DOPLNOK[uroven], "uroven": uroven, "nalez": nalez}
 
 
 # ------------------------------------------------------------------ sudca diagnózy

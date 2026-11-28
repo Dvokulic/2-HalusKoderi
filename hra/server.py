@@ -85,6 +85,7 @@ class Porada(BaseModel):
     videne: list[str] = []
     hypoteza: str = ""
     uroven: int = 2
+    nalez: str | None = None  # id akcie z inventára (musí byť vo `videne`), ktorú má doktor okomentovať
 
 
 @app.post("/api/tim")
@@ -93,8 +94,17 @@ def porada(r: Porada):
         raise HTTPException(404, "Neznámy doktor")
     if r.uroven not in UROVNE_RADY:
         raise HTTPException(400, "Úroveň porady musí byť 1, 2 alebo 3")
+    p = _p(r.pacient)
+    if r.nalez:
+        try:
+            akcia(p, r.nalez)
+        except KeyError as e:
+            raise HTTPException(404, str(e)) from e
+        if r.nalez not in r.videne:
+            raise HTTPException(400, "Nález musí byť v inventári (vo `videne`)")
     _, cas, body = UROVNE_RADY[r.uroven]
-    return {**ai.rada_timu(_p(r.pacient), r.doktor, r.videne, r.hypoteza, r.uroven, llm), "cas": cas, "trest": body}
+    return {**ai.rada_timu(p, r.doktor, r.videne, r.hypoteza, r.uroven, llm, nalez=r.nalez or None),
+            "cas": cas, "trest": body}
 
 
 class Diagnoza(BaseModel):
