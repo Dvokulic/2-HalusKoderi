@@ -1,8 +1,11 @@
 const TRANSITIONS_URL = "/static/mapa/prechody.json";
 const PATIENT_ROOM_URL = "/static/mapa/ambulancia.json";
+const PATIENT_ART_URL = "/static/grafika/patients/manifest.json";
 
-async function createFixedRoomGame({ patient, examinations, openInteraction, chooseRoom, chooseChairAction, isDialogOpen }) {
-  const [mapData, patientRoomData] = await Promise.all([TRANSITIONS_URL, PATIENT_ROOM_URL].map((url) => api(url)));
+async function createFixedRoomGame({ patientId, patient, examinations, openInteraction, chooseRoom, chooseChairAction, isDialogOpen }) {
+  const [mapData, patientRoomData, patientArt] = await Promise.all([
+    api(TRANSITIONS_URL), api(PATIENT_ROOM_URL), api(PATIENT_ART_URL).catch(() => null),
+  ]);
   const readProperties = (object) => Object.fromEntries((object.properties ?? []).map(({ name, value }) => [name, value]));
   const readObjects = (layer) => mapData.layers.find(({ name }) => name === layer).objects
     .map((object) => ({ ...object, ...readProperties(object) }));
@@ -24,6 +27,8 @@ async function createFixedRoomGame({ patient, examinations, openInteraction, cho
   const walkFrames = Object.fromEntries(Object.entries(walk.directions)
     .map(([direction, frames]) => [direction, frames.map((path) => textureKey(path, walkManifestUrl))]));
   const { doctor: doctorIntro, patient: patientIntro } = patientRoomData.consultationIntro;
+  const illustration = patientArt?.patients?.[patientId];
+  const illustrationKey = illustration?.image ? textureKey(illustration.image, PATIENT_ART_URL) : null;
   const seatedTexture = textureKey(doctorIntro.seatedPose, PATIENT_ROOM_URL);
   const entrance = patientRoomData.dvere.find(({ id }) => id === patientIntro.entryDoorId);
   const entranceFrames = entrance.snimkyOtvorenia.map((path) => textureKey(path, PATIENT_ROOM_URL));
@@ -45,7 +50,7 @@ async function createFixedRoomGame({ patient, examinations, openInteraction, cho
   let doctorEntering = true;
   let doctorSeated = false;
   let patientEntering = false;
-  let patientSprite, patientDoor, arrivalMessage;
+  let patientSprite, patientIllustration, patientDoor, arrivalMessage;
   const patientPosition = { ...patientIntro.spawn };
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
@@ -85,7 +90,7 @@ async function createFixedRoomGame({ patient, examinations, openInteraction, cho
 
   function showRoom(m, playerStart) {
     roomObjects?.destroy();
-    patientSprite = patientDoor = arrivalMessage = null;
+    patientSprite = patientIllustration = patientDoor = arrivalMessage = null;
     currentRoom = m;
     roomObjects = scene.add.container();
     interactions = [];
@@ -113,13 +118,25 @@ async function createFixedRoomGame({ patient, examinations, openInteraction, cho
   }
 
   function addPatient() {
+    const hasIllustration = illustrationKey && scene.textures.exists(illustrationKey);
+    const consultationSpot = hasIllustration && illustration.placement === "floor"
+      ? patientIntro.route.at(-1) ?? patientIntro.seat : patientIntro.seat;
     patientSprite = scene.add.text(patientPosition.x, patientPosition.y, patientAvatar(patient.typ), {
       fontSize: "56px",
-    }).setOrigin(0.5, 1).setVisible(patientArrived || patientEntering);
+    }).setOrigin(0.5, 1).setVisible(patientEntering || (patientArrived && !hasIllustration));
     patientDoor = addImage(entrance.pozicia.x, entrance.pozicia.y,
       entranceFrames[patientEntering ? entranceFrames.length - 1 : 0]);
     roomObjects.add(patientSprite);
-    interactions.push({ ...patientIntro.seat, label: "Talk to the patient",
+    if (hasIllustration) {
+      const { width, height, anchor } = illustration;
+      // Cap wider artwork so its footprint fits the approach to the chair.
+      const scale = Math.min(0.77, 165 / width);
+      patientIllustration = addImage(consultationSpot.x, consultationSpot.y, illustrationKey)
+        .setOrigin(anchor.x / width, anchor.y / height)
+        .setDisplaySize(width * scale, height * scale)
+        .setVisible(patientArrived);
+    }
+    interactions.push({ ...consultationSpot, label: "Talk to the patient",
       prompt: gameCopy.vyzvy?.pacient, target: "ambulancia", available: () => patientArrived });
     arrivalMessage = scene.add.text(720, 82, "", { color: "#fff", fontSize: "24px",
       backgroundColor: "#14232d", padding: { x: 10, y: 8 },
@@ -156,9 +173,10 @@ async function createFixedRoomGame({ patient, examinations, openInteraction, cho
         onUpdate: () => patientSprite?.setPosition(patientPosition.x, patientPosition.y),
         onComplete: () => {
           Object.assign(patientPosition, patientIntro.seat);
-          patientSprite?.setPosition(patientPosition.x, patientPosition.y);
           patientArrived = true;
           patientEntering = false;
+          patientSprite?.setPosition(patientPosition.x, patientPosition.y).setVisible(!patientIllustration);
+          patientIllustration?.setVisible(true);
           showArrivalMessage(pickCopy(gameCopy.prichod?.sadol, "The patient is seated and ready."));
           const message = arrivalMessage;
           scene.time.delayedCall(1500, () => { if (message?.scene) message.setVisible(false); });

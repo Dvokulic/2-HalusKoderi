@@ -148,6 +148,7 @@
     await loadGameCopy();
     await baseStartGame(patientId);
     roomGame = await createFixedRoomGame({
+      patientId,
       patient: S.p.pacient,
       examinations: S.p.vysetrenia,
       openInteraction,
