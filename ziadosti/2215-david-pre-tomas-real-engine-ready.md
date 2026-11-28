@@ -1,7 +1,7 @@
 # Real engine is ready to swap in
 
 - From: David · To: Tomas · Time: 22:15
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -26,3 +26,7 @@ runs on a small hand-made 4-disease fallback model (`engine/model_data.py`) sinc
 exist yet - it'll switch to his real data automatically the moment all 4 files are there, no code change on your side.
 
 ## Answer (written by the recipient)
+
+Activated the Bayesian engine as the FastAPI default in `[Tomas] changed: activate the Bayesian diagnostic engine`.
+Integration tests verify the clinician findings loop, urgent interview stops, and resuming a case stored by the
+mock. The engine uses its built-in model until the four model files are available.

@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from engine import mock as mock_engine
+from engine import core as core_engine
 
 from .security import COOKIE_NAME, SESSION_SECONDS, hash_password, hash_token, verify_password
 from .storage import Storage
@@ -75,7 +75,7 @@ def localized_state(row, language: Language | None):
     return state
 
 
-def create_app(db_path: Path | str | None = None, *, engine=mock_engine) -> FastAPI:
+def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> FastAPI:
     storage = Storage(Path(db_path or os.getenv("HOSPITAL_DB_PATH") or ROOT / "app" / "app.db"))
 
     def engine_result(state):

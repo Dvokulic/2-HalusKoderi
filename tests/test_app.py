@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 from app.security import COOKIE_NAME
-from engine import core, model_data
+from engine import mock, model_data
 
 
 def register(client, email="patient@example.test", role="patient", lang="sk"):
@@ -17,7 +17,7 @@ def register(client, email="patient@example.test", role="patient", lang="sk"):
 
 def test_authenticated_interview_history_and_share(tmp_path):
     db_path = tmp_path / "demo.db"
-    app = create_app(db_path)
+    app = create_app(db_path, engine=mock)
     with TestClient(app) as patient, TestClient(app) as doctor:
         assert patient.post("/api/sessions").status_code == 401
         registration = register(patient)
@@ -62,7 +62,7 @@ def test_authenticated_interview_history_and_share(tmp_path):
 
 
 def test_synthetic_red_flag_stops_questions_and_hides_routine_result(tmp_path):
-    app = create_app(tmp_path / "demo.db")
+    app = create_app(tmp_path / "demo.db", engine=mock)
     with TestClient(app) as patient, TestClient(app) as stranger:
         register(patient, lang="en")
         register(stranger, "stranger@example.test")
@@ -83,7 +83,7 @@ def test_synthetic_red_flag_stops_questions_and_hides_routine_result(tmp_path):
 
 def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp_path, monkeypatch):
     monkeypatch.setattr(model_data, "DATA_DIR", tmp_path / "missing-model")
-    app = create_app(tmp_path / "demo.db", engine=core)
+    app = create_app(tmp_path / "demo.db")
     with TestClient(app) as patient, TestClient(app) as doctor:
         register(patient, lang="en")
         register(doctor, "doctor@example.test", role="doctor", lang="en")
@@ -94,6 +94,7 @@ def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp
         report_path = f"/api/doctor/case/{code}"
         before = doctor.get(report_path).json()
         assert before["profile"] == {"age": 0}
+        assert not before.get("mock")
 
         response = doctor.post(report_path + "/findings", json={"evidence_id": "fever", "value": True})
         assert response.status_code == 200, response.text
@@ -114,3 +115,28 @@ def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp
         assert patient.get(path + "/result").json() == urgent
         assert patient.get("/api/history").json()[0]["question"] is None
         assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409
+
+
+def test_interview_started_with_mock_can_resume_with_default_engine(tmp_path, monkeypatch):
+    monkeypatch.setattr(model_data, "DATA_DIR", tmp_path / "missing-model")
+    db_path = tmp_path / "demo.db"
+    with TestClient(create_app(db_path, engine=mock)) as patient:
+        register(patient, lang="en")
+        case = patient.post("/api/sessions", json={"age": 32}).json()
+        path = f"/api/sessions/{case['session_id']}"
+        response = patient.post(path + "/answer", json={"evidence_id": "fever", "value": True})
+        assert response.status_code == 200
+        token = patient.cookies[COOKIE_NAME]
+
+    with TestClient(create_app(db_path)) as patient:
+        patient.cookies.set(COOKIE_NAME, token)
+        history = patient.get("/api/history").json()[0]
+        assert history["session_id"] == case["session_id"]
+        assert history["timeline"][0]["evidence_id"] == "fever"
+        question = history["question"]
+        assert question["id"] != "fever"
+        response = patient.post(path + "/answer", json={"evidence_id": question["id"], "value": None})
+        assert response.status_code == 200
+        assert response.json()["progress"]["answered"] == 2
+        result = patient.get(path + "/result").json()
+        assert result["top"] and not result.get("mock")
