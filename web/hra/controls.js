@@ -7,6 +7,10 @@
   const sceneContent = $("#scena");
   const dialogue = $(".dialog");
   const notebook = $(".zapisnik");
+  const findings = $("#zapisnik");
+  const logTab = $("#medical-log-tab");
+  const logCount = $("#medical-log-count");
+  const logDetails = $("#medical-log-details");
   const gameError = $("#game-error");
   const emptyNotebook = document.createElement("p");
   emptyNotebook.className = "empty-notebook male";
@@ -60,6 +64,8 @@
   const appendFinding = pridajNalez;
   pridajNalez = (type, title, text) => {
     appendFinding(type, title, text);
+    findings.append(findings.firstElementChild);
+    logCount.textContent = findings.childElementCount;
     findingNotice.textContent = pickCopy(gameCopy.zapisnik?.novy_nalez, "New entry: {nazov}", { nazov: title });
   };
 
@@ -73,7 +79,15 @@
     const isNotebook = roomId === "zapisnik";
     stationFilter = filter;
     if (!isNotebook) renderRoom(roomId);
-    $("#dialog-heading").textContent = filter?.label ?? getRoomName(roomId);
+    $("#dialog-heading").textContent = isNotebook ? "Medical log" : filter?.label ?? getRoomName(roomId);
+    gameDialog.classList.toggle("medical-log-dialog", isNotebook);
+    logTab.setAttribute("aria-expanded", String(isNotebook));
+    logDetails.hidden = !isNotebook;
+    if (isNotebook) {
+      $("#log-patient").textContent = S.p.pacient.meno;
+      $("#log-doctor").textContent = S.hrac;
+      $("#log-reason").textContent = S.p.pacient.uvod;
+    }
     emptyNotebook.textContent = pickCopy(gameCopy.zapisnik?.prazdny, "Your notebook is empty.");
     sceneContent.hidden = isNotebook;
     dialogue.hidden = isNotebook;
@@ -147,6 +161,7 @@
     stationFilter = null;
     await loadGameCopy();
     await baseStartGame(patientId);
+    logCount.textContent = findings.childElementCount;
     roomGame = await createFixedRoomGame({
       patientId,
       patient: S.p.pacient,
@@ -206,11 +221,17 @@
   }
 
   $("#close-dialog").addEventListener("click", () => gameDialog.close());
+  logTab.addEventListener("click", () => {
+    if (roomGame && !roomGame.isTransitioning && !isBusy && !gameDialog.open && !roomPicker.open) {
+      openInteraction("zapisnik");
+    }
+  });
   function focusMap() {
     roomGame?.resetKeys();
     if (roomGame && !gameDialog.open && !roomPicker.open) mapElement.focus();
   }
   gameDialog.addEventListener("close", focusMap);
+  gameDialog.addEventListener("close", () => logTab.setAttribute("aria-expanded", "false"));
   roomPicker.addEventListener("close", focusMap);
 
   mapElement.addEventListener("keydown", (event) => {

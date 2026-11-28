@@ -39,7 +39,12 @@
 
   <div id="game-world" hidden>
     <div id="hospital-map" tabindex="0" aria-label="Hospital map"></div>
-    <p class="game-controls">WASD / arrow keys · move &nbsp; E · interact &nbsp; I / Tab · notebook</p>
+    <button type="button" id="medical-log-tab" class="medical-log-tab"
+      aria-haspopup="dialog" aria-controls="game-dialog" aria-expanded="false">
+      <span>Medical log</span>
+      <span id="medical-log-count" class="medical-log-count">0</span>
+    </button>
+    <p class="game-controls">WASD / arrow keys · move &nbsp; E · interact &nbsp; I / Tab · medical log</p>
   </div>
   <dialog id="game-dialog" class="game-dialog" aria-labelledby="dialog-heading">
     <header class="dialog-header">
@@ -60,6 +65,11 @@
 
   <aside class="zapisnik">
     <h3>📓 Notebook</h3>
+    <dl id="medical-log-details" class="medical-log-details" hidden>
+      <div><dt>Patient</dt><dd id="log-patient"></dd></div>
+      <div><dt>Doctor</dt><dd id="log-doctor"></dd></div>
+      <div><dt>Reason for visit</dt><dd id="log-reason"></dd></div>
+    </dl>
     <div id="zapisnik"></div>
   </aside>
 
