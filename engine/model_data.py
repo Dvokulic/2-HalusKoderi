@@ -83,6 +83,34 @@ FALLBACK_RED_FLAGS = [
 ]
 
 
+DISEASE_REQUIRED = ("id", "name_en", "name_sk", "prior", "severity", "triage_default",
+                    "checkback_days", "advice_en", "advice_sk", "source_url")
+EVIDENCE_REQUIRED = ("id", "type", "question_en", "question_sk")
+RED_FLAG_REQUIRED = ("if_all", "then", "message_en", "message_sk", "source_url")
+
+
+class ModelDataError(ValueError):
+    """Patrik's data/model/*.json is missing a required field. Raised at load time, on purpose,
+    so this fails fast with a clear message instead of a KeyError deep inside engine/bayes.py."""
+
+
+def _validate(diseases: list, evidences: list, red_flags: list) -> None:
+    for i, d in enumerate(diseases):
+        for field in DISEASE_REQUIRED:
+            if field not in d:
+                raise ModelDataError(f"data/model/diseases.json: entry {i} ({d.get('id', '?')}) missing '{field}'")
+    for i, e in enumerate(evidences):
+        for field in EVIDENCE_REQUIRED:
+            if field not in e:
+                raise ModelDataError(f"data/model/evidences.json: entry {i} ({e.get('id', '?')}) missing '{field}'")
+        if e["type"] in ("categorical", "multi") and not e.get("options"):
+            raise ModelDataError(f"data/model/evidences.json: entry {i} ({e['id']}) is {e['type']} but has no options")
+    for i, r in enumerate(red_flags):
+        for field in RED_FLAG_REQUIRED:
+            if field not in r:
+                raise ModelDataError(f"data/model/red_flags.json: entry {i} missing '{field}'")
+
+
 @dataclass(frozen=True)
 class ModelData:
     diseases: list
@@ -129,6 +157,7 @@ def _load_cached(_cache_key: float) -> ModelData:
             likelihoods = json.load(f)
         with open(paths["red_flags"], encoding="utf-8") as f:
             red_flags = json.load(f)
+        _validate(diseases, evidences, red_flags)
         return ModelData(diseases, evidences, likelihoods, red_flags, source="data")
     return ModelData(FALLBACK_DISEASES, FALLBACK_EVIDENCES, FALLBACK_LIKELIHOODS, FALLBACK_RED_FLAGS,
                       source="fallback")
