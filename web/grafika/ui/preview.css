@@ -120,22 +120,6 @@ summary:focus-visible { outline: 3px solid #f4d693; outline-offset: 3px; }
   background: linear-gradient(90deg, #c9ded4 0 12px, #d6e3d6 12px 14px, #f5f4e9 14px 100%);
   box-shadow: 0 5px 18px #263e3a99, inset -4px 0 #dde4d7;
 }
-.notebook-paper header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 2px solid #9bb8ac; }
-.notebook-paper .overline { color: #436357; margin: 0; }
-.notebook-paper h2 { margin: 2px 0 0; font: 700 1.46rem Georgia, serif; }
-.paper-counter { color: #567569; font: 700 .9rem Georgia, serif; }
-.log-profile { display: grid; gap: 3px; margin: 8px 0 11px; padding: 7px 8px; background: #e4ece1; border: 1px solid #bdcec2; font-size: .72rem; }
-.log-profile > div { display: grid; grid-template-columns: minmax(87px, .85fr) 1.5fr; gap: 4px; }
-.log-profile dt { font-weight: 700; color: #405c51; }
-.log-profile dd { margin: 0; }
-.log-entries { list-style: none; padding: 0; margin: 0; counter-reset: log-entry; }
-.log-entries li { position: relative; counter-increment: log-entry; padding: 7px 0 7px 21px; border-top: 1px solid #c6d3c7; }
-.log-entries li::before { content: counter(log-entry, decimal-leading-zero); position: absolute; top: 8px; left: 0; color: #58766b; font-size: .63rem; font-weight: 700; }
-.notebook-paper h3 { margin: 2px 0 3px; font: 700 .98rem Georgia, serif; }
-.notebook-paper article p { margin: 0; line-height: 1.35; font-size: .76rem; }
-.notebook-paper .note-type { font-size: .63rem; letter-spacing: .055em; font-weight: 700; text-transform: uppercase; color: #486b5f; }
-.notebook-paper .log-reason { margin-top: 4px; color: #39594d; }
-
 @media (max-width: 800px) {
   .case-strip { grid-template-columns: max-content minmax(0, 1fr); }
   .doctor-badge { padding-inline: 10px; }

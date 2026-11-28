@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hospital interface preview</title>
   <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="visit-log.css">
 </head>
 <body>
   <main class="preview">
@@ -50,31 +51,22 @@
 
       <details class="notebook">
         <summary><span class="book-icon" aria-hidden="true"></span><span>Medical log<span class="tab-caption">CASE NOTES</span></span><span class="note-count" aria-label="2 entries">2</span></summary>
-        <aside class="notebook-paper" aria-label="Example medical log">
-          <header><div><p class="overline">Consulting room · patient record</p><h2>Medical log</h2></div><span class="paper-counter">§ 02</span></header>
-          <dl class="log-profile">
+        <aside class="notebook-paper visit-log" aria-label="Example medical log">
+          <header class="visit-heading"><p>HalušKóderi Hospital</p><h2>Doctor’s Visit Log</h2></header>
+          <dl class="visit-fields">
             <div><dt>Patient</dt><dd>Jana, 34</dd></div>
-            <div><dt>Recorded by</dt><dd>Dr. Morgan</dd></div>
-            <div><dt>Reason for visit</dt><dd>Recurring morning headaches</dd></div>
+            <div><dt>Doctor</dt><dd>Dr. Morgan</dd></div>
+            <div><dt>Location</dt><dd>Consulting room</dd></div>
+            <div><dt>Elapsed time</dt><dd>38 min</dd></div>
+            <div class="wide"><dt>Reason for visit</dt><dd>Recurring morning headaches and fatigue</dd></div>
           </dl>
-          <ol class="log-entries">
-            <li>
-              <article>
-                <p class="note-type">08:42 · Patient interview</p>
-                <h3>Symptoms ease away from home</h3>
-                <p>Headaches are strongest in the morning and ease after leaving the house.</p>
-                <p class="log-reason"><strong>Why it matters:</strong> Check for a pattern tied to the home.</p>
-              </article>
-            </li>
-            <li>
-              <article>
-                <p class="note-type">08:47 · Patient chart</p>
-                <h3>No recent medication changes</h3>
-                <p>The patient reports taking the same medication as last month.</p>
-                <p class="log-reason"><strong>Why it matters:</strong> A recent medication change is less likely.</p>
-              </article>
-            </li>
-          </ol>
+          <section class="visit-section"><h3>Recorded findings</h3>
+            <ol class="visit-entries">
+              <li><article><p class="entry-source">Patient interview</p><h4>Symptoms ease away from home</h4><p>The headaches are strongest in the morning.</p></article></li>
+              <li><article><p class="entry-source">Patient chart</p><h4>Medication unchanged</h4><p>No recent changes were reported.</p></article></li>
+            </ol>
+          </section>
+          <section class="visit-section"><h3>Notes</h3><p class="visit-note">Check the symptom timeline against other findings.</p></section>
         </aside>
       </details>
     </div>

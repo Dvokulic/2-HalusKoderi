@@ -6,6 +6,7 @@
   <title>Hospital interaction panels</title>
   <link rel="stylesheet" href="preview.css">
   <link rel="stylesheet" href="interactions.css">
+  <link rel="stylesheet" href="visit-log.css">
   <script src="interactions.js" defer></script>
 </head>
 <body>
@@ -117,12 +118,22 @@
 
     <section class="clinical-card" id="view-log" role="tabpanel" aria-labelledby="tab-log" tabindex="0" data-scene="../ambulancia/pozadie.svg" hidden>
       <header class="card-header"><div><p class="eyebrow">Patient record</p><h2>Medical log</h2></div><span class="status">2 findings</span></header>
-      <div class="card-body">
-        <dl class="log-profile"><div><dt>Patient</dt><dd>Jana, 34</dd></div><div><dt>Recorded by</dt><dd>Dr. Morgan</dd></div><div><dt>Visit reason</dt><dd>Recurring morning headaches</dd></div></dl>
-        <ol class="log-entries">
-          <li><article><p class="eyebrow">08:42 · Patient interview</p><h3>Symptoms ease away from home</h3><p>The patient feels worse in the morning and better after leaving the house.</p></article></li>
-          <li><article><p class="eyebrow">08:47 · Patient chart</p><h3>No recent medication changes</h3><p>The recorded medication list is unchanged.</p></article></li>
-        </ol>
+      <div class="card-body visit-log">
+        <div class="visit-heading"><p>HalušKóderi Hospital</p><h2>Doctor’s Visit Log</h2></div>
+        <dl class="visit-fields">
+          <div><dt>Patient</dt><dd>Jana, 34</dd></div>
+          <div><dt>Doctor</dt><dd>Dr. Morgan</dd></div>
+          <div><dt>Location</dt><dd>Consulting room</dd></div>
+          <div><dt>Elapsed time</dt><dd>38 min</dd></div>
+          <div class="wide"><dt>Reason for visit</dt><dd>Recurring morning headaches and fatigue</dd></div>
+        </dl>
+        <section class="visit-section"><h3>Recorded findings</h3>
+          <ol class="visit-entries">
+            <li><article><p class="entry-source">Patient interview</p><h4>Symptoms ease away from home</h4><p>The patient feels worse in the morning.</p></article></li>
+            <li><article><p class="entry-source">Patient chart</p><h4>Medication unchanged</h4><p>No recent changes were reported.</p></article></li>
+          </ol>
+        </section>
+        <section class="visit-section"><h3>Notes</h3><p class="visit-note">Check the symptom timeline against other findings.</p></section>
       </div>
     </section>
 

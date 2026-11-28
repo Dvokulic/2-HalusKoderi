@@ -110,9 +110,6 @@
 .document-note p:last-child { font-size: .85rem; }
 .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
 .card-footer small { font-size: .75rem; color: var(--paper-muted); }
-.clinical-card .log-profile { font-size: .79rem; }
-.clinical-card .log-entries h3 { margin: 3px 0; }
-.clinical-card .log-entries p:not(.eyebrow) { font-size: .82rem; }
 .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); margin: 10px 0 0; gap: 8px; }
 .score-grid > div { padding: 8px; border: 1px solid #bdcebf; background: #f7f7eb; border-radius: 4px; }
 .score-grid dt { font-size: .75rem; font-weight: 700; }
