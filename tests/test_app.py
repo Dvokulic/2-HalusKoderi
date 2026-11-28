@@ -93,6 +93,7 @@ def test_additive_engine_fields_pass_through_until_an_urgent_result(tmp_path, mo
             "confidence_level": "low",
             "refine_by": [{"id": "cough", "question": "Synthetic question", "expected_gain": 0.24}],
             "no_confident_match": True,
+            "likely_nothing_serious": True,
             "rare_watch": [{
                 **result["rare_watch"][0],
                 "source": "hpo",
@@ -123,6 +124,7 @@ def test_additive_engine_fields_pass_through_until_an_urgent_result(tmp_path, mo
         assert result["triage"] == "112"
         assert result["refine_by"] == result["missing"] == result["rare_watch"] == []
         assert result["confidence_level"] is None and result["no_confident_match"] is None
+        assert result["likely_nothing_serious"] is False
         urgent_report = doctor.get(report_path).json()
         assert {key: urgent_report[key] for key in result} == result
 
@@ -159,6 +161,7 @@ def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp
         assert urgent["top"] == urgent["rare_watch"] == urgent["missing"] == urgent["refine_by"] == urgent["advice"] == []
         assert urgent["confidence"] is None and urgent["checkback_days"] is None
         assert urgent["confidence_level"] is None and urgent["no_confident_match"] is None
+        assert urgent["likely_nothing_serious"] is False
         assert patient.get(path + "/result").json() == urgent
         assert patient.get("/api/history").json()[0]["question"] is None
         assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409

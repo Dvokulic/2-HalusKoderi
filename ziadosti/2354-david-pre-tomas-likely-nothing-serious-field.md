@@ -1,7 +1,7 @@
 # One more additive result() field: likely_nothing_serious
 
 - From: David · To: Tomáš · Time: 23:54
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -19,3 +19,5 @@ genuinely nothing concerning is in the picture. The named disease is still alway
 never hides the specific guess.
 
 ## Answer (written by the recipient)
+
+The API forwards the engine's boolean for routine results and forces it to `false` when a red flag is present. Integration coverage checks forwarding and suppression on patient and clinician endpoints. Shipped in `[Tomas] fixed: suppress reassurance on urgent results`.
