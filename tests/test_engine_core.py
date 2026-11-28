@@ -153,6 +153,17 @@ def test_child_evidence_is_not_askable_before_its_parent_is_yes(monkeypatch):
     assert engine.next_question(yes_branch)["id"] == "child"
 
 
+def test_dont_know_answer_does_not_bias_the_posterior():
+    # app/main.py's answer endpoint allows value=None ("I don't know"); the engine must not
+    # treat that as a disguised "no".
+    s = engine.new_session({}, "en")
+    before = engine.result(s)
+    s2 = engine.answer(s, "fever", None)
+    after = engine.result(s2)
+    assert after["confidence"] == before["confidence"]
+    assert engine.next_question(s2)["id"] != "fever"  # still counts as "asked", just uninformative
+
+
 def test_more_answers_increase_confidence_towards_stopping():
     s = engine.new_session({}, "en")
     r0 = engine.result(s)

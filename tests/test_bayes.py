@@ -56,6 +56,17 @@ def test_expected_info_gain_prefers_discriminative_evidence():
     assert math.isclose(gain_useless, 0.0, abs_tol=1e-9)
 
 
+def test_none_answer_is_ignored_not_treated_as_false():
+    # "I don't know" (value=None, supported by app/main.py's answer endpoint) must leave the
+    # posterior exactly as if that evidence had never been answered - not silently become "no".
+    unanswered = bayes.posterior({}, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS)
+    dont_know = bayes.posterior({"e": None}, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS)
+    answered_false = bayes.posterior({"e": False}, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS)
+    assert dont_know == unanswered
+    assert dont_know != answered_false
+    assert bayes.why_contributions("a", {"e": None}, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS) == []
+
+
 def test_why_contribution_sign_matches_direction_of_evidence():
     why_a = bayes.why_contributions("a", {"e": True}, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS)
     why_b = bayes.why_contributions("b", {"e": True}, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS)

@@ -49,6 +49,8 @@ def posterior(answers: dict, diseases: list, evidences_by_id: dict, likelihoods:
         log_p = math.log(max(disease["prior"], _EPS)) if use_prior else 0.0
         dl = likelihoods.get(did, {})
         for eid, value in answers.items():
+            if value is None:
+                continue  # "I don't know" - missing information, not a disguised "no"
             evidence = evidences_by_id.get(eid)
             if evidence is None:
                 continue
@@ -98,6 +100,8 @@ def why_contributions(disease_id: str, answers: dict, diseases: list, evidences_
     dl = likelihoods.get(disease_id, {})
     out = []
     for eid, value in answers.items():
+        if value is None:
+            continue  # "I don't know" - nothing to explain
         evidence = evidences_by_id.get(eid)
         if evidence is None:
             continue
