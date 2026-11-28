@@ -1,27 +1,28 @@
 # Pravidlá pre AI agentov v tomto repozitári
 
-Projekt: **Dr. House – AI konzílium** (hackathon, deadline nedeľa 12:00). Pred prácou si prečítaj `PLAN.md` (čo staviame) a `TIM.md` (kto robí čo a rozhrania medzi časťami).
+Projekt: **Nemocnica HalušKóderi**, point-and-click hra pre Challenge #2 „Dr. House“ (hackathon, deadline nedeľa 12:00).
+Pred prácou si prečítaj `HRA.md` (návrh hry), `PLAN.md` (architektúra) a `TIM.md` (kto robí čo, rozhrania).
 
 ## Skilly
-Na opakované úlohy sú skilly: `novy-pripad` (B), `ladenie-agenta` (A), `demo-ui` (C), `eval-a-perun` (D), `odovzdanie` (všetci). Codex ich má v `.agents/skills/`, Claude v `.claude/skills/`. Ak úloha sedí na skill, postupuj podľa neho.
+`novy-pripad` (B, pacienti), `ladenie-agenta` (A, AI postavy), `demo-ui` (C, web hra), `eval-a-perun` (D, backend/Perun/čísla), `odovzdanie` (všetci).
+Codex ich má v `.agents/skills/`, Claude v `.claude/skills/`. Ak úloha sedí na skill, postupuj podľa neho.
 Skilly sa upravujú len v `.agents/skills/`. Potom spusti `python scripts/sync_skills.py`.
 
 ## Stack
-- Python 3.11+, závislosti v `requirements.txt` (openai, python-dotenv, streamlit, pytest)
-- LLM: OpenAI-kompatibilné API na Perune cez `konzilium/llm.py`. Nikde inde nevolaj API priamo.
-- Bez `LLM_API_KEY` beží mock režim. Všetok kód musí fungovať aj v ňom.
+- Python 3.11+, FastAPI, závislosti v `requirements.txt`. Frontend: čisté HTML, CSS a JS vo `web/`, bez build kroku.
+- LLM: OpenAI-kompatibilné API na Perune cez `hra/llm.py`. Nikde inde nevolaj API priamo.
+- Bez `LLM_API_KEY` je `llm.mock == True` a hra musí fungovať aj tak (náhradná logika v `hra/ai.py`).
 
 ## Príkazy
+- Hra: `uvicorn hra.server:app --reload --port 8000` → http://localhost:8000
 - Testy: `python -m pytest` (musia prejsť pred každým commitom)
-- Demo: `streamlit run app.py`
-- Presnosť: `python -m konzilium.eval`
+- Súper a optimum: `python -m hra.autopilot` · presnosť: `python -m hra.eval`
 
 ## Pravidlá
 - Všetci pracujú priamo v `main` (žiadne vetvy). Meň len súbory svojej roly podľa `TIM.md`. Cudzie súbory nemeň bez výslovnej žiadosti.
 - Pred každým commitom musí prejsť `python -m pytest`. Na ukladanie práce použi skill `odovzdanie`.
-- `pripad["pravda"]` sa NIKDY nesmie dostať do promptu agenta (kontroluje to test).
-- Výstupy agentov sú JSON. Ak meníš ich štruktúru, uprav prompt v `agents.py`, `pipeline.py`, `app.py`, mock v `llm.py` aj `PLAN.md`.
-- Texty pre používateľa a prompty sú po slovensky.
-- Žiadne tajomstvá v kóde ani v gite (kľúče patria do `.env`).
+- `p["pravda"]` sa NIKDY nesmie dostať do promptu AI pacienta, tímu ani súpera, ani do verejného pohľadu pre hráča (kontrolujú to testy). Výnimka: `navrhni_optimum` (autor prípadu) a sudca diagnózy.
+- Zmena formátu pacienta alebo API = uprav `TIM.md` (Rozhrania) v tom istom commite a povedz to tímu.
+- Texty pre hráča a prompty sú po slovensky.
+- Žiadne tajomstvá v kóde ani v gite (kľúče patria do `.env`). Repozitár je VEREJNÝ.
 - Malé, zrozumiteľné zmeny. Nerefaktoruj nesúvisiaci kód.
-- Nové prípady patria do `data/cases/` vo formáte z `PLAN.md` a musia prejsť `test_pripady_su_platne`.

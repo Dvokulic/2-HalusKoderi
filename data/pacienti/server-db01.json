@@ -1,0 +1,156 @@
+{
+  "id": "server-db01",
+  "nazov": "Server DB-01: ráno nevládze dýchať",
+  "domena": "IT ops",
+  "cas_limit": 120,
+  "pacient": {
+    "meno": "Server DB-01",
+    "typ": "server",
+    "uvod": "Dobrý deň... ráno medzi šiestou a ôsmou úplne nevládzem. Požiadavky mi trvajú aj deväť sekúnd. Večer pritom zvládam aj dvetisíc požiadaviek za minútu.",
+    "karta": [
+      "Typ: databázový server e-shopu",
+      "Vek: 6 rokov, diskové pole RAID 10 (4 disky)",
+      "Ťažkosti: 6 dní",
+      "Sprievod: vývojár Maťo"
+    ],
+    "sprievod": "Vývojár Maťo: „Začalo to v týždni, keď sme nasadili novú verziu 4.12. Treba ju vrátiť späť.“"
+  },
+  "otazky": [
+    {
+      "id": "kedy",
+      "otazka": "Kedy presne ti je zle?",
+      "odpoved": "Každé ráno od šiestej do pol deviatej. Ale divné je, že začínam byť unavený už okolo druhej v noci."
+    },
+    {
+      "id": "zmeny",
+      "otazka": "Zmenilo sa niečo okolo teba?",
+      "odpoved": "Nová verzia aplikácie... a minulý týždeň ma sťahovali do inej miestnosti. Na 20 minút ma vypli. Ale potom som normálne nabehol."
+    },
+    {
+      "id": "cpu",
+      "otazka": "Ako sa ti darí s procesorom?",
+      "odpoved": "Procesor je v pohode, maximálne 35 %."
+    },
+    {
+      "id": "alarmy",
+      "otazka": "Hlásil tvoj monitoring nejaké alarmy?",
+      "odpoved": "Nie, žiadne alarmy som nehlásil. Všetko v poriadku!",
+      "klame": true,
+      "pravda_poznamka": "Upozornenia boli počas sťahovania stlmené."
+    }
+  ],
+  "vysetrenia": [
+    {
+      "id": "deploy_log",
+      "nazov": "Deploy log",
+      "miestnost": "archiv",
+      "cena": 10,
+      "popis": "Nasadenia za 2 týždne",
+      "vysledok": "Po 9:40 v4.12.0 (nový košík, upravené SQL). Ut 14:00 v4.12.1 (texty). Odvtedy nič. Výkonnostné testy v4.12 na stagingu: p95 180 ms.",
+      "falosna_stopa": true,
+      "cas": 5
+    },
+    {
+      "id": "navstevnost",
+      "nazov": "Graf návštevnosti",
+      "miestnost": "vysetrovna",
+      "cena": 30,
+      "popis": "Požiadavky za minútu podľa hodín",
+      "vysledok": "6:00–8:00: 300–450 req/min (rovnako ako minulý mesiac). Večerná špička 2 100 req/min a latencia vtedy v norme (p95 240 ms).",
+      "cas": 10
+    },
+    {
+      "id": "io_metriky",
+      "nazov": "Diskové metriky (IO)",
+      "miestnost": "vysetrovna",
+      "cena": 60,
+      "popis": "IO wait a latencia disku za týždeň",
+      "vysledok": "IO wait bežne 2 %, od ~2:10 rastie, ráno až 70 %, po 8:30 klesá. Latencia čítania disku: bežne 1 ms, ráno 40–120 ms.",
+      "cas": 15
+    },
+    {
+      "id": "cron",
+      "nazov": "Plánované úlohy (cron)",
+      "miestnost": "archiv",
+      "cena": 10,
+      "popis": "Zoznam nočných úloh",
+      "vysledok": "02:00 záloha pg_dump: predtým trvala 35 minút, posledných 6 dní trvá 4–6 hodín! 03:00 rotácia logov. 04:30 prepočet odporúčaní.",
+      "cas": 5
+    },
+    {
+      "id": "smart",
+      "nazov": "SMART sken diskov",
+      "miestnost": "vysetrovna",
+      "cena": 120,
+      "popis": "Zdravotný stav každého disku v poli",
+      "vysledok": "Disk sdc: realokované sektory 0 → 1 842 (rast od minulej stredy), čakajúce sektory 112. Pole stále hlási OPTIMAL. Upozornenia monitoringu stlmené počas sťahovania rackov.",
+      "cas": 30
+    },
+    {
+      "id": "sql_profil",
+      "nazov": "Profil SQL dopytov",
+      "miestnost": "vysetrovna",
+      "cena": 90,
+      "popis": "Najpomalšie dopyty",
+      "vysledok": "Nové SQL na zľavy: 12 ms priemer, v norme. Ráno sú pomalé VŠETKY dopyty rovnako, aj tie staré.",
+      "falosna_stopa": true,
+      "cas": 20
+    }
+  ],
+  "optimalny_postup": [
+    "kedy",
+    "cron",
+    "smart"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "archiv",
+      "id": "deploy_log",
+      "popis": "Súper číta deploy log",
+      "istota": 0.1
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "sql_profil",
+      "popis": "Súper profiluje SQL dopyty",
+      "istota": 0.2
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "io_metriky",
+      "popis": "Súper meria IO disku",
+      "istota": 0.45
+    },
+    {
+      "akcia": "archiv",
+      "id": "cron",
+      "popis": "Súper kontroluje cron",
+      "istota": 0.65
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "smart",
+      "popis": "Súper robí SMART sken",
+      "istota": 0.95
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Zlyhávajúci disk sdc v RAID spomaľuje IO, záloha preto trvá do rána.",
+      "spravne": true,
+      "istota": 1.0
+    }
+  ],
+  "pravda": {
+    "pricina": "Zlyhávajúci disk sdc v RAID poli (rastúce zlé sektory, pravdepodobne po presune rackov) spomaľuje IO. Nočná záloha preto trvá namiesto 35 minút 4–6 hodín a dusí disky aj ráno. Nová verzia aplikácie nie je príčinou.",
+    "falosna_stopa": "Nová verzia aplikácie v4.12 → rollback (nič nevyrieši)",
+    "kluc_slova": [
+      "sdc",
+      "sektor",
+      "zlyhavajuci disk",
+      "vadny disk",
+      "RAID",
+      "SMART"
+    ],
+    "rozhodujuce": "smart"
+  }
+}

@@ -1,35 +1,33 @@
 ---
 name: ladenie-agenta
-description: Ladenie agentov konzília (Diagnostik, Detektív, Skeptik, Rozhodca) – úprava promptov v konzilium/agents.py, logiky kôl v konzilium/pipeline.py alebo výber modelov pre agentov. Použi pri akejkoľvek zmene správania agentov alebo štruktúry ich JSON výstupov. Rola A (agenti).
+description: Ladenie AI postáv hry – AI pacient, tím doktorov (Diagnostik/Detektív/Skeptik, 3 úrovne porady), AI súper a návrh optimálneho postupu v hra/ai.py a hra/autopilot.py. Použi pri každej zmene promptov, logiky súpera alebo modelov. Rola A.
 ---
 
-# Ladenie agenta
+# Ladenie AI postáv
 
 ## Pravidlo č. 1: meraj pred a po
-1. Pred zmenou spusti `python -m konzilium.eval` a ulož si výsledok (konzílium X/N, baseline Y/N).
-2. Sprav JEDNU zmenu (prompt, počet kôl, poradie, model).
-3. Spusti eval znova. Zmenu nechaj, len ak sa presnosť nezhoršila. Výsledok zapíš do `vysledky/denik-ladenia.md` (dátum, zmena, pred → po).
+1. Pred zmenou: `python -m hra.eval` a zapíš si výsledok (správne X/N, kroky oproti optimu, falošné stopy).
+2. Sprav JEDNU zmenu.
+3. Znova `python -m hra.eval`. Zmenu nechaj, len ak sa nezhoršila. Zapíš ju do `vysledky/README.md`.
+4. Po zmene súpera alebo optima: `python -m hra.autopilot` prepočíta cesty v `data/pacienti` a tie commitni.
 
 ## Kde čo je
-- `konzilium/agents.py`: systémové prompty. Každý končí presnou JSON schémou.
-- `konzilium/pipeline.py`: orchestrácia, `MAX_KOL`, ktoré zdroje sa čítajú.
-- `konzilium/llm.py`: modely. `MODEL_<ROLA>` v `.env` dá agentovi iný model.
+- `hra/ai.py`
+  - `PACIENT_SYSTEM`: pacient hovorí v role a klame len tam, kde má `klame: true`.
+  - `TIM` + `UROVNE_POKYN`: 3 doktori × 3 úrovne (vysvetli / poraď / názor). Tím **nepozná pravdu**.
+  - `SUDCA_SYSTEM`: vyhodnotenie diagnózy hráča.
+- `hra/autopilot.py`
+  - `SUPER_SYSTEM`: súper rieši naslepo krok po kroku. Toto je **meranie presnosti (35 % hodnotenia)**.
+  - `OPTIMUM_SYSTEM`: pozná pravdu a navrhne najkratší postup, potom ho súper overí.
+- Rôzne modely pre rôzne roly: `MODEL_PACIENT`, `MODEL_TIM`, `MODEL_SUPER`, `MODEL_SUDCA`, `MODEL_OPTIMUM` v `.env`.
 
-## Zmena JSON schémy agenta = zmena na 5 miestach
-1. prompt v `agents.py`
-2. čítanie výstupu v `pipeline.py`
-3. zobrazenie v `app.py` (`on_event`) → **povedz to človeku s rolou C (UI)**
-4. mock odpoveď v `llm.py` (`_mock_odpoved`)
-5. `TIM.md`, časť Rozhrania
-Potom `python -m pytest`.
-
-## Nápady, ktoré zvyšujú presnosť
-- Skeptik musí citovať fakt, ktorý hypotéze odporuje, nie len pochybovať.
-- Rozdielne modely pre Diagnostika a Skeptika (menej spoločnej zaujatosti).
-- Diagnostik dostane pokyn: „aspoň jedna hypotéza musí vysvetliť VŠETKY príznaky naraz“.
-- Detektív: hľadaj časovú zhodu („čo sa zmenilo tesne pred začiatkom problému?“).
-- Rozhodca: ak istota < 0.5, nech to povie a odporučí, aké meranie chýba (body za prácu s neistotou).
+## Nápady na vyššiu presnosť súpera
+- Pokyn „Hypotéza musí vysvetliť VŠETKY príznaky naraz. Ak nevysvetľuje, hľadaj ďalej.“
+- „Najprv zisti, čo sa zmenilo pred začiatkom problému“ (časová zhoda).
+- „Sprievod pacienta sa často mýli, jeho názor ber ako hypotézu, nie fakt.“
+- Súper si v každom kroku vedie 2–3 hypotézy a vyberá akciu, ktorá ich najlepšie rozlíši.
 
 ## Nikdy
-- Nedávaj do promptu `pripad["pravda"]` ani obsah zdrojov, ktoré si agent nevyžiadal.
-- Nelaď prompty na konkrétny prípad (žiadne „hľadaj harmonické“). Eval by klamal.
+- Nedávaj `p["pravda"]` do promptu pacienta, tímu ani súpera (kontrolujú to testy).
+- Neladiť na konkrétneho pacienta (žiadne „hľadaj harmonické“), inak eval klame.
+- Úroveň 1 tímu nesmie povedať, čo robiť. Úroveň 2 nesmie dať celý postup. Inak úrovne strácajú zmysel.

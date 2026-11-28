@@ -1,0 +1,160 @@
+{
+  "id": "pacientka-unava",
+  "nazov": "Pani Jana: únava a bolesti hlavy",
+  "domena": "zdravie",
+  "cas_limit": 120,
+  "pacient": {
+    "meno": "Jana, 34 rokov",
+    "typ": "clovek",
+    "uvod": "Pán doktor, už päť týždňov som strašne unavená, bolí ma hlava a občas sa mi točí hlava aj je mi nevoľno. Asi je to z novej práce, je tam veľa stresu.",
+    "karta": [
+      "Žena, 34 rokov, účtovníčka",
+      "Ťažkosti: 5 týždňov",
+      "Lieky: ibuprofén pri bolesti hlavy, vitamín D od minulého týždňa",
+      "Praktický lekár zvažuje: stres alebo chudokrvnosť"
+    ],
+    "sprievod": "Kolegyňa z čakárne: „To je stresom, ona v tej novej práci robí aj nadčasy.“"
+  },
+  "otazky": [
+    {
+      "id": "kedy",
+      "otazka": "Kedy je to najhoršie?",
+      "odpoved": "Ráno po prebudení, hlava ma bolí asi do desiatej. V práci sa mi to cez deň zlepší. Cez víkend doma je to horšie."
+    },
+    {
+      "id": "mimo_domu",
+      "otazka": "Bola si niekde preč z domu? Ako ti tam bolo?",
+      "odpoved": "Bola som tri dni u rodičov a vlastne... skoro nič ma nebolelo."
+    },
+    {
+      "id": "byt",
+      "otazka": "Zmenilo sa niečo u teba doma?",
+      "odpoved": "V októbri nám vymenili okná za nové plastové, konečne netiahne. A začali sme kúriť."
+    },
+    {
+      "id": "ostatni",
+      "otazka": "Má doma niekto podobné ťažkosti?",
+      "odpoved": "Priateľ sa sťažuje na bolesti hlavy, ale vraví, že je to z počasia. A mačka je posledný mesiac nejaká lenivá."
+    },
+    {
+      "id": "stres",
+      "otazka": "Ako zvládaš stres v práci?",
+      "odpoved": "Je to náročné, ale už je to lepšie, nadčasy skončili.",
+      "klame": false
+    }
+  ],
+  "vysetrenia": [
+    {
+      "id": "krv",
+      "nazov": "Krvný obraz",
+      "miestnost": "vysetrovna",
+      "cena": 40,
+      "popis": "Základný krvný obraz a biochémia",
+      "vysledok": "Hemoglobín 128 g/l (norma). Feritín 22 µg/l (nižšia norma). Vitamín D 18 ng/ml (znížený). TSH a glykémia v norme.",
+      "falosna_stopa": true,
+      "cas": 30
+    },
+    {
+      "id": "cohb",
+      "nazov": "Karboxyhemoglobín (COHb)",
+      "miestnost": "vysetrovna",
+      "cena": 60,
+      "popis": "Podiel hemoglobínu viazaného na oxid uhoľnatý",
+      "vysledok": "COHb 14 % (norma nefajčiar < 3 %)! Hodnota zodpovedá opakovanej expozícii oxidu uhoľnatému.",
+      "cas": 20
+    },
+    {
+      "id": "ct_hlavy",
+      "nazov": "CT hlavy",
+      "miestnost": "vysetrovna",
+      "cena": 300,
+      "popis": "Zobrazenie mozgu",
+      "vysledok": "Bez patologického nálezu.",
+      "cas": 45
+    },
+    {
+      "id": "ekg",
+      "nazov": "EKG",
+      "miestnost": "vysetrovna",
+      "cena": 50,
+      "popis": "Elektrická aktivita srdca",
+      "vysledok": "Sínusový rytmus, mierna tachykardia 96/min, inak v norme.",
+      "cas": 15
+    },
+    {
+      "id": "dotaznik_byt",
+      "nazov": "Dotazník o domácnosti",
+      "miestnost": "archiv",
+      "cena": 10,
+      "popis": "Bývanie, kúrenie, spotrebiče",
+      "vysledok": "Starý dom. Kúrenie: plynový kotol v kúpeľni, cca 15 rokov, servis si nepamätá. Nové tesné plastové okná od októbra. Domáce zviera: mačka.",
+      "cas": 5
+    },
+    {
+      "id": "pracovna_karta",
+      "nazov": "Pracovná anamnéza",
+      "miestnost": "archiv",
+      "cena": 10,
+      "popis": "Záznam zo závodnej preventívky",
+      "vysledok": "Účtovníčka, prvý mesiac veľa nadčasov, teraz normálny režim. Kancelária vetraná, kolegovia bez ťažkostí.",
+      "falosna_stopa": true,
+      "cas": 5
+    }
+  ],
+  "optimalny_postup": [
+    "mimo_domu",
+    "byt",
+    "cohb"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "vysetrenie",
+      "id": "krv",
+      "popis": "Súper robí krvný obraz",
+      "istota": 0.1
+    },
+    {
+      "akcia": "archiv",
+      "id": "pracovna_karta",
+      "popis": "Súper číta pracovnú anamnézu",
+      "istota": 0.1
+    },
+    {
+      "akcia": "otazka",
+      "id": "kedy",
+      "popis": "Súper sa pýta, kedy je to najhoršie",
+      "istota": 0.35
+    },
+    {
+      "akcia": "archiv",
+      "id": "dotaznik_byt",
+      "popis": "Súper číta dotazník o domácnosti",
+      "istota": 0.7
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "cohb",
+      "popis": "Súper meria karboxyhemoglobín",
+      "istota": 0.98
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Chronická otrava oxidom uhoľnatým zo starého plynového kotla.",
+      "spravne": true,
+      "istota": 1.0
+    }
+  ],
+  "pravda": {
+    "pricina": "Chronická otrava oxidom uhoľnatým (CO) zo starého plynového kotla v byte, zhoršená novými tesnými oknami a začiatkom vykurovacej sezóny. Doma horšie, mimo domu lepšie, partner aj mačka majú tiež ťažkosti.",
+    "falosna_stopa": "Stres z novej práce / chudokrvnosť → oddych a železo (pacientka sa ďalej otravuje)",
+    "kluc_slova": [
+      "oxid uhol",
+      "otrava CO",
+      "otrava oxidom",
+      "karboxyhemoglobin",
+      "kotl",
+      "COHb"
+    ],
+    "rozhodujuce": "cohb"
+  }
+}

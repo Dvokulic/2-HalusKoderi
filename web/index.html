@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nemocnica HalušKóderi – Dr. House</title>
+<link rel="stylesheet" href="/static/styl.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏥</text></svg>">
+</head>
+<body>
+
+<!-- ============ ÚVOD ============ -->
+<section id="uvod" class="obrazovka aktivna">
+  <div class="uvod-box">
+    <div class="logo">🏥</div>
+    <h1>Nemocnica HalušKóderi</h1>
+    <p class="podtitul">Lieči sa tu čokoľvek: ľudia, servery, rozvádzače…<br>
+      <b>Všetci klamú.</b> Nájdi skutočnú príčinu skôr ako súperova nemocnica.</p>
+    <label>Tvoje meno, doktor: <input id="meno" maxlength="30" placeholder="Dr. ..."></label>
+    <h3>Čakáreň</h3>
+    <div id="cakaren" class="cakaren"></div>
+    <p class="male" id="mock-info"></p>
+    <button class="odkaz" onclick="zobrazRebricek()">🏆 Rebríček a štatistiky</button>
+  </div>
+</section>
+
+<!-- ============ HRA ============ -->
+<section id="hra" class="obrazovka">
+  <header class="hud">
+    <div class="hud-ja">🩺 <b id="hud-meno">Dr.</b> · krok <b id="hud-kroky">0</b> · <b id="hud-cena">0</b> € · rady <b id="hud-rady">0</b>
+      <div class="hodiny">⏱ <b id="hud-cas">0</b> / <span id="hud-limit">120</span> min<div class="pruh cas"><div id="cas-pruh"></div></div></div></div>
+    <div class="hud-super">
+      <div class="super-meno">🏥 Nemocnica sv. Moriartyho</div>
+      <div class="pruh"><div id="super-pruh"></div></div>
+      <div class="super-text"><span id="super-pct">0 %</span> · <span id="super-akcia">čaká na prvý ťah</span></div>
+    </div>
+  </header>
+
+  <nav class="dvere">
+    <button data-m="ambulancia">🪑<span>Ambulancia</span></button>
+    <button data-m="vysetrovna">🔬<span>Vyšetrovňa</span></button>
+    <button data-m="archiv">🗄️<span>Archív</span></button>
+    <button data-m="zasadacka">👨‍⚕️<span>Zasadačka</span></button>
+    <button data-m="diagnoza" class="dvere-diag">📋<span>Diagnóza</span></button>
+  </nav>
+
+  <main id="scena" class="scena"></main>
+
+  <aside class="zapisnik">
+    <h3>📓 Zápisník</h3>
+    <div id="zapisnik"></div>
+  </aside>
+
+  <footer class="dialog">
+    <div id="dialog-kto" class="dialog-kto"></div>
+    <div id="dialog-text" class="dialog-text"></div>
+  </footer>
+</section>
+
+<!-- ============ VÝSLEDOK ============ -->
+<section id="vysledok" class="obrazovka">
+  <div id="vysledok-obsah" class="vysledok-box"></div>
+</section>
+
+<!-- ============ REBRÍČEK ============ -->
+<section id="rebricek" class="obrazovka">
+  <div id="rebricek-obsah" class="vysledok-box"></div>
+</section>
+
+<script src="/static/hra.js"></script>
+</body>
+</html>

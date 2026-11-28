@@ -1,89 +1,85 @@
 # HalušKóderi: ako pracujeme ako tím (prečítať každý, 3 minúty)
 
 Repozitár: `2-HalusKoderi` · Devpost submission: `2 - HalušKóderi`
+Čo staviame: **[`HRA.md`](HRA.md)** (návrh hry) · technika: **[`PLAN.md`](PLAN.md)**
 
 ## Princíp
 ```
                  GitHub repo, vetva main ← jediný zdroj pravdy
-        ┌───────────────┬──────────┬──────────┬───────────────┐
-     A+Claude        B+Claude    C+Codex     D+Codex
-  agents.py,       data/cases/   app.py     llm.py, eval.py
-  pipeline.py
-        └──────── Commit + Sync každých 20–30 min ────────────┘
+     ┌─────────────────┬──────────────────┬─────────────────┬─────────────────┐
+  A + Claude         B + Claude          C + Codex         D + Codex
+  hra/ai.py          data/pacienti/      web/              hra/server.py, llm.py
+  hra/autopilot.py                       (index, js, css)  hra/eval.py, skore.py
+     └────────────── Commit + Sync každých 20–30 min (skill odovzdanie) ───────────┘
 ```
-- Každý človek riadi **svoje AI vo VS Code** a mení **len svoje súbory**. Všetci pracujeme priamo v `main`, bez vetiev a Pull Requestov.
-- AI vie, ako má pracovať, z `AGENTS.md` (pravidlá) a zo **skillov** v `.agents/skills/`
-  (Codex) a `.claude/skills/` (Claude). Skill sa načíta sám, keď úloha sedí na jeho popis,
-  alebo ho zavoláte menom.
-- Časti do seba zapadajú cez **rozhrania** nižšie. Kým sa rozhranie nemení, nikto na nikoho nečaká.
-- Človek je šéf svojho AI: zadáva úlohu, kontroluje diff, rozhoduje. AI nemerguje do `main` samo.
+- Každý riadi **svoje AI vo VS Code** a mení **len svoje súbory**. Všetci v `main`, bez vetiev.
+- AI vie, ako pracovať, z `AGENTS.md` / `CLAUDE.md` a zo skillov (`.agents/skills`, `.claude/skills`).
+- Kým sa nemenia **rozhrania** (nižšie), nikto na nikoho nečaká.
+- Hra beží aj **bez API kľúča** (mock režim), takže UI a pacientov môžete robiť hneď.
 
-## Kto čo robí a čo dáva svojmu AI
+## Kto čo robí a prvý prompt pre AI
 
-### A: Agenti (Dávid, Claude) · súbory `konzilium/agents.py`, `pipeline.py` · skill `ladenie-agenta`
-Zodpovedá za to, aby konzílium **naozaj našlo skrytú príčinu**.
-Prvý prompt pre Claude:
-> Prečítaj PLAN.md, TIM.md a skill ladenie-agenta. Moja úloha je rola A. Keď D nastaví .env,
-> spusti eval a navrhni 3 vylepšenia promptov v konzilium/agents.py, ktoré zvýšia presnosť
-> bez ladenia na konkrétny prípad. Implementuj ich po jednom a pri každom zmeraj pred a po.
+### A: Dávid (Claude) · `hra/ai.py`, `hra/autopilot.py` · skill `ladenie-agenta`
+AI postavy: pacient, tím doktorov (3 úrovne), súper a optimálny postup.
+> Prečítaj HRA.md, PLAN.md, TIM.md a skill ladenie-agenta. Som rola A. Keď je v .env Perun,
+> spusti `python -m hra.autopilot` a `python -m hra.eval`, pozri, kde súper zlyháva alebo
+> naletí na falošnú stopu, a vylepši prompty v hra/autopilot.py a hra/ai.py bez ladenia
+> na konkrétneho pacienta. Pri každej zmene zmeraj pred a po.
 
-Do 17:00: konzílium beží na Perune a eval má prvé čísla.
+### B: Pacienti (Claude) · `data/pacienti/` · skill `novy-pripad`
+Zábavní, zákerní pacienti. Toto je obsah hry aj dáta pre eval.
+> Prečítaj HRA.md, TIM.md a skill novy-pripad. Som rola B. Vytvor 4 pacientov podľa
+> oficiálnych scenárov zo zadania (bankový účet VIP klienta, firemná sieť s DNS tunelovaním,
+> pacient s atropínovými kvapkami, dátové centrum s vibráciami klimatizácie) vo formáte
+> data/pacienti. Každý musí mať klamúcu odpoveď, falošnú stopu a optimálny postup.
+> Over cez python -m pytest.
 
-### B: Dáta (Claude) · súbory `data/cases/` · skill `novy-pripad`
-Zodpovedá za **10+ kvalitných prípadov**. To je palivo pre eval aj demo.
-Prvý prompt pre Claude:
-> Prečítaj PLAN.md, TIM.md a skill novy-pripad. Som rola B. Vytvor 4 nové prípady:
-> 2 elektro (napr. uvoľnený spoj v rozvádzači, RCD vypína pri daždi), 1 financie, 1 výroba.
-> Každý so zavádzajúcou falošnou stopou a príčinou viditeľnou až spojením 2+ zdrojov. Over pytestom.
+Potom elektro pacienti s Dávidom (uvoľnený spoj, RCD pri daždi…).
 
-Tip: elektro prípady konzultuj s Dávidom, je to naša originálna doména.
-Do 17:00: aspoň 7 prípadov v `main`.
+### C: Hra (Codex) · `web/` · skill `demo-ui`
+Aby to vyzeralo a hralo sa ako Polda.
+> Prečítaj HRA.md, TIM.md a skill demo-ui. Som rola C. Vylepši web/: nakresli SVG postavy
+> pacientov podľa typu (človek, server, rozvádzač, účet) s výrazom podľa stavu, pozadia miestností
+> a animáciu príchodu pacienta do ambulancie. Backend ani API nemeň. Over, že hra beží:
+> uvicorn hra.server:app --port 8000.
 
-### C: Demo UI (Codex) · súbor `app.py` · skill `demo-ui`
-Zodpovedá za to, **čo uvidí porota**.
-Prvý prompt pre Codex:
-> Prečítaj PLAN.md, TIM.md a skill demo-ui. Som rola C. Uprav app.py: zrejmú hypotézu
-> zobraz preškrtnutú a červenú, verdikt zelený, jeden model vs. konzílium vedľa seba v dvoch
-> stĺpcoch a reťaz dôkazov ako graf cez st.graphviz_chart. Logiku agentov nemeň. Over AppTestom.
-
-Do 17:00: demo, ktoré sa dá ukázať, a screenshot pre Devpost.
-
-### D: Perun, eval, Devpost (Codex) · súbory `konzilium/llm.py`, `eval.py`, `vysledky/` · skill `eval-a-perun`
-Zodpovedá za **napojenie na modely, čísla a odovzdanie**.
-Prvý prompt pre Codex:
+### D: Backend, Perun, čísla, Devpost (Codex) · `hra/server.py`, `hra/llm.py`, `hra/eval.py`, `hra/skore.py` · skill `eval-a-perun`
 > Prečítaj PLAN.md, TIM.md a skill eval-a-perun. Som rola D. Pomôž mi napojiť sa na Perun API
-> (údaje mám), vypíš dostupné modely, over volanie a spusti eval. Potom pridaj do LLM.chat timeout
-> a jeden opakovaný pokus pri chybe siete, aj s testom.
+> (údaje mám), vypíš dostupné modely, over volanie a skontroluj, že AI pacient a tím odpovedajú
+> v hre. Potom pridaj do hry QR kód s adresou servera pre ostatných hráčov.
 
-Hneď ako to funguje, **pošli ostatným na Slack obsah `.env`** (súkromne, nie do gitu).
-Do 17:00: všetci majú funkčný `.env`, prvý submit na Devpost.
+Hneď ako Perun funguje, **pošli ostatným obsah `.env` súkromne** (nie do gitu).
+**17:00:** prvý submit na Devpost.
 
 ## Rozhrania (zmenu vopred ohlásiť v tímovom chate)
-**1. Prípad** (B → všetci): formát v `PLAN.md`. Agenti nikdy nevidia `pravda`.
-
-**2. Funkcie** (A → C, D):
-```python
-konzilium(pripad, llm=None, on_event=None) -> {"verdikt", "hypotezy", "fakty", "precitane", "zaznam"}
-baseline(pripad, llm=None) -> {"pricina", "istota", "zdovodnenie"}
+**1. Pacient** (B → všetci): `data/pacienti/<id>.json`
+```json
+{"id", "nazov", "domena", "cas_limit": 120,
+ "pacient": {"meno", "typ": "clovek|server|rozvadzac|ucet|...", "uvod", "karta": [..], "sprievod"},
+ "otazky": [{"id", "otazka", "odpoved", "klame": false}],
+ "vysetrenia": [{"id", "nazov", "miestnost": "vysetrovna|archiv", "cena", "cas", "popis", "vysledok", "falosna_stopa": false}],
+ "optimalny_postup": ["id", ...],
+ "superova_cesta": [{"akcia": "otazka|vysetrenie|archiv", "id", "popis", "istota"}, ..., {"akcia": "diagnoza", "text", "spravne", "istota"}],
+ "pravda": {"pricina", "falosna_stopa", "kluc_slova": [..], "rozhodujuce": "id"}}
 ```
-**3. Udalosti `on_event(krok, data)`** (A → C):
-| krok | data |
-|---|---|
-| `diagnostik` | `{"hypotezy":[{"id","popis","pravdepodobnost","potvrdi","vyvrati"}], "zdroje":[id]}` |
-| `kolo` | `{"kolo": n, "citam": [id]}` |
-| `detektiv` | `{"fakty":[{"fakt","zdroj"}], "prepojenia":[str], "nova_hypoteza": {...}\|null}` |
-| `skeptik` | `{"namietky":[{"hypoteza","namietka","zdroj"}], "vyvratene":[id], "overit_zdroje":[id], "hotovo": bool}` |
-| `rozhodca` | `{"pricina","istota","retaz_dokazov":[{"krok","dokaz","zdroj"}], "zamietnute":[{"hypoteza","preco"}], "odporucanie"}` |
+**2. API** (D → C):
+| Endpoint | Vstup | Výstup |
+|---|---|---|
+| `GET /api/pacienti` | | `[{id, nazov, domena, typ, meno}]` |
+| `GET /api/pacient/{id}` | | verejný pohľad (bez odpovedí, výsledkov a pravdy) + `super` (popis, istota) + `cas_limit`, `urovne_rady` |
+| `POST /api/akcia` | `{pacient, id}` | `{typ, id, nazov, text, cena, cas}` |
+| `POST /api/otazka` | `{pacient, text}` | `{odpoved, otazka_id}` |
+| `POST /api/tim` | `{pacient, doktor, videne, hypoteza, uroven 1-3}` | `{doktor, rada, uroven, cas, trest}` |
+| `POST /api/diagnoza` | `{pacient, text, akcie, rady:[úrovne], cas, hrac}` | `{spravne, pravda, ty, super, optimum, ...}` |
+| `GET /api/rebricek`, `/api/statistiky` | | top 20, % ľudia/AI/s tímom/bez tímu |
 
-**4. Eval** (D → C, pitch): `eval_vysledky.json` = zoznam `{"id","konzilium","baseline","konzilium_pricina","baseline_pricina"}`.
+**3. AI funkcie** (A → D): `ai.odpoved_pacienta`, `ai.rada_timu`, `ai.posud_diagnozu`, `autopilot.zahraj_supera`, `autopilot.navrhni_optimum`.
 
 ## Rytmus
 - **Každých 20–30 minút** Commit + Sync (skill `odovzdanie`). Pred commitom musia prejsť testy.
-- **Krížová kontrola každé 2 hodiny:** Claude ľudia nechajú svoje AI pozrieť zmeny Codex ľudí (`git log -p`) a naopak, nájdené chyby povedia autorovi.
-- **16:30** integrácia: všetko v `main`, každý si stiahne main a overí `streamlit run app.py`.
-- Pri konflikte rozhoduje autor súboru. Spoločné súbory (`TIM.md`, `PLAN.md`, `requirements.txt`) mení len Dávid alebo po dohode.
-- Zaseknutý viac ako 20 minút? Povedz to nahlas. Nebojujte s AI potichu.
+- **Krížová kontrola každé 2 hodiny:** ľudia s Claude nechajú svoje AI pozrieť zmeny ľudí s Codexom (`git log -p`) a naopak.
+- Spoločné súbory (`HRA.md`, `PLAN.md`, `TIM.md`, `requirements.txt`) mení Dávid alebo sa to dohodne.
+- Zaseknutý viac ako 20 minút? Povedz to nahlas.
 
 ## Skilly
-Originály sú v `.agents/skills/` (číta ich Codex). Po úprave spusti `python scripts/sync_skills.py`,
-ktorý ich skopíruje do `.claude/skills/` pre Claude. Test overí, že sú zosynchronizované.
+Originály sú v `.agents/skills/` (Codex). Po úprave spusti `python scripts/sync_skills.py`, ktorý ich skopíruje do `.claude/skills/` (Claude).

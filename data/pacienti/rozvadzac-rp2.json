@@ -1,0 +1,163 @@
+{
+  "id": "rozvadzac-rp2",
+  "nazov": "Rozvádzač RP2: vypína a horí mu hlava",
+  "domena": "elektro",
+  "cas_limit": 120,
+  "pacient": {
+    "meno": "Rozvádzač RP2",
+    "typ": "rozvadzac",
+    "uvod": "Pán doktor, za tri týždne mi štyrikrát vypadol hlavný istič. Vždy cez deň, medzi desiatou a treťou. A je mi strašne teplo, raz zo mňa išiel aj smrad spálenej izolácie.",
+    "karta": [
+      "Typ: podružný rozvádzač, 2. poschodie kancelárskej budovy",
+      "Rok výroby: 1998",
+      "Hlavný istič: 3×63 A",
+      "Sprievod: údržbár Fero"
+    ],
+    "sprievod": "Údržbár Fero: „Je to jasné preťaženie, ľudia si nosia ohrievače. Dajte mu istič 80 A a bude pokoj.“"
+  },
+  "otazky": [
+    {
+      "id": "kedy",
+      "otazka": "Kedy presne ti istič vypína?",
+      "odpoved": "Len v pracovné dni, medzi desiatou a treťou. Cez víkend mám pokoj."
+    },
+    {
+      "id": "zmeny",
+      "otazka": "Zmenilo sa u teba niečo v poslednej dobe?",
+      "odpoved": "Hmm... v septembri mi vymenili všetky svetlá za nejaké nové LED panely. A prišlo veľa nových ľudí s počítačmi. Ale to sú drobnosti, nie?"
+    },
+    {
+      "id": "ohrievace",
+      "otazka": "Máš na sebe pripojené ohrievače?",
+      "odpoved": "Áno, určite! Je zima, všetci majú ohrievače!",
+      "klame": true,
+      "pravda_poznamka": "Fero žiadny ohrievač nenašiel, kúrenie je ústredné."
+    },
+    {
+      "id": "kde_bolest",
+      "otazka": "Kde presne ťa to pečie?",
+      "odpoved": "Neviem presne... niekde vnútri. Všade je teplo."
+    }
+  ],
+  "vysetrenia": [
+    {
+      "id": "odbery",
+      "nazov": "Meranie odberov (elektromer)",
+      "miestnost": "vysetrovna",
+      "cena": 50,
+      "popis": "Prúdy na fázach L1–L3 za posledný mesiac",
+      "vysledok": "Istič 3×63 A. Maximá fáz v pracovné dni: L1 38 A, L2 41 A, L3 36 A. Najvyššia hodnota za mesiac: 47 A. Elektromer NEMERIA prúd v nulovom vodiči.",
+      "falosna_stopa": true,
+      "cas": 15
+    },
+    {
+      "id": "termovizia",
+      "nazov": "Termovízia",
+      "miestnost": "vysetrovna",
+      "cena": 120,
+      "popis": "Teplotná snímka rozvádzača",
+      "vysledok": "Fázové svorky 41–44 °C. Prípojnica N (nulový vodič): 78 °C! PE 27 °C, okolie 23 °C. Najteplejšie miesto je nulový vodič.",
+      "cas": 20
+    },
+    {
+      "id": "harmonicke",
+      "nazov": "Analyzátor kvality siete",
+      "miestnost": "vysetrovna",
+      "cena": 150,
+      "popis": "Celodenný záznam kvality napätia a prúdu",
+      "vysledok": "THD napätia 3,1 %. THD prúdu fáz 48–62 %! Dominantná 3. harmonická (150 Hz). Prúd v N vodiči 58 A pri fázach ~40 A. Prierez N prívodu iba 10 mm² (fázy 16 mm²).",
+      "cas": 45
+    },
+    {
+      "id": "izolacia",
+      "nazov": "Meranie izolačného odporu",
+      "miestnost": "vysetrovna",
+      "cena": 80,
+      "popis": "Revízne meranie izolácie vodičov",
+      "vysledok": "Všetky izolačné odpory > 200 MΩ, v norme.",
+      "cas": 30
+    },
+    {
+      "id": "dennik_zmien",
+      "nazov": "Denník zmien budovy",
+      "miestnost": "archiv",
+      "cena": 10,
+      "popis": "Čo sa v budove menilo za 3 mesiace",
+      "vysledok": "1. 9. výmena 84 žiariviek za LED panely (zdroje bez PFC). 15. 9. nový nájomca: call centrum, 42 nových PC. 2. 10. oprava výťahu (iný rozvádzač). 20. 10. nové koberce.",
+      "cas": 5
+    },
+    {
+      "id": "revizia",
+      "nazov": "Posledná revízna správa",
+      "miestnost": "archiv",
+      "cena": 10,
+      "popis": "Revízia z marca",
+      "vysledok": "Bez závad. RP2 dimenzovaný pre pôvodné osvetlenie a 12 PC. N vodič prívodu zmenšeného prierezu (inštalácia 1998).",
+      "cas": 5
+    },
+    {
+      "id": "pocasie",
+      "nazov": "Záznam počasia",
+      "miestnost": "archiv",
+      "cena": 10,
+      "popis": "Vonkajšie teploty za mesiac",
+      "vysledok": "Teplota klesla z 11 °C na 4 °C. Kúrenie v budove je ústredné (plyn), zapnuté od 5. 10.",
+      "falosna_stopa": true,
+      "cas": 5
+    }
+  ],
+  "optimalny_postup": [
+    "zmeny",
+    "termovizia",
+    "harmonicke"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "vysetrenie",
+      "id": "odbery",
+      "popis": "Súper meria odbery na fázach",
+      "istota": 0.15
+    },
+    {
+      "akcia": "otazka",
+      "id": "ohrievace",
+      "popis": "Súper sa pýta na ohrievače",
+      "istota": 0.1
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "termovizia",
+      "popis": "Súper robí termovíziu",
+      "istota": 0.45
+    },
+    {
+      "akcia": "archiv",
+      "id": "dennik_zmien",
+      "popis": "Súper číta denník zmien",
+      "istota": 0.7
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "harmonicke",
+      "popis": "Súper meria kvalitu siete",
+      "istota": 0.95
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Tretie harmonické z LED zdrojov a PC prehrievajú poddimenzovaný nulový vodič.",
+      "spravne": true,
+      "istota": 1.0
+    }
+  ],
+  "pravda": {
+    "pricina": "Tretie harmonické prúdy z nelineárnych záťaží (LED zdroje bez PFC, 42 nových PC) sa sčítavajú v nulovom vodiči. Prúd v N (58 A) prevyšuje fázové prúdy a poddimenzovaný N vodič sa prehrieva. Nejde o preťaženie fáz.",
+    "falosna_stopa": "Preťaženie ohrievačmi kvôli zime → väčší istič (nebezpečné!)",
+    "kluc_slova": [
+      "harmonick",
+      "nulov",
+      "N vodic",
+      "THD"
+    ],
+    "rozhodujuce": "harmonicke"
+  }
+}

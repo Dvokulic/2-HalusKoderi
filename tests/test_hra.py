@@ -1,0 +1,133 @@
+"""Testy hry. Bežia v MOCK režime (bez API kľúča):  python -m pytest"""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from hra import ai, autopilot
+from hra.pripady import akcia, cena_postupu, verejny_pohlad, vsetky
+from hra.skore import vypocitaj
+
+
+@pytest.fixture(autouse=True)
+def bez_kluca(monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "")
+
+
+@pytest.fixture
+def klient(tmp_path, monkeypatch):
+    from hra import server
+    monkeypatch.setattr(server, "HRACI", tmp_path / "hraci.jsonl")
+    server.llm.mock = True
+    return TestClient(server.app)
+
+
+# ---------------------------------------------------------------- pacienti
+def test_pacienti_su_platni():
+    ps = vsetky()
+    assert len(ps) >= 3
+    for p in ps.values():
+        assert {"id", "nazov", "domena", "pacient", "otazky", "vysetrenia",
+                "optimalny_postup", "superova_cesta", "pravda"} <= p.keys(), p["id"]
+        assert {"meno", "typ", "uvod", "karta"} <= p["pacient"].keys()
+        ids = [o["id"] for o in p["otazky"]] + [v["id"] for v in p["vysetrenia"]]
+        assert len(ids) == len(set(ids)), f"duplicitné id v {p['id']}"
+        for v in p["vysetrenia"]:
+            assert v["miestnost"] in ("vysetrovna", "archiv") and v["cena"] >= 0
+        for i in p["optimalny_postup"]:
+            akcia(p, i)  # existuje
+        assert p["superova_cesta"][-1]["akcia"] == "diagnoza"
+        for s in p["superova_cesta"][:-1]:
+            akcia(p, s["id"])
+        assert p["pravda"]["kluc_slova"]
+        if p["pravda"].get("rozhodujuce"):
+            akcia(p, p["pravda"]["rozhodujuce"])
+
+
+def test_verejny_pohlad_neprezradi_nic():
+    for p in vsetky().values():
+        txt = str(verejny_pohlad(p))
+        assert p["pravda"]["pricina"] not in txt
+        assert p["superova_cesta"][-1].get("text", "@@") not in txt
+        for v in p["vysetrenia"]:
+            assert v["vysledok"] not in txt
+        for o in p["otazky"]:
+            assert o["odpoved"] not in txt
+
+
+def test_pravda_sa_nedostane_k_pacientovi_ani_timu():
+    for p in vsetky().values():
+        assert ai.prompt_neobsahuje_pravdu(p)
+
+
+# ---------------------------------------------------------------- skóre
+def test_skore():
+    assert vypocitaj(True, 3, 100, 0, 3, 100)["body"] == 1000
+    assert vypocitaj(True, 6, 100, 0, 3, 100)["rozpis"]["kroky"] == 150
+    assert vypocitaj(False, 1, 10, 0, 3, 100)["body"] == 0
+    assert vypocitaj(True, 3, 100, 45, 3, 100)["body"] == 955
+    assert vypocitaj(True, 3, 100, 0, 3, 100)["znamka"] == "S"
+
+
+def test_optimum_ma_plny_pocet_bodov():
+    from hra.skore import skore_postupu
+    for p in vsetky().values():
+        assert skore_postupu(p, p["optimalny_postup"], True)["body"] == 1000
+
+
+# ---------------------------------------------------------------- server
+def test_cela_hra_cez_api(klient):
+    pid = klient.get("/api/pacienti").json()[0]["id"]
+    p = klient.get(f"/api/pacient/{pid}").json()
+    prva = p["otazky"][0]["id"]
+    r = klient.post("/api/akcia", json={"pacient": pid, "id": prva}).json()
+    assert r["typ"] == "otazka" and r["text"]
+    assert klient.post("/api/otazka", json={"pacient": pid, "text": "Zmenilo sa niečo v poslednej dobe?"}).json()["odpoved"]
+    for u in (1, 2, 3):
+        r = klient.post("/api/tim", json={"pacient": pid, "doktor": "skeptik", "videne": [prva], "uroven": u}).json()
+        assert r["rada"] and r["cas"] > 0 and r["trest"] > 0
+    assert klient.post("/api/tim", json={"pacient": pid, "doktor": "skeptik", "uroven": 9}).status_code == 400
+    v = klient.post("/api/diagnoza", json={"pacient": pid, "text": "neviem", "akcie": [prva], "rady": [1, 3]}).json()
+    assert v["ty"]["rady"] == 2 and v["ty"]["cas"] > 0
+    assert v["spravne"] is False and v["ty"]["body"] == 0
+    assert {"ty", "super", "optimum", "pravda"} <= v.keys()
+    assert klient.get("/api/statistiky").json()["hier"] == 1
+
+
+def test_spravna_diagnoza_optimalnym_postupom(klient):
+    for p in vsetky().values():
+        text = " ".join(p["pravda"]["kluc_slova"])
+        v = klient.post("/api/diagnoza", json={"pacient": p["id"], "text": text, "akcie": p["optimalny_postup"]}).json()
+        assert v["spravne"] and v["ty"]["body"] == 1000, p["id"]
+        assert v["optimum"]["cas"] <= v["cas_limit"], f"optimum sa nezmestí do časového limitu: {p['id']}"
+
+
+def test_index(klient):
+    assert "Nemocnica HalušKóderi" in klient.get("/").text
+    assert klient.get("/static/hra.js").status_code == 200
+
+
+# ---------------------------------------------------------------- súper (s falošným LLM)
+class FalosneLLM:
+    """Simuluje model: najprv sa pýta, potom stanoví správnu diagnózu."""
+    mock = False
+
+    def __init__(self, p):
+        self.p, self.krok = p, 0
+
+    def json(self, rola, system, user, temperature=0.3):
+        if rola == "sudca":
+            return {"spravne": "harmonick" in user.split("Diagnóza hráča:")[-1], "komentar": ""}
+        assert self.p["pravda"]["pricina"] not in user, "súper nesmie vidieť pravdu"
+        self.krok += 1
+        if self.krok <= 2:
+            aid = self.p["optimalny_postup"][self.krok - 1]
+            return {"akcia": akcia(self.p, aid)[0], "id": aid, "hypoteza": "harmonické", "istota": 0.5 * self.krok}
+        return {"akcia": "diagnoza", "diagnoza": "harmonické v nulovom vodiči"}
+
+
+def test_super_rieši_krok_po_kroku():
+    p = vsetky()["rozvadzac-rp2"]
+    cesta = autopilot.zahraj_supera(p, FalosneLLM(p))
+    assert [c.get("id") for c in cesta[:-1]] == p["optimalny_postup"][:2]
+    assert cesta[-1]["akcia"] == "diagnoza" and cesta[-1]["spravne"]
+    assert cena_postupu(p, p["optimalny_postup"]) > 0

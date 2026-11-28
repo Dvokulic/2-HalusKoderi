@@ -2,18 +2,18 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Demo (Streamlit)",
+      "name": "Hra (server)",
       "type": "debugpy",
       "request": "launch",
-      "module": "streamlit",
-      "args": ["run", "app.py"],
+      "module": "uvicorn",
+      "args": ["hra.server:app", "--reload", "--port", "8000"],
       "cwd": "${workspaceFolder}"
     },
     {
-      "name": "Eval presnosti",
+      "name": "Eval presnosti AI",
       "type": "debugpy",
       "request": "launch",
-      "module": "konzilium.eval",
+      "module": "hra.eval",
       "cwd": "${workspaceFolder}"
     }
   ]

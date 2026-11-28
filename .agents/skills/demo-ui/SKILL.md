@@ -1,34 +1,31 @@
 ---
 name: demo-ui
-description: Úpravy webového dema v app.py (Streamlit) – zobrazenie priebehu konzília, verdiktu, reťaze dôkazov, porovnania s baseline a výsledkov evalu. Použi pri každej zmene vzhľadu alebo správania dema. Rola C (UI).
+description: Úpravy hry vo web/ (index.html, hra.js, styl.css) – miestnosti, postavy pacientov, dialógy, HUD so súperom a časom, výsledková obrazovka, rebríček. Použi pri každej zmene vzhľadu alebo hrateľnosti. Rola C.
 ---
 
-# Demo UI (Streamlit)
+# Hra vo web/ (point-and-click ako Polda)
 
-Demo je to, čo porota uvidí. Musí byť jasné do 10 sekúnd: **prvý dojem → skeptik ho rozbije → skutočná príčina s dôkazmi.**
+Hra je to, čo porota uvidí a zahrá si. Prvý dojem rozhoduje.
 
 ## Ako funguje
-- `konzilium(pripad, llm, on_event)` volá `on_event(krok, data)` po každom kroku.
-- `krok` je jedno z: `diagnostik`, `kolo`, `detektiv`, `skeptik`, `rozhodca`. Štruktúra `data` je v `TIM.md` (Rozhrania). Na čítanie používaj vždy `.get()`, modely občas pole vynechajú.
-- `baseline(pripad, llm)` vráti `{"pricina", "istota", "zdovodnenie"}`.
-
-## Spustenie a testovanie
-- `streamlit run app.py`: beží aj bez API kľúča (mock režim, vymyslené dáta).
-- Bez prehliadača:
-  ```python
-  from streamlit.testing.v1 import AppTest
-  at = AppTest.from_file("app.py", default_timeout=60).run(); at.button[0].click().run()
-  assert not at.exception
-  ```
+- Čisté HTML, CSS a JS, žiadny build. Servíruje ich `hra/server.py` (`/static/...`).
+- Spustenie: `uvicorn hra.server:app --reload --port 8000` → http://localhost:8000. Beží aj bez API kľúča.
+- Stav hry je v objekte `S` v `hra.js` (`akcie`, `cena`, `cas`, `rady`, `superKrok`, `miestnost`…).
+- Miestnosti sú funkcie v `MIESTNOSTI` (ambulancia, vysetrovna, archiv, zasadacka, diagnoza).
+- API a jeho vstupy a výstupy sú v `TIM.md` (Rozhrania). **API nemeň.** Ak potrebuješ iné dáta, povedz to D.
 
 ## Priority (v tomto poradí)
-1. Vizuálne zvýrazniť zamietnutú zrejmú hypotézu (preškrtnutá, červená) oproti verdiktu.
-2. Reťaz dôkazov ako graf: zdroj → fakt → záver (`st.graphviz_chart`, bez ďalších balíkov).
-3. Porovnanie vedľa seba: jeden model vs. konzílium (`st.columns(2)`).
-4. Stránka s výsledkami evalu z `eval_vysledky.json` (tabuľka + percentá).
-5. Klikateľné citácie `[zdroj]`, ktoré ukážu obsah zdroja.
+1. **Postavy pacientov ako SVG** podľa `typ` (človek, server, rozvádzač, účet), s výrazom podľa stavu (čím menej času, tým horšie vyzerá).
+2. **Animácia príchodu** pacienta do ambulancie a efekt „písania“ v dialógovom okne.
+3. **Pozadia miestností** (SVG/CSS: stôl, stolička, prístroje, šuplíky archívu).
+4. Výsledková obrazovka: animované odhalenie známky, zvýraznená falošná stopa v ceste hráča.
+5. QR kód na úvodnej obrazovke (adresa servera) pre ostatných hráčov.
+
+## Overenie
+- Prejdi celú hru: čakáreň → otázka → vyšetrenie → porada → diagnóza → výsledok → rebríček.
+- Konzola prehliadača bez chýb.
+- `python -m pytest` (test `test_index` kontroluje, že sa stránka načíta).
 
 ## Pravidlá
-- Logiku agentov nemeň (to je rola A). Ak potrebuješ iné dáta, povedz to A.
-- Žiadne nové závislosti bez dohody (pridaj do `requirements.txt`).
-- Texty po slovensky, krátke.
+- Žiadne externé knižnice z CDN bez dohody. Postavy ani grafika nesmú byť z existujúcich hier ani filmov, iba vlastné.
+- Texty po slovensky, krátke, s humorom.

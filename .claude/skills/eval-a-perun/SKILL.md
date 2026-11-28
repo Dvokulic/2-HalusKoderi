@@ -1,30 +1,34 @@
 ---
 name: eval-a-perun
-description: Napojenie na modely na Perune (OpenAI-kompatibilné API), spúšťanie a vyhodnocovanie python -m konzilium.eval, robustnosť pri zlých odpovediach modelov a príprava čísel do pitchu a Devpostu. Použi pri problémoch s API, timeoutoch, neplatnom JSON alebo pri meraní presnosti. Rola D (eval).
+description: Napojenie hry na modely na Perune (OpenAI-kompatibilné API), backend hra/server.py, spúšťanie python -m hra.eval a hra.autopilot, rebríček a štatistiky, čísla do pitchu a Devpost. Použi pri problémoch s API, timeoutoch, neplatnom JSON, pri úprave backendu alebo pri meraní presnosti. Rola D.
 ---
 
-# Eval a Perun
+# Perun, backend a čísla
 
 ## Napojenie
-1. Údaje z platformy (start.telit-hackathon2026.com, prípadne #ai-help na Slacku): base URL (končí obvykle `/v1`), API kľúč, názvy modelov.
-2. `.env` (nikdy necommitovať): `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`.
+1. Údaje z platformy (start.telit-hackathon2026.com, prípadne #ai-help na Slacku): base URL (zvyčajne končí `/v1`), API kľúč, názvy modelov.
+2. `.env` (nikdy necommitovať, repozitár je verejný): `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`.
 3. Overenie:
    ```python
-   from konzilium.llm import LLM; l = LLM(); print(l.mock, l.chat("test", "Odpovedz OK.", "ping"))
+   from hra.llm import LLM; l = LLM(); print(l.mock, l.chat("test", "Odpovedz OK.", "ping"))
    ```
 4. Zoznam modelov: `from openai import OpenAI; [m.id for m in OpenAI(base_url=..., api_key=...).models.list()]`.
-   Vyber 2 až 3 rôzne modely a pošli ich názvy človeku s rolou A (`MODEL_DIAGNOSTIK`, `MODEL_SKEPTIK`...).
+   Pošli Dávidovi (A) 2–3 najlepšie a nastavte `MODEL_SUPER`, `MODEL_TIM`… podľa potreby.
+5. V hre over: voľná otázka v ambulancii aj porada v zasadačke musia odpovedať cez model, nie mockom
+   (`/api/info` → `"mock": false`).
 
-## Eval
-- `python -m konzilium.eval` → konzílium X/N vs. baseline Y/N, detail v `eval_vysledky.json`.
-- Modely nie sú deterministické. Na čísla do pitchu spusti eval **3×** a uveď priemer.
-- Kópie výsledkov ukladaj do `vysledky/eval-<cas>.json` (tie sa commitujú) a súhrn do `vysledky/README.md`.
+## Čísla do pitchu
+- `python -m hra.autopilot`: AI súper a optimum pre všetkých pacientov (treba po každom novom pacientovi).
+- `python -m hra.eval --behy 3`: presnosť AI súpera (priemer z 3 behov), kroky oproti optimu, falošné stopy
+  + štatistiky hráčov. Ukladá sa do `vysledky/eval-*.json`.
+- Štatistiky hráčov: `vysledky/hraci.jsonl` (zapisuje server). Kľúčové čísla: % ľudí, ktorí naleteli na falošnú stopu,
+  ľudia s tímom vs. bez tímu, AI súper.
+- Pre ostatných hráčov: `uvicorn hra.server:app --host 0.0.0.0 --port 8000`, adresa je `http://<IP>:8000` (alebo cez Tailscale).
 
-## Robustnosť (body za „noisy, incomplete data“)
-- Neplatný JSON: `llm.json` skúša raz znova. Ak padá často, pridaj do `parse_json` opravy (napr. jednoduché úvodzovky) a test do `tests/`.
-- Timeouty: pridaj `timeout=` a jednu opakovanú požiadavku do `LLM.chat`.
-- Test na šum: kópia prípadu s jedným zmazaným kľúčovým zdrojom. Konzílium by malo znížiť istotu, nie si vymýšľať.
+## Robustnosť
+- Pri chybe modelu `hra/ai.py` padá späť na mock odpoveď, takže hra nesmie spadnúť. Over to.
+- Neplatný JSON: `llm.json` skúša raz znova. Ak padá často, rozšír `parse_json` a pridaj test.
 
-## Devpost a pitch (zodpovedá D)
-- Názov submission: `2 - <nazov_timu>`.
-- Do popisu: problém, ako funguje konzílium, čísla z evalu, screenshot dema, odkaz na GitHub.
+## Devpost (zodpovedá D)
+- Názov submission: `2 - HalušKóderi`. Odkaz na GitHub: https://github.com/Dvokulic/2-HalusKoderi
+- Popis: problém → hra → tím AI doktorov → súper → čísla z evalu, screenshoty, neskôr video.

@@ -1,33 +1,38 @@
 ---
 name: novy-pripad
-description: Vytvorenie alebo úprava diagnostického prípadu v data/cases (JSON s príznakmi, zdrojmi, falošnou stopou a skrytou príčinou). Použi vždy, keď treba pridať nový prípad, sťažiť existujúci alebo pridať šum do dát. Rola B (dáta).
+description: Vytvorenie alebo úprava pacienta v data/pacienti (karta, otázky aj s klamstvami, vyšetrenia s cenou a časom, falošná stopa, optimálny postup, súperova cesta, pravda). Použi vždy, keď treba pridať pacienta do hry, sťažiť existujúceho alebo pridať šum. Rola B.
 ---
 
-# Nový prípad pre konzílium
+# Nový pacient do Nemocnice HalušKóderi
 
-Prípad je test pre konzílium: musí nachytať jeden model na zrejmú odpoveď, no konzílium
-ho má vyriešiť spojením viacerých zdrojov.
+Pacient je zároveň **úroveň hry** aj **test pre AI**. Musí byť zábavný, zákerný a férový:
+zrejmá diagnóza je zlá a skutočnú príčinu odhalí až spojenie 2+ informácií.
 
 ## Postup
-1. Vyber doménu: elektro, IT ops, zdravie, financie, výroba, kyberbezpečnosť. Uprednostni domény, ktoré v `data/cases` ešte chýbajú.
-2. Najprv napíš `pravda`: skutočnú príčinu (mechanizmus, nielen názov), falošnú stopu a 3 až 6 kľúčových slov **bez diakritiky alebo s diakritikou**. Porovnávanie diakritiku ignoruje, ale slová musia byť špecifické: nie „disk“, ale „sdc“, „sektor“. Pozor na krátke slová, ktoré sa skrývajú v iných slovách (napr. „co“ je aj v „čo“).
-3. Napíš `symptomy` tak, aby **ukazovali na falošnú stopu** a obsahovali zavádzajúci názor človeka („údržbár navrhuje väčší istič“).
-4. Napíš 6 až 8 zdrojov (`id`, `nazov`, `popis` na jeden riadok, `obsah` s konkrétnymi číslami a časmi):
-   - skrytá príčina je viditeľná **až spojením aspoň 2 zdrojov** (napr. denník zmien + meranie),
-   - aspoň 1 zdroj podporuje falošnú stopu,
-   - aspoň 1 až 2 zdroje sú šum (irelevantné),
-   - aspoň 1 zdroj je neúplný (chýba meranie, „nemerané“).
-5. `popis` zdroja nesmie prezradiť príčinu, agenti podľa neho vyberajú, čo čítať.
-6. Ulož ako `data/cases/<domena>-<kratky-nazov>.json` (UTF-8, `ensure_ascii=False`).
-
-## Formát
-```json
-{"id": "...", "nazov": "...", "domena": "...", "symptomy": "...",
- "zdroje": [{"id": "...", "nazov": "...", "popis": "...", "obsah": "..."}],
- "pravda": {"pricina": "...", "falosna_stopa": "...", "kluc_slova": ["..."]}}
-```
+1. **Pacient môže byť čokoľvek:** človek, server, rozvádzač, bankový účet, auto, sieť… (`typ`).
+   Hovorí v prvej osobe, vtipne, vo svojom štýle („Pán doktor, horí mi hlava a vypadáva mi istič“).
+2. Najprv napíš `pravda`:
+   - `pricina`: mechanizmus, nie len názov,
+   - `falosna_stopa`: čo si myslí každý a prečo je to zlé,
+   - `kluc_slova`: 3 až 6 špecifických slov (nie „disk“, ale „sdc“, „sektor“). Krátke slová sa skrývajú v iných, napr. „co“ je aj v „čo“.
+   - `rozhodujuce`: id jedného kroku, ktorý to rozsekne.
+3. `pacient.uvod` a `pacient.sprievod` majú **tlačiť na falošnú stopu**.
+4. `otazky`: 4 až 6 otázok. Aspoň 1 kľúčová (napr. „Zmenilo sa niečo?“) a **aspoň 1 s `"klame": true`**
+   (pacient tvrdí niečo nepravdivé, pravdu odhalí vyšetrenie).
+5. `vysetrenia`: 5 až 8 položiek. `miestnost` je `vysetrovna` alebo `archiv`, ďalej `cena` (€) a `cas` (min).
+   Archív je lacný (10 €, 5 min) a drahé vyšetrenia stoja 100–300 € a 20–45 min.
+   Aspoň 2 vyšetrenia s `"falosna_stopa": true` (podporujú zlú diagnózu) a aspoň 1 bezcenné (šum).
+6. `optimalny_postup`: najmenej krokov a najlacnejšie, čo stačí. Typicky 2–4 akcie. Celkový čas musí byť pod `cas_limit` (120).
+7. `superova_cesta`: realistický postup AI súpera, ktorý najprv chvíľu blúdi po falošnej stope.
+   Na konci `{"akcia":"diagnoza","text":...,"spravne":true,"istota":1.0}`. `istota` rastie, ako sa blíži k pravde.
+   Keď je Perun v `.env`, prepočíta ju naozajstné AI: `python -m hra.autopilot`.
+8. Ulož ako `data/pacienti/<id>.json` (UTF-8). Formát je v `TIM.md` (Rozhrania). Pridaj riadok do tabuľky v `HRA.md`.
 
 ## Overenie (povinné)
-- `python -m pytest tests -k pripady` musí prejsť.
-- Ak je v `.env` kľúč: `python -m konzilium.eval` a pozri, či baseline (jeden model) padne na falošnú stopu. Ak prípad vyrieši aj baseline, je príliš ľahký, tak skry príčinu hlbšie.
-- Inšpirácia z praxe (elektro): harmonické v N vodiči, uvoľnený spoj (teplo na jednej svorke), zlá selektivita ističov, RCD vypína pri daždi (vlhkosť v krabici), prepätie pri spínaní kompenzácie.
+- `python -m pytest`: kontroluje formát, id, že optimum dá 1000 bodov a zmestí sa do času a že pravda nie je vo verejnom pohľade.
+- Zahraj si pacienta: `uvicorn hra.server:app --port 8000`. Je to zábavné? Dá sa to vyriešiť férovo?
+- Ak je Perun: `python -m hra.eval`. Ak súper vyrieši pacienta hneď na prvý krok, je príliš ľahký.
+
+## Inšpirácia
+- Oficiálne scenáre zo zadania: atropínové kvapky, vibrácie klimatizácie a disky, falošná notifikácia o zamietnutej platbe, DNS tunelovanie počas návštevy externistu.
+- Elektro z praxe (konzultuj s Dávidom): uvoľnený spoj (teplo na jednej svorke), RCD vypína pri daždi (vlhkosť v krabici), zlá selektivita ističov, prepätie pri spínaní kompenzácie.
