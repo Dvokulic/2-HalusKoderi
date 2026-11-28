@@ -123,6 +123,10 @@ td,th{padding:6px 8px;border-bottom:1px solid #2a3a4d;text-align:left}
   border:1px solid #456779;border-radius:14px;background:var(--panel);color:var(--text)
 }
 .okno-hry::backdrop{background:#080e19b8}
+.vyber-miestnosti{width:min(420px,92vw);padding:18px}
+.vyber-miestnosti h2{margin:0 0 12px;font-size:1.2rem}
+.vyber-miestnosti button{display:block;width:100%;margin-top:6px;text-align:left}
+.vyber-miestnosti button:focus-visible{outline:2px solid var(--accent)}
 .okno-hlavicka{
   position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
   gap:12px;padding:10px 16px;background:#0b121a;border-bottom:1px solid #456779

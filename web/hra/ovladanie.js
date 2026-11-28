@@ -8,6 +8,10 @@
   const odpoved = $(".dialog");
   const zapisnik = $(".zapisnik");
   const chyba = $("#chyba-hry");
+  const vyberDveri = document.createElement("dialog");
+  vyberDveri.className = "okno-hry vyber-miestnosti";
+  vyberDveri.setAttribute("aria-label", "Kam chceš ísť?");
+  $("#hra").append(vyberDveri);
   const nazvy = {
     ambulancia: "Ambulancia", vysetrovna: "Vyšetrovňa", archiv: "Archív",
     zasadacka: "Zasadačka", diagnoza: "Primár", zapisnik: "Zápisník nálezov",
@@ -62,6 +66,7 @@
   obrazovka = (id) => {
     if (id !== "hra") {
       if (okno.open) okno.close();
+      if (vyberDveri.open) vyberDveri.close();
       mapa?.zrus();
       mapa = null;
     }
@@ -94,11 +99,12 @@
   zacni = zamkniAkciu(async (pid) => {
     S.vybranyNalez = "";
     await zacniHru(pid);
-    mapa = vytvorNemocnicu({
-      typPacienta: S.p.pacient.typ,
-      aktivnePristroje: new Set(S.p.vysetrenia.map(({ prop }) => prop).filter(Boolean)),
+    mapa = await vytvorPevneMiestnosti({
+      pacient: S.p.pacient,
+      vysetrenia: S.p.vysetrenia,
       otvor,
-      maOtvoreneOkno: () => okno.open || caka,
+      vyberMiestnost,
+      maOtvoreneOkno: () => okno.open || vyberDveri.open || caka,
     });
     plocha.focus();
   });
@@ -107,14 +113,44 @@
   porada = zamkniAkciu(porada);
   stanovDiagnozu = zamkniAkciu(stanovDiagnozu, () => { $("#diag-btn").disabled = false; });
 
+  function vyberMiestnost(miestnosti, prejdiDo) {
+    const nadpis = document.createElement("h2");
+    nadpis.textContent = "Kam chceš ísť?";
+    const moznosti = miestnosti.map(({ id, nazov }) => {
+      const tlacidlo = document.createElement("button");
+      tlacidlo.textContent = nazov;
+      tlacidlo.addEventListener("click", () => {
+        prejdiDo(id);
+        vyberDveri.close();
+      });
+      return tlacidlo;
+    });
+    const spat = document.createElement("button");
+    spat.textContent = "Zostať tu (Esc)";
+    spat.addEventListener("click", () => vyberDveri.close());
+    vyberDveri.replaceChildren(nadpis, ...moznosti, spat);
+    vyberDveri.showModal();
+    moznosti[0].focus();
+    vyberDveri.onkeydown = (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      const tlacidla = [...moznosti, spat];
+      const index = tlacidla.indexOf(document.activeElement);
+      const smer = event.key === "ArrowDown" ? 1 : -1;
+      tlacidla[(index + smer + tlacidla.length) % tlacidla.length].focus();
+    };
+  }
+
   $("#zavri-okno").addEventListener("click", () => okno.close());
-  okno.addEventListener("close", () => {
+  function fokusMapy() {
     mapa?.uvolniKlavesy();
     if (mapa) plocha.focus();
-  });
+  }
+  okno.addEventListener("close", fokusMapy);
+  vyberDveri.addEventListener("close", fokusMapy);
 
   plocha.addEventListener("keydown", (event) => {
-    if (!mapa || okno.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!mapa || mapa.prechadza || okno.open || vyberDveri.open || event.ctrlKey || event.metaKey || event.altKey) return;
     const klaves = event.key.toLowerCase();
     if (klaves.startsWith("arrow")) event.preventDefault();
     if (klaves === "e" && !event.repeat && !caka) mapa.interakcia();
