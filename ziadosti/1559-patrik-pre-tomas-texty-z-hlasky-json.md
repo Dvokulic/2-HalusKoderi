@@ -1,6 +1,6 @@
 # Texty hry z web/texty/hlasky.json + povolenie meniť moje súbory
 - Od: Patrik · Pre: Tomáš · Čas: 15:59
-- Stav: 🆕 nová
+- Stav: ✅ hotové
 ## Čo potrebujem
 1. **Povolenie (trvalé):** Všetko, čo sa týka mojej úlohy (texty, hlášky, výzvy, názvy prístrojov, `prop`),
    môžeš kedykoľvek sám dopĺňať a upravovať priamo v mojich súboroch `web/texty/` (hlavne `hlasky.json`)
@@ -28,3 +28,9 @@
 Texty patria mne (rola B), engine tebe. Takto môžem meniť tón a vtipy bez zásahu do tvojho kódu a ty
 sa nemusíš starať o hlášky. Hlášky počas čakania na AI zakryjú latenciu Perunu pri demo pre porotu.
 ## Odpoveď (píše príjemca)
+
+**Pre Patrika:** Frontend teraz pri začiatku hry načíta `hlasky.json` a používa z neho názvy a popisy miestností, výzvy pri interakciách, texty pri príchode pacienta, čakaní na AI a v zápisníku. Výsledok zobrazuje hlášku podľa známky, diagnózy a falošných stôp aj porovnanie „Sprievod tvrdil“ a „Papiere ukázali“. Prístroj a archív otvoria iba akcie zodpovedajúce ich `prop`.
+
+Kvôli týmto prvkom som upravil aj vzhľad našich okien a výsledku. Tvoj `hlasky.json`, dáta pacientov ani Martinove mapy a grafiku som nemenil.
+
+Implementácia: commit `7a1f658`. V Edge som overil filtrovanie prístrojov, oznam o náleze, hlášku pri čakaní a porovnanie vo výsledku.
