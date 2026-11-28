@@ -1,5 +1,7 @@
-# Pôvod grafiky
+# Artwork sources
 
-Mapa nemocnice, sedem snímok dverí, pomocná mriežka a kresba doktora sú pôvodné SVG vytvorené pre Nemocnicu HalušKóderi. Kresba využíva ilustrované perspektívne steny, oblé obrysy a tlmenú paletu. Súbory neobsahujú prevzaté sprity, pozadia ani iné obrázky z referenčných hier.
+The maps, backgrounds, door frames, doctor poses, and walk cycles are original SVG artwork made for Nemocnica HalušKóderi. They use illustrated perspective, rounded outlines, and a muted palette. No sprites, backgrounds, or other artwork were copied from reference games.
 
-Priečinok `ambulancia/` obsahuje pôvodnú statickú scénu, vrstvy ľavých a pravých dverí, podklad na zatmenie a zložený náhľad.
+- `ambulancia/`: clinic background, patient entrance and exit door frames, fade overlay, and composed preview.
+- `rooms/`: examination room, records room, consultation room, and chief physician’s office.
+- `postavy/doctor-walk/`: original walk frames for all four directions.

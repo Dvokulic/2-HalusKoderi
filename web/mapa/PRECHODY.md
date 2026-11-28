@@ -1,15 +1,15 @@
-# Prechody medzi miestnosťami
+# Room transitions
 
-[prechody.json](prechody.json) je mapa pre pevné zábery. Každá miestnosť má viditeľný obdĺžnik 1 440 × 810 px. Pozície objektov a dverí sú v spoločných súradniciach mapy. Pri samostatnej scéne od nich odpočítaj `x` a `y` obdĺžnika miestnosti. Cesty k SVG sa vyhodnocujú voči URL mapy `/static/mapa/prechody.json`.
+[prechody.json](prechody.json) defines the fixed views. Each room is 1,440 × 810 px. Objects and doors use map coordinates. To place one in a room scene, subtract that room rectangle's `x` and `y`. Resolve SVG paths relative to `/static/mapa/prechody.json`.
 
-| Vrstva | Obsah |
+| Layer | Contents |
 |---|---|
-| `miestnosti` | Obdĺžniky výrezu. Vlastnosti `id`, `nazov`, `pozadie` a `docasnaGrafika`. ID sú `ambulancia`, `vysetrovna`, `archiv`, `zasadacka`, `primar`. |
-| `dvere` | Jeden obdĺžnik interakcie na miestnosť. Identifikátor dverí je názov objektu. `miestnost` určuje, kde sa nachádzajú. `grafikaX`, `grafikaY`, `grafikaSirka` a `grafikaVyska` určujú umiestnenie kresby. `snimka0` až `snimka6` sú cesty k snímkam. Stav 0 je zatvorený, 6 otvorený. Pri zatváraní obráť poradie. |
-| `body` | `typ: vojdenie` je záverečný bod animácie za prahom. `typ: prichod` je miesto pre nohy hráča vo vnútri miestnosti, na voľnej podlahe mimo prekážok. Každý pár má rovnaké `dvereId`. V ambulancii sú tiež body `start`, `pacient_vchod` a `pacient_miesto`. |
-| `podlaha`, `prekazky` | Polygón pohybu v každej miestnosti a pevné prekážky. Polygón Tiled má vrcholy relatívne k začiatku svojho objektu. Pri animovanom vojdení sa bod za prahom nachádza mimo oblasti bežného pohybu. |
-| `grafika` | Obrazové vrstvy pozadí a zatvorených dverí, aby sa dali polohy pozrieť v editore. |
+| `miestnosti` | Room rectangles with `id`, `nazov` (display name), `pozadie` (background), and `docasnaGrafika` (placeholder flag). The existing room IDs are `ambulancia`, `vysetrovna`, `archiv`, `zasadacka`, and `primar`. |
+| `dvere` | One interaction rectangle per room. The object name identifies the door. `miestnost` identifies its room. `grafikaX`, `grafikaY`, `grafikaSirka`, and `grafikaVyska` place the door sprite. Play `snimka0` through `snimka6` to open it and reverse the order to close it. |
+| `body` | Each doorway has a `typ: vojdenie` point beyond the threshold and a `typ: prichod` point on clear floor inside the room. Both use the same `dvereId`. The clinic also has `start`, `pacient_vchod`, and `pacient_miesto` points. |
+| `podlaha`, `prekazky` | Walkable floor polygons and furniture footprints. Tiled polygon vertices are relative to the polygon object's position. The scripted doorway exit ends outside the walkable polygon. |
+| `grafika` | Background and closed-door image layers for previewing the map in Tiled. |
 
-Vlastnosť mapy `startMiestnost` je `ambulancia`. Mapa odkazuje aj na grafiku doktora s kotvou pod nohami a na vrstvu `zatmenie` s odporúčanou dĺžkou `zatmenieMs`.
+The map's `startMiestnost` is `ambulancia`. Every room has a dedicated SVG background. The right-hand door uses the same location in all five rooms. The clinic's separate patient entrance and its frames are described in [ambulancia.json](ambulancia.json).
 
-Ambulancia má hotovú kresbu a samostatný ľavý vstup pacienta. Jeho snímky sú v [ambulancia.json](ambulancia.json). Ostatné štyri výrezy majú spoločné dočasné SVG pozadie s voľnou podlahou, aby sa dali prechody zapojiť, kým budú hotové kresby. Pravé dvere a súradnice sa dajú použiť aj s finálnymi kresbami.
+The map's `doctorWalk` property points to the [doctor walk manifest](../grafika/postavy/doctor-walk.json). Resolve its frame paths relative to the manifest. Each of `right`, `left`, `down`, and `up` has six 128 × 192 SVG frames with the same foot anchor at (62, 170). The suggested interval is 85 ms. The existing `doktor` property remains the idle pose. The same walk cycles can be used for scripted movement through a doorway.
