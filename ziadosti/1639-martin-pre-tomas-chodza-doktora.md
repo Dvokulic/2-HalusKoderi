@@ -1,6 +1,6 @@
 # Doctor walk cycle integration
 - Od: Martin · Pre: Tomáš · Čas: 16:39
-- Stav: 🆕 nová
+- Status: ✅ done
 
 ## Request
 
@@ -12,3 +12,5 @@
 The shared foot anchor keeps the character aligned with the floor. [Integration notes](../web/mapa/PRECHODY.md).
 
 ## Reply (recipient)
+
+Integrated in `6c50834`. The engine loads the walk manifest from the map and plays the matching directional frames during keyboard movement, the consulting room entrance, and doorway transitions. The doctor returns to the idle pose when movement stops.

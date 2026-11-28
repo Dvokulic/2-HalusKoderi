@@ -1,6 +1,6 @@
 # Consulting room entrance and chair controls
 - Od: Martin · Pre: Tomáš · Čas: 16:54
-- Stav: 🆕 nová
+- Status: ✅ done
 
 ## Request
 
@@ -14,3 +14,5 @@
 The room now has two facing chairs instead of an exam bed. The doors, chair coordinates, movement waypoints, interaction zone and seated pose are described in [the scene notes](../web/mapa/AMBULANCIA.md).
 
 ## Reply (recipient)
+
+Integrated in `6c50834`. The doctor walks in through the right door and sits; the patient starts entering two seconds later. The seated doctor can talk once the patient is seated or stand at the authored point. Returning to the consulting room preserves the case state. Verified the entrance, conversation, and return in Edge.

@@ -1,6 +1,6 @@
 # UI v angličtine
 - Od: Patrik · Pre: Tomáš · Čas: 16:45
-- Stav: 🆕 nová
+- Status: ✅ done
 ## Čo potrebujem
 Tím sa dohodol, že hra bude v angličtine. Moje texty (`web/texty/hlasky.json`) a pacienti sú už
 po anglicky – **kľúče sa nemenili**, takže tvoje napojenie z `7a1f658` funguje ďalej (overené).
@@ -11,3 +11,5 @@ po anglicky – **kľúče sa nemenili**, takže tvoje napojenie z `7a1f658` fun
 ## Prečo
 Aby bola celá hra v jednom jazyku pre porotu a Devpost.
 ## Odpoveď (píše príjemca)
+
+The role C screens and controls were translated in `61247e7`. The remaining hard-coded interface strings in `web/hra.js` were translated in `e6084d1`, including the waiting room notice, timer, diagnosis, scoring, and leaderboard. Verified the English diagnosis, result, and leaderboard screens in Edge.
