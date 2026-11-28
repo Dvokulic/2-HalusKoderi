@@ -2,7 +2,7 @@
 
 > Živý dokument. Upravujte ho, keď sa niečo zmení. **✅ = už je v hre**, **🔲 = nápad / treba spraviť.**
 >
-> 🎨 **Vzhľad a ovládanie v štýle Polda (scény, hotspoty, inventár) plánujeme v [`POLDA.md`](POLDA.md).**
+> 🎮 **Pohyb po nemocnici (pohľad zhora, chodenie, interakcie) plánujeme v [`HRA-2D.md`](HRA-2D.md).**
 
 ## Jednou vetou
 Point-and-click hra v štýle Poldu: si doktor v nemocnici, kde sa lieči **čokoľvek** (ľudia, servery,
