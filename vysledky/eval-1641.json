@@ -4,7 +4,7 @@
       "beh": 0,
       "id": "pacientka-unava",
       "spravne": true,
-      "kroky": 4,
+      "kroky": 5,
       "opt_kroky": 1,
       "cena": 70,
       "opt_cena": 60,
@@ -14,11 +14,11 @@
       "beh": 0,
       "id": "rozvadzac-rp2",
       "spravne": true,
-      "kroky": 3,
+      "kroky": 4,
       "opt_kroky": 1,
-      "cena": 160,
+      "cena": 200,
       "opt_cena": 150,
-      "falosne_stopy": 0
+      "falosne_stopy": 1
     },
     {
       "beh": 0,
@@ -27,7 +27,7 @@
       "kroky": 4,
       "opt_kroky": 2,
       "cena": 190,
-      "opt_cena": 130,
+      "opt_cena": 70,
       "falosne_stopy": 0
     },
     {
@@ -46,9 +46,9 @@
       "spravne": true,
       "kroky": 2,
       "opt_kroky": 1,
-      "cena": 200,
+      "cena": 270,
       "opt_cena": 150,
-      "falosne_stopy": 1
+      "falosne_stopy": 0
     },
     {
       "beh": 1,
@@ -56,9 +56,9 @@
       "spravne": true,
       "kroky": 4,
       "opt_kroky": 2,
-      "cena": 200,
-      "opt_cena": 130,
-      "falosne_stopy": 1
+      "cena": 190,
+      "opt_cena": 70,
+      "falosne_stopy": 0
     },
     {
       "beh": 2,
@@ -74,21 +74,21 @@
       "beh": 2,
       "id": "rozvadzac-rp2",
       "spravne": true,
-      "kroky": 2,
+      "kroky": 3,
       "opt_kroky": 1,
-      "cena": 200,
+      "cena": 270,
       "opt_cena": 150,
-      "falosne_stopy": 1
+      "falosne_stopy": 0
     },
     {
       "beh": 2,
       "id": "server-db01",
       "spravne": true,
-      "kroky": 3,
+      "kroky": 4,
       "opt_kroky": 2,
-      "cena": 190,
-      "opt_cena": 130,
-      "falosne_stopy": 0
+      "cena": 200,
+      "opt_cena": 70,
+      "falosne_stopy": 1
     }
   ],
   "hraci": {

@@ -1,30 +1,36 @@
 {
   "optimalny_postup": [
     "cron",
-    "smart"
+    "io_metriky"
   ],
   "superova_cesta": [
     {
       "akcia": "archiv",
       "id": "cron",
-      "popis": "Súper načíta zoznam plánovaných úloh cron.",
+      "popis": "Súper: Archív: Plánované úlohy (cron)",
       "istota": 0.15
     },
     {
       "akcia": "vysetrenie",
       "id": "io_metriky",
-      "popis": "Súper meria diskové IO wait a latenciu disku za posledný týždeň.",
+      "popis": "Súper: Vyšetrenie: Diskové metriky (IO)",
       "istota": 0.55
+    },
+    {
+      "akcia": "archiv",
+      "id": "deploy_log",
+      "popis": "Súper: Archív: Deploy log",
+      "istota": 0.15
     },
     {
       "akcia": "vysetrenie",
       "id": "smart",
-      "popis": "Súper robí SMART sken všetkých diskov v poli.",
+      "popis": "Súper: Vyšetrenie: SMART sken diskov",
       "istota": 0.55
     },
     {
       "akcia": "diagnoza",
-      "text": "Hardvérová degradácia disku sdc (rast realokovaných a čakajúcich sektorov) v RAID 10. Disk ešte nehlási FAIL, pole je OPTIMAL, ale spôsobuje vysokú latenciu čítania a IO wait. Nočná záloha pg_dump sa preto predĺžila z 35 min na 4–6 h a beží až do ranných hodín, čím saturuje I/O a spomaľuje požiadavky. Nová verzia 4.12 je pravdepodobne vedľajšia stopa.",
+      "text": "Degradujúci disk sdc v RAID 10: rast realokovaných sektorov (0 → 1 842) a 112 čakajúcich sektorov spôsobujú opakované I/O retry a vysokú latenciu čítania (40–120 ms). Nočná pg_dump záloha sa preto predĺžila z 35 min na 4–6 h a prekrýva ranný peak, čím saturuje diskové I/O a spôsobuje 9-sekundové požiadavky až do ~8:30. RAID pole ešte hlási OPTIMAL, lebo disk zatiaľ neodpadol úplne; nová verzia 4.12 je pravdepodobne falošná stopa.",
       "spravne": true,
       "istota": 1.0,
       "popis": "Súper stanovuje diagnózu"

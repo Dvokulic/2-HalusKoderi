@@ -23,7 +23,7 @@ import sys
 
 from .ai import _zistene, posud_diagnozu
 from .llm import LLM
-from .pripady import PRIECINOK_AI, akcia, vsetky
+from .pripady import PRIECINOK_AI, akcia, popis_akcie, vsetky
 
 MAX_KROKOV = 8
 
@@ -34,6 +34,9 @@ Keď si si istý, stanov diagnózu (konkrétny mechanizmus príčiny).
 Vráť JSON: {"akcia": "otazka|vysetrenie|archiv|diagnoza", "id": "id akcie alebo null",
 "hypoteza": "tvoja aktuálna najpravdepodobnejšia príčina", "istota": 0.0-1.0,
 "diagnoza": "text diagnózy, len ak akcia=diagnoza", "popis": "krátko čo robíš, 3. osoba, napr. Súper robí termovíziu"}"""
+# Pozn.: "popis" od modelu sa do hry NEPOUŽÍVA (pozri _popis_kroku) – ide do hry PRED vyšetrením
+# hráčom a voľný text modelu by mohol nechtiac prezradiť príčinu. Pole v odpovedi ostáva
+# len informačné/pre ďalší vývoj.
 
 OPTIMUM_SYSTEM = """Si autor diagnostického prípadu a poznáš skutočnú príčinu. Navrhni NAJRÝCHLEJŠÍ
 postup, ktorým by excelentný diagnostik prišiel na pravdu: najmenší počet akcií (a pri rovnakom
@@ -51,6 +54,13 @@ def _ponuka(p: dict, videne: list[str]) -> str:
             typ = "archiv" if v["miestnost"] == "archiv" else "vysetrenie"
             riadky.append(f"- {typ} [{v['id']}] {v['nazov']} ({v['cena']} €): {v['popis']}")
     return "\n".join(riadky)
+
+
+def _popis_kroku(p: dict, aid: str) -> str:
+    """Popis kroku, ktorý ide do verejného pohľadu PRED tým, ako hráč čokoľvek vyšetrí.
+    Zámerne NEPOUŽÍVA voľný text modelu (ten môže nechtiac prezradiť príčinu) – vychádza
+    len z už verejných dát akcie (názov otázky/vyšetrenia), nič viac."""
+    return f"Súper: {popis_akcie(p, aid)}"
 
 
 def _uvod(p: dict) -> str:
@@ -88,7 +98,7 @@ def zahraj_supera(p: dict, llm: LLM, len_z: list[str] | None = None) -> list[dic
         # istota smerom k PRAVDE (na ukazovateľ v hre): ak hypotéza sedí, berieme jeho istotu
         hyp_ok = posud_diagnozu(p, out.get("hypoteza", ""), llm)["spravne"]
         ist = float(out.get("istota", 0.3))
-        cesta.append({"akcia": typ, "id": aid, "popis": out.get("popis") or f"Súper: {aid}",
+        cesta.append({"akcia": typ, "id": aid, "popis": _popis_kroku(p, aid),
                       "istota": round(ist if hyp_ok else min(ist, 0.3) * 0.5, 2)})
     return cesta
 

@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from hra import ai, autopilot, pripady
-from hra.pripady import akcia, cena_postupu, verejny_pohlad, vsetky
+from hra.pripady import akcia, cena_postupu, norm, verejny_pohlad, vsetky
 from hra.skore import vypocitaj
 
 
@@ -54,6 +54,16 @@ def test_verejny_pohlad_neprezradi_nic():
             assert v["vysledok"] not in txt
         for o in p["otazky"]:
             assert o["odpoved"] not in txt
+        # super[].popis ide do hry PRED vyšetrením hráčom – nesmie prezradiť kľúčové slovo pravdy,
+        # okrem toho, čo je už verejné inde (napr. v názve/popise vyšetrenia)
+        verejne = " ".join(v["nazov"] + " " + v.get("popis", "") for v in p["vysetrenia"])
+        verejne += " " + " ".join(o["otazka"] for o in p["otazky"])
+        n_verejne = norm(verejne)
+        n_popisy = norm(" ".join(s.get("popis", "") for s in p["superova_cesta"]))
+        for k in p["pravda"]["kluc_slova"]:
+            if norm(k) in n_verejne:
+                continue  # už viditeľné inde (napr. v katalógu vyšetrení), nie je to nová informácia
+            assert norm(k) not in n_popisy, f"{p['id']}: popis kroku súpera prezrádza kľúčové slovo {k!r}"
 
 
 def test_pravda_sa_nedostane_k_pacientovi_ani_timu():

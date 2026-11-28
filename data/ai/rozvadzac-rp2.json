@@ -6,30 +6,24 @@
     {
       "akcia": "otazka",
       "id": "kde_bolest",
-      "popis": "Súper sa pýta rozvádzača, kde presne pociťuje teplo a pálenie.",
+      "popis": "Súper: Otázka: Kde presne ťa to pečie?",
       "istota": 0.15
     },
     {
       "akcia": "vysetrenie",
-      "id": "termovizia",
-      "popis": "Súper robí termovíziu rozvádzača.",
+      "id": "odbery",
+      "popis": "Súper: Vyšetrenie: Meranie odberov (elektromer)",
       "istota": 0.15
-    },
-    {
-      "akcia": "archiv",
-      "id": "dennik_zmien",
-      "popis": "Súper prezerá denník zmien budovy za posledné tri mesiace.",
-      "istota": 0.6
     },
     {
       "akcia": "vysetrenie",
       "id": "harmonicke",
-      "popis": "Súper pripojí analyzátor kvality siete a zaznamená celodenné prúdy a napätia vrátane prúdu v nulovom vodiči a harmonických zložiek.",
-      "istota": 0.72
+      "popis": "Súper: Vyšetrenie: Analyzátor kvality siete",
+      "istota": 0.55
     },
     {
       "akcia": "diagnoza",
-      "text": "Triplen-harmonické preťaženie nulového vodiča: nelineárne záťaže (84 LED panelov bez PFC, 42 PC call centra) generujú dominantnú 3. harmonickú 150 Hz; ich prúdy sa v N vodiči sčítavajú, nameraných 58 A v N pri fázach ~40 A. N prívod je iba 10 mm² oproti 16 mm² fázam, preto sa N vodič prehrieva na 78 °C, degraduje izolácia, vzniká smrad spálenej izolácie a teplo; hlavný istič vypadáva v dňoch/časoch najvyššej nelineárnej záťaže. Nejde o obyčajné preťaženie fáz ani o riešenie výmenou ističa na 80 A – to by riziko prehriatia N vodiča a požiaru ešte zhoršilo.",
+      "text": "Hlavný istič vypadáva a rozvádzač sa prehrieva v dôsledku harmonického preťaženia nulového vodiča. Dominantná 3. harmonická (150 Hz) spôsobuje, že prúdy v N vodiči sa sčítavajú: nameraných 58 A v N pri fázach ~40 A, pričom N má iba 10 mm² oproti 16 mm² fázam. THD prúdu 48–62 % a zápach spálenej izolácie potvrdzujú tepelné namáhanie N vodiča a prívodných spojov. Nejde o bežné preťaženie fáz; výmena ističa za 80 A by problém nevyriešila a mohla by ho zhoršiť.",
       "spravne": true,
       "istota": 1.0,
       "popis": "Súper stanovuje diagnózu"

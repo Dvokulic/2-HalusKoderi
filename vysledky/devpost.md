@@ -42,7 +42,7 @@ answers that can be lies, and paid tests (money + time), some of which are false
 |---|---|
 | Patients (domains) | 3 (human, server, switchboard) |
 | AI rival correct | 9/9 (100 %) *(live Perun eval, 3 runs)* |
-| Average steps AI vs. optimum | 3.3 vs. 1.3 |
+| Average steps AI vs. optimum | 3.8 vs. 1.3 |
 | False leads taken by AI | 2 in total (out of 9 runs) |
 
 ### What's next
@@ -84,7 +84,7 @@ ktorý tlačí na zrejmú, no zlú diagnózu, odpovede, ktoré môžu byť klams
 |---|---|
 | Pacienti (domény) | 3 (človek, server, rozvádzač) |
 | AI súper správne | 9/9 (100 %) *(živý eval na Perune, 3 behy)* |
-| Priemer krokov AI vs. optimum | 3,3 vs. 1,3 |
+| Priemer krokov AI vs. optimum | 3,8 vs. 1,3 |
 | Falošné stopy, na ktoré AI naletela | spolu 2 (z 9 behov) |
 
 ### Čo ďalej
