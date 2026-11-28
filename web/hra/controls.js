@@ -147,7 +147,7 @@
       const roomExams = S.p.vysetrenia.filter(({ miestnost }) => miestnost === roomId);
       sceneContent.querySelectorAll(".vys-karta").forEach((card, i) => {
         const exam = roomExams[i];
-        card.hidden = stationFilter.prop ? exam.prop !== stationFilter.prop : exam.id !== stationFilter.id;
+        card.hidden = !stationFilter.examIds.includes(exam.id);
       });
     }
   }

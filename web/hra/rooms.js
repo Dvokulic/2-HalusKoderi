@@ -1,9 +1,11 @@
 const TRANSITIONS_URL = "/static/mapa/prechody.json";
 const PATIENT_ROOM_URL = "/static/mapa/ambulancia.json";
+const ROOM_STATIONS_URL = "/static/mapa/room-stations.json";
 
 async function createFixedRoomGame({ patientId, patient, examinations, openInteraction, chooseRoom, chooseChairAction, isDialogOpen }) {
-  const [mapData, patientRoomData, patientArt] = await Promise.all([
+  const [mapData, patientRoomData, patientArt, stationManifest] = await Promise.all([
     api(TRANSITIONS_URL), api(PATIENT_ROOM_URL), loadPatientArtwork(),
+    api(ROOM_STATIONS_URL).catch(() => null),
   ]);
   const readProperties = (object) => Object.fromEntries((object.properties ?? []).map(({ name, value }) => [name, value]));
   const readObjects = (layer) => mapData.layers.find(({ name }) => name === layer).objects
@@ -34,7 +36,14 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
   const entrance = patientRoomData.dvere.find(({ id }) => id === patientIntro.entryDoorId);
   const entranceFrames = entrance.snimkyOtvorenia.map((path) => textureKey(path, PATIENT_ROOM_URL));
   for (const m of rooms) {
-    m.textureKey = textureKey(m.pozadie);
+    const roomStations = stationManifest?.rooms?.[m.id];
+    m.textureKey = roomStations?.background
+      ? textureKey(roomStations.background, ROOM_STATIONS_URL)
+      : textureKey(m.pozadie);
+    m.stations = roomStations?.stations ?? [];
+    m.staff = (roomStations?.staff ?? []).map((actor) => ({
+      ...actor, texture: textureKey(actor.art, ROOM_STATIONS_URL),
+    }));
     m.door = doors.find(({ miestnost }) => miestnost === m.id);
     m.frames = Array.from({ length: 7 }, (_, i) => textureKey(m.door[`snimka${i}`]));
     m.exitPoint = points.find(({ dvereId, typ }) => dvereId === m.door.name && typ === "vojdenie");
@@ -46,6 +55,7 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
   const firstRoom = rooms.find(({ id }) => id === settings.startMiestnost);
   let scene, currentRoom, roomObjects, player, doorImage, prompt, floorPolygon, keys;
   let interactions = [];
+  let activeStationMarker;
   let patientArrived = false;
   let isTransitioning = false;
   let doctorEntering = true;
@@ -95,6 +105,7 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
     currentRoom = m;
     roomObjects = scene.add.container();
     interactions = [];
+    activeStationMarker = null;
     addImage(0, 0, m.textureKey);
     const d = m.door;
     doorImage = addImage(d.grafikaX - m.x, d.grafikaY - m.y, m.frames[0])
@@ -106,7 +117,7 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
       color: "#f6f3e8", fontSize: "30px", backgroundColor: "#14232d", padding: { x: 14, y: 8 },
     }));
     if (m.id === "ambulancia") addPatient();
-    else addStations(m.id, examinations);
+    else addStations(m, examinations);
     const spawn = m.id === "ambulancia" && doctorSeated ? doctorIntro.seat : playerStart;
     player = scene.add.sprite(spawn.x - m.x, spawn.y - m.y, doctorTexture)
       .setOrigin(settings.doktorKotvaX / 128, settings.doktorKotvaY / 192).setScale(0.77);
@@ -254,29 +265,59 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
         && player.y >= zone.y && player.y <= zone.y + zone.height));
   }
 
-  function addStations(id, exams) {
+  function addStations(room, exams) {
+    const { id } = room;
     const target = id === "primar" ? "diagnoza" : id;
-    const labels = { vysetrovna: "Examinations", archiv: "Archive records",
-      zasadacka: "Consult the team", primar: "Submit a diagnosis" };
-    const isExamRoom = id === "vysetrovna" || id === "archiv";
-    const available = exams.filter(({ miestnost }) => miestnost === id);
-    const stations = isExamRoom
-      ? [...new Map(available.map((v) => [v.prop || v.id, v])).values()]
-        .map((v) => ({ label: gameCopy.pristroje?.[v.prop] ?? v.nazov, prop: v.prop, id: v.id }))
-      : [];
-    for (const [i, interaction] of (stations.length ? stations : [{ label: labels[id] }]).entries()) {
-      const x = 295 + (i % 3) * 235;
-      const y = 536 + Math.floor(i / 3) * 104;
-      const color = interaction.prop ? 0x88f1cc : 0x96b9c9;
-      roomObjects.add(scene.add.rectangle(x, y - 22, 215, 63, 0x14232d).setStrokeStyle(2, color));
-      roomObjects.add(scene.add.text(x, y - 22, interaction.label, {
-        color: "#fff", align: "center", fontSize: "18px", wordWrap: { width: 192 },
-      }).setOrigin(0.5));
-      const interactionPrompt = gameCopy.vyzvy?.[{ vysetrovna: "pristroj", archiv: "archiv",
-        zasadacka: "doktor", primar: "primar" }[id]];
-      interactions.push({ x, y, label: interaction.label, prompt: pickCopy(interactionPrompt, "", { nazov: interaction.label }), target,
-        filter: interaction.id ? { prop: interaction.prop, id: interaction.id, label: interaction.label } : null });
+    for (const actor of room.staff) {
+      if (!scene.textures.exists(actor.texture)) continue;
+      addImage(...actor.feet, actor.texture).setOrigin(0.5, 190 / 206)
+        .setDisplaySize(actor.height * 144 / 206, actor.height);
     }
+
+    if (id === "vysetrovna" || id === "archiv") {
+      const available = exams.filter(({ miestnost }) => miestnost === id);
+      const assigned = new Set();
+      for (const station of room.stations) {
+        const matching = available.filter(({ prop }) => station.props?.includes(prop));
+        if (!matching.length) continue;
+        const examIds = matching.map(({ id }) => id);
+        examIds.forEach((examId) => assigned.add(examId));
+        addStationMarker(station, target, { examIds, label: station.label });
+      }
+      const unassigned = available.filter(({ id }) => !assigned.has(id));
+      if (unassigned.length) {
+        const label = id === "archiv" ? "Other records" : "Other examinations";
+        addStationMarker({ label, marker: [375, 672], approach: [375, 704] }, target,
+          { examIds: unassigned.map(({ id }) => id), label });
+      }
+      return;
+    }
+
+    const fallback = id === "primar"
+      ? { label: "Submit a diagnosis", marker: [709, 582], approach: [709, 629] }
+      : { label: "Consult the team", marker: [621, 610], approach: [621, 657] };
+    for (const station of room.stations.length ? room.stations : [fallback]) {
+      addStationMarker(station, target);
+    }
+  }
+
+  function addStationMarker({ label, marker, approach }, target, filter = null) {
+    const text = scene.add.text(...marker, label, {
+      color: "#eef5e9", backgroundColor: "#263e36", fontSize: "17px",
+      padding: { x: 8, y: 4 },
+    }).setOrigin(0.5, 1);
+    roomObjects.add(text);
+    interactions.push({ x: approach[0], y: approach[1], label, target, filter, marker: text });
+  }
+
+  function highlightStation(interaction) {
+    const next = interaction?.marker ? interaction : null;
+    if (next === activeStationMarker) return;
+    if (activeStationMarker) {
+      activeStationMarker.marker.setText(activeStationMarker.label).setBackgroundColor("#263e36");
+    }
+    activeStationMarker = next;
+    if (next) next.marker.setText(`[E] ${next.label}`).setBackgroundColor("#416c54");
   }
 
   function animateDoor(image, frames, duration, onComplete) {
@@ -323,7 +364,16 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
   }
 
   function findNearbyInteraction() {
-    return interactions.find((interaction) => Phaser.Math.Distance.Between(player.x, player.y, interaction.x, interaction.y) <= 65);
+    let nearest;
+    let distance = 65;
+    for (const interaction of interactions) {
+      const gap = Phaser.Math.Distance.Between(player.x, player.y, interaction.x, interaction.y);
+      if (gap <= distance) {
+        nearest = interaction;
+        distance = gap;
+      }
+    }
+    return nearest;
   }
 
   function canWalkTo(x, y) {
@@ -336,6 +386,7 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
   function update(_, delta) {
     if (!player || doctorEntering || isTransitioning || isDialogOpen()) {
       if (player?.anims.isPlaying && !doctorEntering && !isTransitioning) stopDoctor();
+      highlightStation();
       prompt?.setVisible(false);
       return;
     }
@@ -363,8 +414,10 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
     }
     const atDoor = isAtDoor();
     const interaction = atDoor ? null : findNearbyInteraction();
-    prompt.setVisible(atDoor || Boolean(interaction));
-    if (atDoor || interaction) {
+    highlightStation(interaction);
+    const showPlayerPrompt = atDoor || Boolean(interaction && !interaction.marker);
+    prompt.setVisible(showPlayerPrompt);
+    if (showPlayerPrompt) {
       const text = atDoor ? "[E] Choose a room"
         : interaction.available && !interaction.available() ? pickCopy(gameCopy.prichod?.nepripraveny, "Wait for the patient to sit down.")
           : interaction.prompt || `[E] ${interaction.label}`;

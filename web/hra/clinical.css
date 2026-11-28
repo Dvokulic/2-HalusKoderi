@@ -78,6 +78,7 @@
   padding:8px 10px;background:#f7f7eb;color:var(--clinical-ink);text-align:left
 }
 .clinical-panel .vys-karta{display:block}
+.clinical-panel .vys-karta[hidden]{display:none}
 .clinical-panel .vys-karta .cena,.clinical-panel .clinical-orders small{
   color:var(--clinical-green);font-size:.75rem;font-weight:750;white-space:nowrap
 }
