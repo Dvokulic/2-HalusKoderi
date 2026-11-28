@@ -47,7 +47,11 @@ SCENARIOS = [
      "title_en": "Red flag: call 112", "title_sk": "Varovný príznak: volajte 112",
      "opening_en": "I have a pressure in my chest, even now while I'm sitting.",
      "opening_sk": "Tlačí ma na hrudi, aj teraz, keď sedím."},
-    {"id": "rare", "pathology": "myasthenia_gravis", "fallback_pathologies": ["chagas", "sle", "sarcoidosis"],
+    {"id": "rare_direct", "pathology": "myasthenia_gravis", "want": {"top1": True},
+     "fallback_pathologies": ["sarcoidosis", "sle", "chagas", "tuberculosis", "whooping_cough"],
+     "title_en": "Rare disease found directly", "title_sk": "Zriedkavú chorobu nájde engine rovno",
+     "opening_en": "", "opening_sk": ""},
+    {"id": "rare", "pathology": "myasthenia_gravis", "fallback_pathologies": ["sle", "sarcoidosis", "chagas"],
      "title_en": "Rare disease the engine keeps on the table", "title_sk": "Zriedkavá choroba, na ktorú engine nezabudne",
      "opening_en": "I keep getting tired and my heart sometimes races. It's probably just stress at work.",
      "opening_sk": "Stále som unavený/á a srdce mi občas búši. Asi je to len stres v práci."},
@@ -165,6 +169,11 @@ def prefilter(patients: list, sc: dict) -> list:
     return [p for _, p in out[:MAX_CANDIDATES]]
 
 
+# Signs a doctor can see or feel on examination even if the patient never mentioned them.
+EXAM_SIGNS = {"E_172": "ptosis", "E_154": "pallor", "E_9": "swollen lymph nodes", "E_129": "skin lesions",
+              "E_151": "swelling", "E_74": "red eyes", "E_206": "mouth ulcers"}
+
+
 def forgotten_candidates(p: dict, did: str) -> list:
     """Facts a patient easily forgets but a doctor asks about: travel first, then the medical-history
     (antecedent) evidences that point most strongly to this disease."""
@@ -176,6 +185,10 @@ def forgotten_candidates(p: dict, did: str) -> list:
         ev = model.evidences_by_id[eid]
         if eid == "E_204" and val and val != ev["options"][0]["value"]:
             out.append((1e9, eid, val))
+            continue
+        if eid in EXAM_SIGNS and not val:
+            out.append((1e12, eid, None))  # best story: the doctor SEES it on examination
+            continue
         elif ev.get("is_antecedent") and ev["type"] == "binary":
             avg = sum(d["prior"] * L[d["id"]].get(eid, 0.5) for d in model.diseases)
             out.append((L[did].get(eid, 0.5) / max(avg, 1e-6), eid, None))

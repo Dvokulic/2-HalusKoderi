@@ -533,6 +533,163 @@
     ]
   },
   {
+    "id": "rare_direct",
+    "title_en": "Rare disease found directly",
+    "title_sk": "Zriedkavú chorobu nájde engine rovno",
+    "opening_en": "My arms and legs feel weak, worse in the evening. I'm probably just overworked.",
+    "opening_sk": "Ruky a nohy mám slabé, večer je to horšie. Asi som len prepracovaný/á.",
+    "profile": {
+      "age": 31,
+      "sex": "F"
+    },
+    "true_pathology": "myasthenia_gravis",
+    "evidences": [
+      "E_28",
+      "E_38",
+      "E_52",
+      "E_63",
+      "E_65",
+      "E_66",
+      "E_84",
+      "E_172",
+      "E_204=V_10"
+    ],
+    "initial_evidence": "E_63",
+    "source": "DDXPlus test set (synthetic), verified against engine/core.py",
+    "sk_reviewed": false,
+    "result": {
+      "triage": "112",
+      "red_flag_ids": [
+        "stroke_speech"
+      ],
+      "top": [
+        {
+          "id": "myasthenia_gravis",
+          "probability": 0.6777,
+          "match": 0.7012
+        },
+        {
+          "id": "anemia",
+          "probability": 0.0248,
+          "match": 0.0094
+        },
+        {
+          "id": "viral_pharyngitis",
+          "probability": 0.0136,
+          "match": 0.0043
+        }
+      ],
+      "rare_watch": [],
+      "checkback_days": 2
+    },
+    "script": [
+      {
+        "evidence_id": "E_14",
+        "question_en": "Do you have chest pain even at rest?",
+        "question_sk": "Máte bolesť na hrudi aj v pokoji?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_156",
+        "question_en": "Have you had weakness or paralysis on one side of the face, which may still be present or completely resolved?",
+        "question_sk": "Mali ste slabosť alebo ochrnutie jednej polovice tváre, ktoré môže stále trvať alebo už úplne zmizlo?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_159",
+        "question_en": "Did you lose consciousness?",
+        "question_sk": "Stratili ste vedomie?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_178",
+        "question_en": "Have you noticed any unusual bleeding or bruising related to your consultation today?",
+        "question_sk": "Všimli ste si nezvyčajné krvácanie alebo modriny, ktoré súvisia s vašimi dnešnými ťažkosťami?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_190",
+        "question_en": "Have you noticed that you produce more saliva than usual?",
+        "question_sk": "Všimli ste si, že máte viac slín ako zvyčajne?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_194",
+        "question_en": "Have you noticed a high pitched sound when breathing in?",
+        "question_sk": "Všimli ste si pri nádychu vysoký pískavý zvuk?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_210",
+        "question_en": "Have you recently thrown up blood or something resembling coffee beans?",
+        "question_sk": "Vracali ste v poslednom čase krv alebo niečo, čo pripomína kávovú usadeninu?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_39",
+        "question_en": "Have you felt confused or disorientated lately?",
+        "question_sk": "Cítili ste sa v poslednom čase zmätení alebo dezorientovaní?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_42",
+        "question_en": "Have you been in contact with or ate something that you have an allergy to?",
+        "question_sk": "Boli ste v kontakte s niečím alebo ste jedli niečo, na čo ste alergický/á?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_43",
+        "question_en": "Have you lost consciousness associated with violent and sustained muscle contractions or had an absence episode?",
+        "question_sk": "Stratili ste vedomie spolu so silnými a pretrvávajúcimi kŕčmi svalov alebo ste mali stav krátkodobého „vypnutia“ (absenciu)?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_45",
+        "question_en": "Have you been coughing up blood?",
+        "question_sk": "Vykašliavate krv?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_50",
+        "question_en": "Have you had significantly increased sweating?",
+        "question_sk": "Potíte sa výrazne viac ako zvyčajne?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_63",
+        "question_en": "Do you have difficulty articulating words/speaking?",
+        "question_sk": "Máte ťažkosti s vyslovovaním slov alebo s rečou?",
+        "value": true,
+        "answer_en": "yes",
+        "answer_sk": "áno"
+      }
+    ]
+  },
+  {
     "id": "rare",
     "title_en": "Rare disease the engine keeps on the table",
     "title_sk": "Zriedkavá choroba, na ktorú engine nezabudne",
@@ -605,28 +762,28 @@
       "top": [
         {
           "id": "sle",
-          "probability": 0.851,
-          "match": 0.9255
+          "probability": 0.8648,
+          "match": 0.9329
         },
         {
           "id": "acute_otitis_media",
-          "probability": 0.1375,
-          "match": 0.0684
+          "probability": 0.1247,
+          "match": 0.0616
         },
         {
           "id": "localized_edema",
-          "probability": 0.0055,
-          "match": 0.0026
+          "probability": 0.005,
+          "match": 0.0023
         }
       ],
       "rare_watch": [],
       "checkback_days": 7
     },
     "doctor_finding": {
-      "evidence_id": "E_102",
+      "evidence_id": "E_206",
       "value": true,
-      "question_en": "Are you consulting because you have high blood pressure?",
-      "question_sk": "Vyhľadávate pomoc preto, že máte vysoký krvný tlak?",
+      "question_en": "Do you have painful mouth ulcers or sores?",
+      "question_sk": "Máte v ústach bolestivé vredy alebo afty?",
       "answer_en": "yes",
       "answer_sk": "áno"
     },
