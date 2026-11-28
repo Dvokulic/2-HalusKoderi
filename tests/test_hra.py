@@ -154,27 +154,28 @@ def test_index(klient):
 
 # ---------------------------------------------------------------- súper (s falošným LLM)
 class FalosneLLM:
-    """Simuluje model: najprv sa pýta, potom stanoví správnu diagnózu."""
+    """Simuluje model: najprv prejde zadané kroky, potom stanoví správnu diagnózu."""
     mock = False
 
-    def __init__(self, p):
-        self.p, self.krok = p, 0
+    def __init__(self, p, kroky: list[str]):
+        self.p, self.kroky, self.krok = p, kroky, 0
 
     def json(self, rola, system, user, temperature=0.3):
         if rola == "sudca":
             return {"spravne": "harmonick" in user.split("Diagnóza hráča:")[-1], "komentar": ""}
         assert self.p["pravda"]["pricina"] not in user, "súper nesmie vidieť pravdu"
-        self.krok += 1
-        if self.krok <= 2:
-            aid = self.p["optimalny_postup"][self.krok - 1]
+        if self.krok < len(self.kroky):
+            aid = self.kroky[self.krok]
+            self.krok += 1
             return {"akcia": akcia(self.p, aid)[0], "id": aid, "hypoteza": "harmonické", "istota": 0.5 * self.krok}
         return {"akcia": "diagnoza", "diagnoza": "harmonické v nulovom vodiči"}
 
 
 def test_super_rieši_krok_po_kroku():
     p = vsetky()["rozvadzac-rp2"]
-    cesta = autopilot.zahraj_supera(p, FalosneLLM(p))
-    assert [c.get("id") for c in cesta[:-1]] == p["optimalny_postup"][:2]
+    kroky = p["optimalny_postup"][:2] or [p["vysetrenia"][0]["id"]]
+    cesta = autopilot.zahraj_supera(p, FalosneLLM(p, kroky))
+    assert [c.get("id") for c in cesta[:-1]] == kroky
     assert cesta[-1]["akcia"] == "diagnoza" and cesta[-1]["spravne"]
     assert cena_postupu(p, p["optimalny_postup"]) > 0
 
