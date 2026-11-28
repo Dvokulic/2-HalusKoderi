@@ -9,7 +9,16 @@
         "x": 76,
         "y": 191
       },
-      "placement": "chair"
+      "placement": "chair",
+      "arrival": {
+        "image": "pacientka-unava-arrival.svg",
+        "width": 150,
+        "height": 204,
+        "anchor": {
+          "x": 76,
+          "y": 191
+        }
+      }
     },
     "pan-ondrej-kvapky": {
       "name": "Mr. Ondrej",
@@ -20,7 +29,16 @@
         "x": 76,
         "y": 191
       },
-      "placement": "chair"
+      "placement": "chair",
+      "arrival": {
+        "image": "pan-ondrej-kvapky-arrival.svg",
+        "width": 150,
+        "height": 204,
+        "anchor": {
+          "x": 76,
+          "y": 191
+        }
+      }
     },
     "server-db01": {
       "name": "Server DB-01",
@@ -31,7 +49,16 @@
         "x": 84,
         "y": 171
       },
-      "placement": "floor"
+      "placement": "floor",
+      "arrival": {
+        "image": "server-db01.svg",
+        "width": 170,
+        "height": 184,
+        "anchor": {
+          "x": 84,
+          "y": 171
+        }
+      }
     },
     "rozvadzac-rp2": {
       "name": "Switchboard RP2",
@@ -42,7 +69,16 @@
         "x": 82,
         "y": 180
       },
-      "placement": "floor"
+      "placement": "floor",
+      "arrival": {
+        "image": "rozvadzac-rp2.svg",
+        "width": 171,
+        "height": 192,
+        "anchor": {
+          "x": 82,
+          "y": 180
+        }
+      }
     },
     "router-rut": {
       "name": "Router Rut",
@@ -53,7 +89,16 @@
         "x": 87,
         "y": 126
       },
-      "placement": "floor"
+      "placement": "floor",
+      "arrival": {
+        "image": "router-rut.svg",
+        "width": 184,
+        "height": 141,
+        "anchor": {
+          "x": 87,
+          "y": 126
+        }
+      }
     },
     "auto-eva-nabijanie": {
       "name": "Eva, electric car",
@@ -64,7 +109,17 @@
         "x": 146,
         "y": 159
       },
-      "placement": "floor"
+      "placement": "floor",
+      "arrival": {
+        "image": "auto-eva-nabijanie.svg",
+        "width": 316,
+        "height": 179,
+        "anchor": {
+          "x": 146,
+          "y": 159
+        },
+        "flipX": true
+      }
     },
     "ucet-zamietnuta-platba": {
       "name": "Mr. Account",
@@ -75,7 +130,16 @@
         "x": 86,
         "y": 163
       },
-      "placement": "floor"
+      "placement": "floor",
+      "arrival": {
+        "image": "ucet-zamietnuta-platba.svg",
+        "width": 181,
+        "height": 175,
+        "anchor": {
+          "x": 86,
+          "y": 163
+        }
+      }
     }
   }
 }
