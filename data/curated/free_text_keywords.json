@@ -1,0 +1,1430 @@
+{
+  "_meta": {
+    "match": "lowercase the patient's text, a keyword matches as a plain substring; keys 'E_204=V_x' set E_204 to that value",
+    "negations": {
+      "en": [
+        "no ",
+        "not ",
+        "don't ",
+        "do not ",
+        "never ",
+        "without "
+      ],
+      "sk": [
+        "nemám ",
+        "nemam ",
+        "nie ",
+        "bez ",
+        "nikdy ",
+        "ani "
+      ]
+    },
+    "negation_rule": "skip a match if a negation word is among the 3 words before it within the same clause (stop at , . ; ! ? and the words 'but', 'ale', 'len', 'iba')",
+    "reference_implementation": "scripts/data_free_text_keywords.py: match()",
+    "note": "fallback only (no LLM); never use it to rule a symptom out"
+  },
+  "E_91": {
+    "evidence_id": "E_91",
+    "value": true,
+    "keywords_en": [
+      "fever",
+      "feverish",
+      "high temperature"
+    ],
+    "keywords_sk": [
+      "horúčk",
+      "horuck",
+      "mám teplotu",
+      "mam teplotu",
+      "zvýšenú teplotu",
+      "zvysenu teplotu"
+    ]
+  },
+  "E_201": {
+    "evidence_id": "E_201",
+    "value": true,
+    "keywords_en": [
+      "cough"
+    ],
+    "keywords_sk": [
+      "kašl",
+      "kasl",
+      "kašeľ",
+      "kasel",
+      "kašle",
+      "kasle"
+    ]
+  },
+  "E_66": {
+    "evidence_id": "E_66",
+    "value": true,
+    "keywords_en": [
+      "short of breath",
+      "shortness of breath",
+      "can't breathe",
+      "cannot breathe",
+      "breathless",
+      "hard to breathe",
+      "difficulty breathing",
+      "trouble breathing"
+    ],
+    "keywords_sk": [
+      "dýchavic",
+      "dychavic",
+      "ťažko sa mi dýcha",
+      "tazko sa mi dycha",
+      "ťažko dýcham",
+      "tazko dycham",
+      "nemôžem dýchať",
+      "nemozem dychat",
+      "nemôžem sa nadýchnuť",
+      "nemozem sa nadychnut",
+      "nedá sa mi dýchať",
+      "neda sa mi dychat"
+    ]
+  },
+  "E_14": {
+    "evidence_id": "E_14",
+    "value": true,
+    "keywords_en": [
+      "chest pain",
+      "pain in my chest",
+      "chest hurts",
+      "pressure in my chest",
+      "chest pressure",
+      "chest tightness",
+      "tight chest"
+    ],
+    "keywords_sk": [
+      "bolesť na hrudi",
+      "bolest na hrudi",
+      "bolí ma na hrudi",
+      "boli ma na hrudi",
+      "bolí ma hrudník",
+      "boli ma hrudnik",
+      "bolesť hrudníka",
+      "bolest hrudnika",
+      "tlak na hrudi",
+      "tlačí ma na hrudi",
+      "tlaci ma na hrudi",
+      "pichá ma na hrudi",
+      "picha ma na hrudi"
+    ]
+  },
+  "E_53": {
+    "evidence_id": "E_53",
+    "value": true,
+    "keywords_en": [
+      "pain",
+      "hurts",
+      "aching"
+    ],
+    "keywords_sk": [
+      "bolí ma",
+      "boli ma",
+      "bolia ma",
+      "bolesť",
+      "bolest",
+      "boľavé",
+      "bolave",
+      "pichá ma",
+      "picha ma"
+    ]
+  },
+  "E_159": {
+    "evidence_id": "E_159",
+    "value": true,
+    "keywords_en": [
+      "fainted",
+      "passed out",
+      "lost consciousness",
+      "blacked out"
+    ],
+    "keywords_sk": [
+      "odpadol",
+      "odpadla",
+      "omdlel",
+      "stratil som vedomie",
+      "stratila som vedomie",
+      "stratil vedomie",
+      "stratila vedomie",
+      "bol som v bezvedomí",
+      "bol som v bezvedomi",
+      "bola som v bezvedomí",
+      "bola som v bezvedomi"
+    ]
+  },
+  "E_155": {
+    "evidence_id": "E_155",
+    "value": true,
+    "keywords_en": [
+      "palpitation",
+      "heart racing",
+      "heart is racing",
+      "heart pounding",
+      "heart is pounding",
+      "racing heart"
+    ],
+    "keywords_sk": [
+      "búši mi srdce",
+      "busi mi srdce",
+      "srdce mi búši",
+      "srdce mi busi",
+      "mi búši srdce",
+      "mi busi srdce",
+      "búšenie srdca",
+      "busenie srdca",
+      "palpitáci",
+      "palpitaci",
+      "srdce mi bije rýchlo",
+      "srdce mi bije rychlo",
+      "búchanie srdca",
+      "buchanie srdca",
+      "búcha mi srdce",
+      "bucha mi srdce"
+    ]
+  },
+  "E_210": {
+    "evidence_id": "E_210",
+    "value": true,
+    "keywords_en": [
+      "vomiting blood",
+      "vomited blood",
+      "threw up blood",
+      "throwing up blood",
+      "coffee ground"
+    ],
+    "keywords_sk": [
+      "vracal krv",
+      "vracala krv",
+      "vraciam krv",
+      "zvracal krv",
+      "zvracala krv",
+      "zvraciam krv",
+      "krv vo zvratkoch"
+    ]
+  },
+  "E_140": {
+    "evidence_id": "E_140",
+    "value": true,
+    "keywords_en": [
+      "black stool",
+      "tarry stool",
+      "black poop"
+    ],
+    "keywords_sk": [
+      "čierna stolica",
+      "cierna stolica",
+      "čiernu stolicu",
+      "ciernu stolicu",
+      "čierne stolice",
+      "cierne stolice"
+    ]
+  },
+  "E_51": {
+    "evidence_id": "E_51",
+    "value": true,
+    "keywords_en": [
+      "diarrhea",
+      "diarrhoea",
+      "loose stool",
+      "watery stool"
+    ],
+    "keywords_sk": [
+      "hnačk",
+      "hnack"
+    ]
+  },
+  "E_89": {
+    "evidence_id": "E_89",
+    "value": true,
+    "keywords_en": [
+      "tired",
+      "fatigue",
+      "exhausted",
+      "no energy",
+      "worn out"
+    ],
+    "keywords_sk": [
+      "unaven",
+      "vyčerpan",
+      "vycerpan",
+      "bez síl",
+      "bez sil",
+      "únava",
+      "unava",
+      "nemám energiu",
+      "nemam energiu"
+    ]
+  },
+  "E_82": {
+    "evidence_id": "E_82",
+    "value": true,
+    "keywords_en": [
+      "lightheaded",
+      "light-headed",
+      "about to faint",
+      "going to faint",
+      "dizzy",
+      "dizziness"
+    ],
+    "keywords_sk": [
+      "závrat",
+      "zavrat",
+      "točí sa mi hlava",
+      "toci sa mi hlava",
+      "na odpadnutie",
+      "mdlo mi"
+    ]
+  },
+  "E_148": {
+    "evidence_id": "E_148",
+    "value": true,
+    "keywords_en": [
+      "nausea",
+      "nauseous",
+      "feel sick",
+      "queasy"
+    ],
+    "keywords_sk": [
+      "nevoľn",
+      "nevoln",
+      "na vracanie",
+      "na zvracanie",
+      "žalúdok mi dvíha",
+      "zaludok mi dviha"
+    ]
+  },
+  "E_211": {
+    "evidence_id": "E_211",
+    "value": true,
+    "keywords_en": [
+      "vomit",
+      "throwing up",
+      "threw up",
+      "being sick"
+    ],
+    "keywords_sk": [
+      "vraciam",
+      "vracal",
+      "vracala",
+      "zvraciam",
+      "zvracal",
+      "zvracala",
+      "vracanie",
+      "zvracanie"
+    ]
+  },
+  "E_94": {
+    "evidence_id": "E_94",
+    "value": true,
+    "keywords_en": [
+      "chills",
+      "shivering",
+      "shivers"
+    ],
+    "keywords_sk": [
+      "zimnic",
+      "triaška",
+      "triaska",
+      "trasie ma zima",
+      "striasa ma"
+    ]
+  },
+  "E_220": {
+    "evidence_id": "E_220",
+    "value": true,
+    "keywords_en": [
+      "hurts when i breathe",
+      "pain when breathing",
+      "pain when i breathe",
+      "hurts to breathe",
+      "hurts when i breathe in",
+      "pain on breathing"
+    ],
+    "keywords_sk": [
+      "bolí pri nádychu",
+      "boli pri nadychu",
+      "bolí ma pri nádychu",
+      "boli ma pri nadychu",
+      "bolesť pri nádychu",
+      "bolest pri nadychu",
+      "pri dýchaní ma bolí",
+      "pri dychani ma boli",
+      "pri nádychu ma bolí",
+      "pri nadychu ma boli"
+    ]
+  },
+  "E_161": {
+    "evidence_id": "E_161",
+    "value": true,
+    "keywords_en": [
+      "no appetite",
+      "loss of appetite",
+      "not hungry",
+      "lost my appetite"
+    ],
+    "keywords_sk": [
+      "nechutí mi jesť",
+      "nechuti mi jest",
+      "nemám chuť do jedla",
+      "nemam chut do jedla",
+      "nechutenstvo",
+      "stratil som chuť do jedla",
+      "stratil som chut do jedla",
+      "stratila som chuť do jedla",
+      "stratila som chut do jedla"
+    ]
+  },
+  "E_179": {
+    "evidence_id": "E_179",
+    "value": true,
+    "keywords_en": [
+      "blood in stool",
+      "blood in my stool",
+      "bloody stool",
+      "rectal bleeding"
+    ],
+    "keywords_sk": [
+      "krv v stolici",
+      "krvácanie z konečníka",
+      "krvacanie z konecnika",
+      "krvavá stolica",
+      "krvava stolica"
+    ]
+  },
+  "E_162": {
+    "evidence_id": "E_162",
+    "value": true,
+    "keywords_en": [
+      "lost weight",
+      "weight loss",
+      "losing weight"
+    ],
+    "keywords_sk": [
+      "schudol",
+      "schudla",
+      "chudnem",
+      "úbytok hmotnosti",
+      "ubytok hmotnosti"
+    ]
+  },
+  "E_173": {
+    "evidence_id": "E_173",
+    "value": true,
+    "keywords_en": [
+      "heartburn",
+      "acid reflux",
+      "reflux",
+      "burning in my chest"
+    ],
+    "keywords_sk": [
+      "pálenie záhy",
+      "palenie zahy",
+      "páli ma záha",
+      "pali ma zaha",
+      "reflux"
+    ]
+  },
+  "E_93": {
+    "evidence_id": "E_93",
+    "value": true,
+    "keywords_en": [
+      "numb feet",
+      "tingling in my feet",
+      "feet are numb",
+      "pins and needles in my feet"
+    ],
+    "keywords_sk": [
+      "mravčenie v nohách",
+      "mravcenie v nohach",
+      "tŕpnu mi nohy",
+      "trpnu mi nohy",
+      "mravčia mi nohy",
+      "mravcia mi nohy",
+      "necitlivé chodidlá",
+      "necitlive chodidla",
+      "mravčia mi chodidlá",
+      "mravcia mi chodidla"
+    ]
+  },
+  "E_30": {
+    "evidence_id": "E_30",
+    "value": true,
+    "keywords_en": [
+      "bloated",
+      "bloating",
+      "swollen belly",
+      "distended"
+    ],
+    "keywords_sk": [
+      "nafúknut",
+      "nafuknut",
+      "nadúvanie",
+      "naduvanie",
+      "plynatosť",
+      "plynatost",
+      "nafúkané brucho",
+      "nafukane brucho"
+    ]
+  },
+  "E_181": {
+    "evidence_id": "E_181",
+    "value": true,
+    "keywords_en": [
+      "runny nose",
+      "stuffy nose",
+      "blocked nose",
+      "nasal congestion"
+    ],
+    "keywords_sk": [
+      "nádch",
+      "nadch",
+      "tečie mi z nosa",
+      "tecie mi z nosa",
+      "upchatý nos",
+      "upchaty nos",
+      "upchaný nos",
+      "upchany nos"
+    ]
+  },
+  "E_43": {
+    "evidence_id": "E_43",
+    "value": true,
+    "keywords_en": [
+      "seizure",
+      "convulsion"
+    ],
+    "keywords_sk": [
+      "záchvat kŕčov",
+      "zachvat krcov",
+      "epileptick",
+      "kŕče a bezvedomie",
+      "krce a bezvedomie"
+    ]
+  },
+  "E_156": {
+    "evidence_id": "E_156",
+    "value": true,
+    "keywords_en": [
+      "face drooping",
+      "drooping face",
+      "facial droop",
+      "one side of my face",
+      "face is drooping"
+    ],
+    "keywords_sk": [
+      "ovisnutý kútik",
+      "ovisnuty kutik",
+      "pokles kútika",
+      "pokles kutika",
+      "ochrnutie tváre",
+      "ochrnutie tvare",
+      "jedna strana tváre",
+      "jedna strana tvare",
+      "visí mi kútik",
+      "visi mi kutik"
+    ]
+  },
+  "E_144": {
+    "evidence_id": "E_144",
+    "value": true,
+    "keywords_en": [
+      "muscle ache",
+      "muscle pain",
+      "body aches",
+      "aching all over",
+      "ache all over"
+    ],
+    "keywords_sk": [
+      "bolia ma svaly",
+      "bolesť svalov",
+      "bolest svalov",
+      "všetko ma bolí",
+      "vsetko ma boli"
+    ]
+  },
+  "E_217": {
+    "evidence_id": "E_217",
+    "value": true,
+    "keywords_en": [
+      "worse when lying down",
+      "can't lie flat",
+      "cannot lie flat"
+    ],
+    "keywords_sk": [
+      "horšie v ľahu",
+      "horsie v lahu",
+      "v ľahu sa mi horšie dýcha",
+      "v lahu sa mi horsie dycha",
+      "nemôžem ležať na chrbte",
+      "nemozem lezat na chrbte"
+    ]
+  },
+  "E_64": {
+    "evidence_id": "E_64",
+    "value": true,
+    "keywords_en": [
+      "out of breath when walking",
+      "breathless on exertion",
+      "out of breath easily",
+      "winded"
+    ],
+    "keywords_sk": [
+      "zadýcham",
+      "zadycham",
+      "zadýchavam",
+      "zadychavam",
+      "zadýchaný",
+      "zadychany",
+      "zadýchaná",
+      "zadychana"
+    ]
+  },
+  "E_96": {
+    "evidence_id": "E_96",
+    "value": true,
+    "keywords_en": [
+      "gained weight",
+      "weight gain"
+    ],
+    "keywords_sk": [
+      "pribral",
+      "pribrala",
+      "priberám",
+      "priberam"
+    ]
+  },
+  "E_50": {
+    "evidence_id": "E_50",
+    "value": true,
+    "keywords_en": [
+      "sweating",
+      "sweaty",
+      "night sweats",
+      "cold sweat"
+    ],
+    "keywords_sk": [
+      "potím",
+      "potim",
+      "spotený",
+      "spoteny",
+      "spotená",
+      "spotena",
+      "nočné potenie",
+      "nocne potenie",
+      "studený pot",
+      "studeny pot",
+      "potenie"
+    ]
+  },
+  "E_97": {
+    "evidence_id": "E_97",
+    "value": true,
+    "keywords_en": [
+      "sore throat",
+      "throat hurts",
+      "scratchy throat"
+    ],
+    "keywords_sk": [
+      "bolí ma hrdlo",
+      "boli ma hrdlo",
+      "bolesť hrdla",
+      "bolest hrdla",
+      "hrdlo ma bolí",
+      "hrdlo ma boli",
+      "škriabe ma v hrdle",
+      "skriabe ma v hrdle"
+    ]
+  },
+  "E_9": {
+    "evidence_id": "E_9",
+    "value": true,
+    "keywords_en": [
+      "swollen glands",
+      "swollen lymph nodes",
+      "lumps in my neck"
+    ],
+    "keywords_sk": [
+      "zdurené uzliny",
+      "zdurene uzliny",
+      "opuchnuté uzliny",
+      "opuchnute uzliny",
+      "uzliny"
+    ]
+  },
+  "E_65": {
+    "evidence_id": "E_65",
+    "value": true,
+    "keywords_en": [
+      "difficulty swallowing",
+      "hard to swallow",
+      "can't swallow",
+      "trouble swallowing"
+    ],
+    "keywords_sk": [
+      "ťažko prehĺtam",
+      "tazko prehltam",
+      "nemôžem prehĺtať",
+      "nemozem prehltat",
+      "bolí ma prehĺtanie",
+      "boli ma prehltanie",
+      "problém s prehĺtaním",
+      "problem s prehltanim"
+    ]
+  },
+  "E_63": {
+    "evidence_id": "E_63",
+    "value": true,
+    "keywords_en": [
+      "slurred speech",
+      "trouble speaking",
+      "can't speak properly",
+      "slurring"
+    ],
+    "keywords_sk": [
+      "nezrozumiteľne hovorím",
+      "nezrozumitelne hovorim",
+      "ťažko sa mi rozpráva",
+      "tazko sa mi rozprava",
+      "zle vyslovujem",
+      "nezrozumiteľná reč",
+      "nezrozumitelna rec",
+      "zadrháva sa mi reč",
+      "zadrhava sa mi rec"
+    ]
+  },
+  "E_212": {
+    "evidence_id": "E_212",
+    "value": true,
+    "keywords_en": [
+      "hoarse",
+      "lost my voice"
+    ],
+    "keywords_sk": [
+      "chrapľav",
+      "chraplav",
+      "chrapot",
+      "stratil som hlas",
+      "stratila som hlas"
+    ]
+  },
+  "E_52": {
+    "evidence_id": "E_52",
+    "value": true,
+    "keywords_en": [
+      "double vision",
+      "seeing double"
+    ],
+    "keywords_sk": [
+      "vidím dvojmo",
+      "vidim dvojmo",
+      "dvojité videnie",
+      "dvojite videnie"
+    ]
+  },
+  "E_172": {
+    "evidence_id": "E_172",
+    "value": true,
+    "keywords_en": [
+      "drooping eyelid",
+      "eyelid droops",
+      "eyelids droop"
+    ],
+    "keywords_sk": [
+      "padá mi viečko",
+      "pada mi viecko",
+      "ovisnuté viečko",
+      "ovisnute viecko",
+      "padajú mi viečka",
+      "padaju mi viecka"
+    ]
+  },
+  "E_84": {
+    "evidence_id": "E_84",
+    "value": true,
+    "keywords_en": [
+      "weak arms",
+      "weak legs",
+      "weakness in my arms",
+      "weakness in my legs",
+      "legs feel weak",
+      "arms feel weak",
+      "arms and legs feel weak"
+    ],
+    "keywords_sk": [
+      "slabé ruky",
+      "slabe ruky",
+      "slabé nohy",
+      "slabe nohy",
+      "slabosť v rukách",
+      "slabost v rukach",
+      "slabosť v nohách",
+      "slabost v nohach",
+      "ruky a nohy mám slabé",
+      "ruky a nohy mam slabe",
+      "nohy mi slabnú",
+      "nohy mi slabnu"
+    ]
+  },
+  "E_45": {
+    "evidence_id": "E_45",
+    "value": true,
+    "keywords_en": [
+      "coughing up blood",
+      "coughed up blood",
+      "blood when i cough"
+    ],
+    "keywords_sk": [
+      "vykašliavam krv",
+      "vykasliavam krv",
+      "vykašľal som krv",
+      "vykaslal som krv",
+      "vykašľala som krv",
+      "vykaslala som krv",
+      "krv pri kašli",
+      "krv pri kasli"
+    ]
+  },
+  "E_194": {
+    "evidence_id": "E_194",
+    "value": true,
+    "keywords_en": [
+      "whistling when i breathe in",
+      "high-pitched breathing",
+      "stridor",
+      "noisy breathing"
+    ],
+    "keywords_sk": [
+      "pískanie pri nádychu",
+      "piskanie pri nadychu",
+      "stridor",
+      "hlučné dýchanie",
+      "hlucne dychanie"
+    ]
+  },
+  "E_214": {
+    "evidence_id": "E_214",
+    "value": true,
+    "keywords_en": [
+      "wheez"
+    ],
+    "keywords_sk": [
+      "pískanie pri výdychu",
+      "piskanie pri vydychu",
+      "pískot",
+      "piskot",
+      "pískav",
+      "piskav"
+    ]
+  },
+  "E_39": {
+    "evidence_id": "E_39",
+    "value": true,
+    "keywords_en": [
+      "confused",
+      "disoriented",
+      "confusion"
+    ],
+    "keywords_sk": [
+      "zmätený",
+      "zmateny",
+      "zmätená",
+      "zmatena",
+      "zmätenos",
+      "zmatenos",
+      "dezorientovan"
+    ]
+  },
+  "E_103": {
+    "evidence_id": "E_103",
+    "value": true,
+    "keywords_en": [
+      "lost my sense of smell",
+      "can't smell",
+      "no sense of smell"
+    ],
+    "keywords_sk": [
+      "necítim pachy",
+      "necitim pachy",
+      "stratil som čuch",
+      "stratil som cuch",
+      "stratila som čuch",
+      "stratila som cuch",
+      "nemám čuch",
+      "nemam cuch"
+    ]
+  },
+  "E_42": {
+    "evidence_id": "E_42",
+    "value": true,
+    "keywords_en": [
+      "allergic",
+      "allergy",
+      "bee sting",
+      "stung by a bee",
+      "stung by a wasp"
+    ],
+    "keywords_sk": [
+      "alergi",
+      "bodla ma včela",
+      "bodla ma vcela",
+      "bodla ma osa",
+      "uštipla ma",
+      "ustipla ma"
+    ]
+  },
+  "E_151": {
+    "evidence_id": "E_151",
+    "value": true,
+    "keywords_en": [
+      "swelling",
+      "swollen"
+    ],
+    "keywords_sk": [
+      "opuch"
+    ]
+  },
+  "E_154": {
+    "evidence_id": "E_154",
+    "value": true,
+    "keywords_en": [
+      "pale",
+      "pallor"
+    ],
+    "keywords_sk": [
+      "bledý",
+      "bledy",
+      "bledá",
+      "bleda",
+      "bledos"
+    ]
+  },
+  "E_178": {
+    "evidence_id": "E_178",
+    "value": true,
+    "keywords_en": [
+      "bruising",
+      "bruises",
+      "unusual bleeding",
+      "bleeding gums",
+      "nosebleed"
+    ],
+    "keywords_sk": [
+      "modrin",
+      "krvácajú mi ďasná",
+      "krvacaju mi dasna",
+      "krvácanie z nosa",
+      "krvacanie z nosa",
+      "nezvyčajné krvácanie",
+      "nezvycajne krvacanie"
+    ]
+  },
+  "E_206": {
+    "evidence_id": "E_206",
+    "value": true,
+    "keywords_en": [
+      "mouth ulcer",
+      "mouth sores",
+      "canker sore"
+    ],
+    "keywords_sk": [
+      "afty",
+      "vriedky v ústach",
+      "vriedky v ustach",
+      "rany v ústach",
+      "rany v ustach"
+    ]
+  },
+  "E_74": {
+    "evidence_id": "E_74",
+    "value": true,
+    "keywords_en": [
+      "red eye",
+      "red eyes",
+      "pink eye",
+      "bloodshot"
+    ],
+    "keywords_sk": [
+      "červené oči",
+      "cervene oci",
+      "červené oko",
+      "cervene oko",
+      "zapálené oči",
+      "zapalene oci"
+    ]
+  },
+  "E_127": {
+    "evidence_id": "E_127",
+    "value": true,
+    "keywords_en": [
+      "watery eyes",
+      "eyes are watering",
+      "teary eyes"
+    ],
+    "keywords_sk": [
+      "slzia mi oči",
+      "slzia mi oci",
+      "slzenie"
+    ]
+  },
+  "E_170": {
+    "evidence_id": "E_170",
+    "value": true,
+    "keywords_en": [
+      "itchy eyes",
+      "eyes itch"
+    ],
+    "keywords_sk": [
+      "svrbia ma oči",
+      "svrbia ma oci"
+    ]
+  },
+  "E_169": {
+    "evidence_id": "E_169",
+    "value": true,
+    "keywords_en": [
+      "itchy nose",
+      "itchy throat"
+    ],
+    "keywords_sk": [
+      "svrbí ma nos",
+      "svrbi ma nos",
+      "svrbí ma v hrdle",
+      "svrbi ma v hrdle"
+    ]
+  },
+  "E_182": {
+    "evidence_id": "E_182",
+    "value": true,
+    "keywords_en": [
+      "green snot",
+      "yellow mucus",
+      "green mucus",
+      "yellow snot"
+    ],
+    "keywords_sk": [
+      "zelený hlien",
+      "zeleny hlien",
+      "žltý hlien",
+      "zlty hlien",
+      "zelené sople",
+      "zelene sople"
+    ]
+  },
+  "E_77": {
+    "evidence_id": "E_77",
+    "value": true,
+    "keywords_en": [
+      "coughing up phlegm",
+      "coughing up mucus",
+      "productive cough",
+      "phlegm"
+    ],
+    "keywords_sk": [
+      "vykašliavam hlien",
+      "vykasliavam hlien",
+      "hlien"
+    ]
+  },
+  "E_203": {
+    "evidence_id": "E_203",
+    "value": true,
+    "keywords_en": [
+      "coughing fits",
+      "coughing spells"
+    ],
+    "keywords_sk": [
+      "záchvaty kašľa",
+      "zachvaty kasla",
+      "dávivý kašeľ",
+      "davivy kasel"
+    ]
+  },
+  "E_67": {
+    "evidence_id": "E_67",
+    "value": true,
+    "keywords_en": [
+      "wake up short of breath",
+      "wake up gasping"
+    ],
+    "keywords_sk": [
+      "v noci sa dusím",
+      "v noci sa dusim",
+      "budím sa a nemôžem dýchať",
+      "budim sa a nemozem dychat"
+    ]
+  },
+  "E_75": {
+    "evidence_id": "E_75",
+    "value": true,
+    "keywords_en": [
+      "choking",
+      "suffocating"
+    ],
+    "keywords_sk": [
+      "dusím sa",
+      "dusim sa",
+      "pocit dusenia"
+    ]
+  },
+  "E_111": {
+    "evidence_id": "E_111",
+    "value": true,
+    "keywords_en": [
+      "feel like i'm dying",
+      "afraid i'm dying",
+      "going to die"
+    ],
+    "keywords_sk": [
+      "zomriem",
+      "umriem",
+      "strach zo smrti"
+    ]
+  },
+  "E_92": {
+    "evidence_id": "E_92",
+    "value": true,
+    "keywords_en": [
+      "flushed",
+      "red cheeks",
+      "face turned red"
+    ],
+    "keywords_sk": [
+      "sčervenali mi líca",
+      "scervenali mi lica",
+      "červené líca",
+      "cervene lica",
+      "návaly horúčavy",
+      "navaly horucavy"
+    ]
+  },
+  "E_129": {
+    "evidence_id": "E_129",
+    "value": true,
+    "keywords_en": [
+      "a rash",
+      "skin rash",
+      "rash on",
+      "hives",
+      "red spots",
+      "skin lesion"
+    ],
+    "keywords_sk": [
+      "vyrážk",
+      "vyrazk",
+      "žihľavk",
+      "zihlavk",
+      "ekzém",
+      "ekzem"
+    ]
+  },
+  "E_176": {
+    "evidence_id": "E_176",
+    "value": true,
+    "keywords_en": [
+      "one side of my body",
+      "can't move my arm",
+      "can't move my leg",
+      "paralysis"
+    ],
+    "keywords_sk": [
+      "ochrnut",
+      "slabosť na jednej strane",
+      "slabost na jednej strane",
+      "nemôžem hýbať rukou",
+      "nemozem hybat rukou",
+      "nemôžem hýbať nohou",
+      "nemozem hybat nohou"
+    ]
+  },
+  "E_205": {
+    "evidence_id": "E_205",
+    "value": true,
+    "keywords_en": [
+      "can't open my mouth",
+      "lockjaw",
+      "jaw is locked"
+    ],
+    "keywords_sk": [
+      "neviem otvoriť ústa",
+      "neviem otvorit usta",
+      "nemôžem otvoriť ústa",
+      "nemozem otvorit usta",
+      "zovretá čeľusť",
+      "zovreta celust"
+    ]
+  },
+  "E_192": {
+    "evidence_id": "E_192",
+    "value": true,
+    "keywords_en": [
+      "stiff neck",
+      "can't turn my head"
+    ],
+    "keywords_sk": [
+      "stuhnutý krk",
+      "stuhnuty krk",
+      "neviem otočiť hlavu",
+      "neviem otocit hlavu",
+      "nemôžem otočiť hlavu",
+      "nemozem otocit hlavu"
+    ]
+  },
+  "E_193": {
+    "evidence_id": "E_193",
+    "value": true,
+    "keywords_en": [
+      "muscle spasm",
+      "twitching",
+      "cramps"
+    ],
+    "keywords_sk": [
+      "kŕče",
+      "krce",
+      "sťahuje mi svaly",
+      "stahuje mi svaly",
+      "šklbanie",
+      "sklbanie"
+    ]
+  },
+  "E_216": {
+    "evidence_id": "E_216",
+    "value": true,
+    "keywords_en": [
+      "hurts when i move",
+      "pain when moving"
+    ],
+    "keywords_sk": [
+      "bolí pri pohybe",
+      "boli pri pohybe",
+      "bolí ma pri pohybe",
+      "boli ma pri pohybe"
+    ]
+  },
+  "E_218": {
+    "evidence_id": "E_218",
+    "value": true,
+    "keywords_en": [
+      "worse when i exercise",
+      "worse with exertion",
+      "when i climb stairs"
+    ],
+    "keywords_sk": [
+      "pri námahe",
+      "pri namahe",
+      "do schodov"
+    ]
+  },
+  "E_215": {
+    "evidence_id": "E_215",
+    "value": true,
+    "keywords_en": [
+      "after eating",
+      "after meals"
+    ],
+    "keywords_sk": [
+      "po jedle"
+    ]
+  },
+  "E_219": {
+    "evidence_id": "E_219",
+    "value": true,
+    "keywords_en": [
+      "worse at night"
+    ],
+    "keywords_sk": [
+      "v noci horšie",
+      "v noci horsie",
+      "horšie v noci",
+      "horsie v noci"
+    ]
+  },
+  "E_221": {
+    "evidence_id": "E_221",
+    "value": true,
+    "keywords_en": [
+      "hurts when i cough",
+      "worse when i cough"
+    ],
+    "keywords_sk": [
+      "bolí pri kašli",
+      "boli pri kasli",
+      "bolí ma pri kašli",
+      "boli ma pri kasli"
+    ]
+  },
+  "E_33": {
+    "evidence_id": "E_33",
+    "value": true,
+    "keywords_en": [
+      "better when i lean forward",
+      "leaning forward helps"
+    ],
+    "keywords_sk": [
+      "lepšie keď sa predkloním",
+      "lepsie ked sa predklonim",
+      "pomáha predklon",
+      "pomaha predklon"
+    ]
+  },
+  "E_190": {
+    "evidence_id": "E_190",
+    "value": true,
+    "keywords_en": [
+      "drooling",
+      "too much saliva"
+    ],
+    "keywords_sk": [
+      "slintám",
+      "slintam",
+      "veľa slín",
+      "vela slin"
+    ]
+  },
+  "E_23": {
+    "evidence_id": "E_23",
+    "value": true,
+    "keywords_en": [
+      "stop breathing in my sleep",
+      "stop breathing while asleep"
+    ],
+    "keywords_sk": [
+      "v spánku prestávam dýchať",
+      "v spanku prestavam dychat",
+      "zastavuje sa mi dych v spánku",
+      "zastavuje sa mi dych v spanku"
+    ]
+  },
+  "E_145": {
+    "evidence_id": "E_145",
+    "value": true,
+    "keywords_en": [
+      "heavy periods",
+      "heavy menstruation"
+    ],
+    "keywords_sk": [
+      "silná menštruácia",
+      "silna menstruacia",
+      "dlhá menštruácia",
+      "dlha menstruacia"
+    ]
+  },
+  "E_163": {
+    "evidence_id": "E_163",
+    "value": true,
+    "keywords_en": [
+      "vaginal discharge"
+    ],
+    "keywords_sk": [
+      "výtok",
+      "vytok"
+    ]
+  },
+  "E_188": {
+    "evidence_id": "E_188",
+    "value": true,
+    "keywords_en": [
+      "dark urine",
+      "pale stool"
+    ],
+    "keywords_sk": [
+      "tmavý moč",
+      "tmavy moc",
+      "svetlá stolica",
+      "svetla stolica"
+    ]
+  },
+  "E_202": {
+    "evidence_id": "E_202",
+    "value": true,
+    "keywords_en": [
+      "whooping"
+    ],
+    "keywords_sk": [
+      "čierny kašeľ",
+      "cierny kasel"
+    ]
+  },
+  "E_166": {
+    "evidence_id": "E_166",
+    "value": true,
+    "keywords_en": [
+      "vomit after coughing",
+      "throw up after coughing"
+    ],
+    "keywords_sk": [
+      "po kašli vraciam",
+      "po kasli vraciam",
+      "vraciam po kašli",
+      "vraciam po kasli"
+    ]
+  },
+  "E_204=V_1": {
+    "evidence_id": "E_204",
+    "value": "V_1",
+    "keywords_en": [
+      "west africa",
+      "guinea",
+      "sierra leone",
+      "liberia",
+      "nigeria"
+    ],
+    "keywords_sk": [
+      "západnej afrik",
+      "zapadnej afrik",
+      "západná afrika",
+      "zapadna afrika",
+      "guine",
+      "sierra leone",
+      "libéri",
+      "liberi",
+      "nigéri",
+      "nigeri"
+    ]
+  },
+  "E_204=V_5": {
+    "evidence_id": "E_204",
+    "value": "V_5",
+    "keywords_en": [
+      "south america",
+      "brazil",
+      "bolivia",
+      "peru",
+      "argentina",
+      "colombia"
+    ],
+    "keywords_sk": [
+      "južnej amerik",
+      "juznej amerik",
+      "južná amerika",
+      "juzna amerika",
+      "brazíli",
+      "brazili",
+      "bolívi",
+      "bolivi",
+      "peru",
+      "argentín",
+      "argentin",
+      "kolumbi"
+    ]
+  },
+  "E_204=V_3": {
+    "evidence_id": "E_204",
+    "value": "V_3",
+    "keywords_en": [
+      "central america",
+      "mexico",
+      "guatemala",
+      "honduras"
+    ],
+    "keywords_sk": [
+      "strednej amerik",
+      "stredná amerika",
+      "stredna amerika",
+      "mexik",
+      "guatemal",
+      "hondura"
+    ]
+  }
+}
