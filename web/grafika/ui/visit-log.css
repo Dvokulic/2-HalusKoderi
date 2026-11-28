@@ -1,3 +1,5 @@
+@import url("clinical-theme.css");
+
 .visit-log {
   color-scheme: light;
   color: #283b34;
@@ -41,7 +43,7 @@
   margin: 0;
   padding: 5px 6px;
   border: 1px solid var(--record-line);
-  background: #fffdf4;
+  background: #ebe7d6;
   overflow-wrap: anywhere;
 }
 .visit-section { margin-top: 9px; }
@@ -56,7 +58,7 @@
   counter-increment: visit-entry;
   display: grid;
   grid-template-columns: 25px minmax(0, 1fr);
-  background: #fffdf4;
+  background: #ebe7d6;
 }
 .visit-entries li + li { border-top: 1px solid var(--record-line); }
 .visit-entries li::before {
@@ -73,4 +75,4 @@
 .visit-entries article h4 { margin: 2px 0; font-size: .82rem; }
 .visit-entries article p { margin: 0; line-height: 1.35; }
 .visit-entries .entry-source { color: #4b7060; font-size: .68rem; font-weight: 700; }
-.notebook-paper.visit-log { background: linear-gradient(90deg, #d2e1d7 0 13px, #eff1e4 13px); }
+.notebook-paper.visit-log { background: linear-gradient(90deg, #c8d7cd 0 13px, #dedbc8 13px); }
