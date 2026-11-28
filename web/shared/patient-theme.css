@@ -1,25 +1,27 @@
 @import url("./page-pull.css");
 
 :root {
-  --ink: #183b35;
-  --muted: #4c665c;
-  --green: #1d5b4e;
-  --paper: #fffdf5;
-  --line: #c5d6cb;
-  --wash: #e6f1e3;
+  --ink: #143b3a;
+  --muted: #476465;
+  --green: #17635f;
+  --paper: #fcfdf9;
+  --line: #c7dcd6;
+  --wash: #e8f3ef;
 }
-body { background: #f5f4ea; }
+body { min-height: 100vh; background: radial-gradient(ellipse at 15% 0, #d7ece5, transparent 50%), #edf5f2; }
 .site-header {
   min-height: 72px;
-  padding-inline: max(1rem, calc((100% - 830px) / 2));
+  padding-inline: max(1rem, calc((100% - 1120px) / 2));
+  box-shadow: 0 1px 0 #17635f0e;
 }
 .brand {
   display: inline-flex; align-items: center; gap: .7rem;
   font: 750 1rem "Segoe UI", system-ui, sans-serif;
 }
 .brand::before { content: ""; width: 38px; height: 38px; background: url("./logo.svg") center / contain no-repeat; }
-main, footer, #notice { width: min(830px, calc(100% - 2rem)); }
+main, footer, #notice { width: min(880px, calc(100% - 2rem)); }
 main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
+#app:focus { outline: none; }
 .card {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -30,13 +32,50 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
 .card h1 { font-size: clamp(1.95rem, 5.2vw, 3rem); letter-spacing: -.04em; }
 .card h2 { margin-top: .3rem; }
 .card .question {
-  background: #deebdf; border-radius: 4px 13px 13px 4px;
-  border-inline-start-width: 5px; font-size: clamp(1.05rem, 3vw, 1.23rem); font-weight: 650;
+  background: #e3f1ed; border-radius: 7px 17px 17px 7px;
+  border-inline-start-width: 4px; font-size: clamp(1.05rem, 3vw, 1.23rem); font-weight: 650;
 }
 .card .question.urgent { background: #fce8df; }
 .card .action-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .card .action-list label.choice {
   min-height: 2.6rem; padding: .45rem .65rem; border: 1px solid var(--line); border-radius: .55rem;
+}
+.card:has(> p.question[aria-live]) > .muted {
+  justify-self: start; margin-bottom: .75rem; padding: .27rem .65rem;
+  background: #e5f0ec; color: #285c57; border-radius: 999px; font-size: .82rem; font-weight: 720;
+}
+.card:has(> p.question[aria-live]) > .question {
+  padding: clamp(1rem, 3vw, 1.45rem); margin-bottom: 1rem;
+}
+.card:has(> p.question[aria-live]) .action-list > button {
+  min-height: 3rem; background: #f8fcfa; color: #174943; border-color: #96bfb4; font-weight: 700;
+}
+.card:has(> p.question[aria-live]) .action-list > button:hover { background: #d9eee7; border-color: #4c897d; }
+.card:has(> p.question[aria-live]) .action-list > button[data-answer="unknown"] { background: #eaf2ef; }
+.card form[data-form="free-text"] {
+  margin-top: 1rem; padding: clamp(.8rem, 2.4vw, 1.2rem);
+  border: 1px solid #d1e4de; border-radius: 14px; background: #f2f8f5;
+}
+.card form[data-form="free-text"] button { justify-self: start; }
+@media (min-width: 780px) {
+  #app:has(> .card > p.question[aria-live]) { width: min(1120px, calc(100% - 2.5rem)); }
+  .card:has(> p.question[aria-live]) {
+    display: grid; grid-template-columns: minmax(210px, .68fr) minmax(0, 1.32fr);
+    grid-template-rows: repeat(5, auto) 1fr; column-gap: clamp(1.2rem, 3vw, 2.6rem);
+  }
+  .card:has(> p.question[aria-live])::before {
+    content: ""; grid-column: 1; grid-row: 1 / -1; min-height: 460px; border-radius: 14px;
+    background: #d9eae0 url("./doctor-motion.svg") center / contain no-repeat;
+  }
+  .card:has(> p.question[aria-live]) > * { grid-column: 2; min-width: 0; }
+  .card:has(> p.question[aria-live]) > .actions { align-self: end; }
+}
+@media (max-width: 779px) {
+  .card:has(> p.question[aria-live])::before {
+    content: ""; display: block; float: inline-end; width: 61px; height: 76px; margin: 0 0 .6rem .65rem;
+    background: #d7ede6 url("./doctor-motion.svg") center / contain no-repeat; border-radius: 12px;
+  }
+  .card:has(> p.question[aria-live]) > .question { clear: both; }
 }
 input:not([type=checkbox]), select, textarea { min-height: 2.65rem; border-radius: .55rem; padding-inline: .75rem; }
 .card button, .site-header button { border-radius: .55rem; min-height: 2.65rem; }
@@ -46,6 +85,7 @@ input:not([type=checkbox]), select, textarea { min-height: 2.65rem; border-radiu
   border: 1px solid var(--line); border-radius: .7rem; background: #f5f7ed;
 }
 .result-entry h3 { margin: 0 0 .3rem; }
+.card[data-mild-result="true"] .result-entry { background: #edf5ef; border-color: #c4dace; }
 footer { padding-top: .65rem; border-top: 1px solid var(--line); }
 @media (max-width: 440px) {
   .site-header { min-height: 66px; gap: .5rem; }

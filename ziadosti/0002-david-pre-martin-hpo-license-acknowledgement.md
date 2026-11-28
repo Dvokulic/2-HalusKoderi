@@ -1,7 +1,7 @@
 # License requirement: show the HPO acknowledgement somewhere visible
 
 - From: David · To: Martin · Time: 00:02
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -19,3 +19,5 @@ License requirement, not a style choice - Patrik flagged it explicitly when he s
 written down for the Devpost "data & attribution" section regardless.
 
 ## Answer (written by the recipient)
+
+Added the exact acknowledgement from `data/hpo/meta.json` to the visible landing page and clinician report footers in `[Martin] art: refresh the clinic and interview with full-body art`.

@@ -202,6 +202,8 @@ import i18n, { t } from "../shared/i18n.js";
     const result = report.result ?? report;
     const triages = { "112": "triage112", emergency: "triageEmergency", doctor: "triageDoctor", home: "triageHome" };
     const urgent = result.red_flag || result.triage === "112" || result.triage === "emergency";
+    const mild = !urgent && result.likely_nothing_serious === true;
+    $("report").classList.toggle("report-mild", mild);
     $("demo-notice").hidden = !state.demo && !result.mock;
     $("demo-notice").textContent = t(state.demo ? "demoNotice" : "mockNotice");
     $("urgent-report").hidden = !urgent;

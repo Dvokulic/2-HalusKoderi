@@ -45,6 +45,8 @@
 .impact-track > .negative { background: #a96043; }
 .rare-sector { border-top: 3px solid #b79a52; }
 .rare-item { margin-top: .75rem; background: #faf7ec; border: 1px solid #ebdfc2; border-radius: 10px; padding: .8rem; }
+.report-mild #uncertainty-report, .report-mild .rare-item:not(.rare-item-hpo) { background: #edf5ef; border-color: #c4dace; color: #274f46; }
+.report-mild .rare-sector { border-top-color: #8bb3a1; }
 .rare-item h3 { font-size: 1rem; overflow-wrap: anywhere; }
 .rare-item-hpo { background: #edf3f7; border-color: #cad9e5; }
 .source-tag { display: inline-block; margin-top: .45rem; padding: .2rem .42rem; border-radius: 5px; background: #dce8f3; color: #274660; font-size: .75rem; font-weight: 700; }

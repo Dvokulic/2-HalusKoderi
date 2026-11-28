@@ -1,7 +1,7 @@
 # Display: likely_nothing_serious (the "not every result is scary" case)
 
 - From: David · To: Martin · Time: 23:55
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -17,3 +17,5 @@ hard on the engine side (every disease currently shown has to be mild/home-triag
 it's true you can trust it - no extra logic needed on your end, just a lighter tone.
 
 ## Answer (written by the recipient)
+
+In `[Martin] art: refresh the clinic and interview with full-body art`, the clinician report uses a calm green treatment when `likely_nothing_serious` is true. It preserves the diagnosis names, evidence and differential, and urgent styling still takes precedence. The patient portal already receives the engine's localized summary. The optional patient styling hook is documented in request 0021.
