@@ -1,10 +1,10 @@
-"""Bodovanie: porovnanie s optimálnym postupom, ktorý vymyslelo AI.
+"""Scoring: comparison against the optimal approach the AI came up with.
 
-  správna diagnóza                         500
-  kroky oproti optimálnemu postupu     až  300   (rovnako krokov = 300, dvakrát viac = 150)
-  cena oproti optimálnemu postupu      až  200
-  rada od tímu doktorov                  −10 / −20 / −35 podľa úrovne (vysvetli / poraď / názor)
-Pri nesprávnej diagnóze sa efektivita nepočíta (rýchlo a zle = 0).
+  correct diagnosis                        500
+  steps vs. the optimal approach       up to 300   (same number of steps = 300, twice as many = 150)
+  cost vs. the optimal approach        up to 200
+  team advice                            -10 / -20 / -35 by level (explain / advise / opinion)
+Efficiency doesn't count on a wrong diagnosis (fast and wrong = 0).
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ def znamka(body: int) -> str:
 
 
 def vypocitaj(spravne: bool, kroky: int, cena: int, trest_rad: int, opt_kroky: int, opt_cena: int) -> dict:
-    """trest_rad = súčet trestných bodov za všetky porady (podľa úrovne)."""
+    """trest_rad = sum of penalty points for all consultations (by level)."""
     zaklad = 500 if spravne else 0
     krokove = round(300 * min(1.0, opt_kroky / max(kroky, 1))) if spravne else 0
     cenove = (200 if cena <= opt_cena else round(200 * opt_cena / cena)) if spravne else 0
@@ -31,6 +31,6 @@ def vypocitaj(spravne: bool, kroky: int, cena: int, trest_rad: int, opt_kroky: i
 
 
 def skore_postupu(p: dict, ids: list[str], spravne: bool, trest_rad: int = 0) -> dict:
-    """Skóre pre zoznam akcií (bez samotnej diagnózy)."""
+    """Score for a list of actions (excluding the diagnosis itself)."""
     opt = p["optimalny_postup"]
     return vypocitaj(spravne, len(ids), cena_postupu(p, ids), trest_rad, len(opt), cena_postupu(p, opt))

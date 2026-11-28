@@ -1,52 +1,52 @@
 ---
 name: odovzdanie
-description: Uloženie a zdieľanie práce s tímom cez git v main (commit + sync). Použi vždy, keď je kus práce hotový, alebo keď používateľ povie „ulož“, „pošli“, „commit“, „sync“ alebo „odovzdaj“, a tiež pri konflikte po sync. Pre všetky roly.
+description: Saving and sharing work with the team via git on main (commit + sync). Use whenever a piece of work is done, or when the user says "save", "send", "commit", "sync" or "submit it", and also on a conflict after sync. For all roles.
 ---
 
-# Odovzdanie práce (všetci pracujeme v main)
+# Submitting work (we all work on main)
 
-Tím nepoužíva vetvy ani Pull Requesty. Každý mení **len svoje súbory** (pozri `TIM.md`),
-preto konflikty vznikajú zriedka. Ukladať treba **často, každých 20 až 30 minút**.
+The team doesn't use branches or Pull Requests. Everyone changes **only their own files** (see `TIM.md`),
+so conflicts are rare. Save **often, every 20 to 30 minutes**.
 
-## Postup
-1. `git status`: skontroluj, čo sa ide commitnúť. Nikdy `.env`, `.venv` ani veľké súbory.
-   Ak sú medzi zmenami cudzie súbory (iná rola), upozorni používateľa a necommituj ich bez súhlasu.
-2. Pred commitom skontroluj, či si nevybavil nejakú žiadosť zo `ziadosti/` (pozri `ziadosti/README.md`).
-   Ak áno, zmeň jej Stav na ✅ a napíš Odpoveď (čo a v ktorom commite).
-3. `python -m pytest`: testy musia prejsť. Ak neprejdú, oprav to pred commitom. Nikdy necommituj rozbitý main.
-4. Commit so správou podľa formátu nižšie (časť **Commit správy**).
-5. `git pull --rebase`, aby si mal najnovšiu prácu ostatných.
-6. `python -m pytest` znova, lebo kód ostatných sa mohol zmeniť.
+## Steps
+1. `git status`: check what's about to be committed. Never `.env`, `.venv`, or large files.
+   If someone else's files (a different role) are among the changes, warn the user and don't commit them without consent.
+2. Before committing, check whether you handled a request from `ziadosti/` (see `ziadosti/README.md`).
+   If so, change its Status to ✅ and write the Answer (what, and in which commit).
+3. `python -m pytest`: tests must pass. If they don't, fix it before committing. Never commit a broken main.
+4. Commit with a message following the format below (**Commit messages** section).
+5. `git pull --rebase`, to get everyone else's latest work.
+6. `python -m pytest` again, since others' code may have changed.
 7. `git push`.
 
-Vo VS Code to isté: Source Control → správa → **Commit** → **Sync Changes**.
+Same thing in VS Code: Source Control -> message -> **Commit** -> **Sync Changes**.
 
-## Nikdy
-- `git push --force`, mazanie cudzích súborov, commit `vysledky/hraci.jsonl`, `.env`, `.venv`, `node_modules`.
+## Never
+- `git push --force`, deleting other people's files, committing `vysledky/hraci.jsonl`, `.env`, `.venv`, `node_modules`.
 
-## Commit správy (povinný formát)
-Z histórie musí byť jasné, **kto, čo a prečo** zmenil, bez otvárania kódu.
+## Commit messages (required format)
+The history must make it clear **who changed what and why**, without opening the code.
 ```
-[Meno] typ: čo sa zmenilo (max ~70 znakov, po slovensky)
+[Name] type: what changed (max ~70 characters, in English)
 
-- prečo / detail 1
+- why / detail 1
 - detail 2
 ```
-**Typy:** `pridané` (nová vec) · `opravené` (chyba) · `upravené` (zmena existujúceho) · `grafika` · `texty` · `docs`
-**Dobré príklady:**
-- `[Tomáš] pridané: pohyb hráča WASD a kolízie so stenami na testovacej mape`
-- `[Martin] grafika: mapa nemocnice v Tiled – chodba, ambulancia, vyšetrovňa`
-- `[Patrik] pridané: pacient Bankový účet VIP klienta (falošná notifikácia)`
-- `[Dávid] opravené: súper sa zacyklil, keď model vrátil neplatné id akcie`
-**Zlé príklady (nepoužívať):** `update`, `fix`, `zmeny`, `asdf`, `wip`, `commit 3`, `final final2`
-- Jeden commit = jedna logická zmena. Ak si spravil 2 rôzne veci, sprav 2 commity.
-- Ak meníš rozhranie z `TIM.md`, napíš to do tela správy: `- POZOR: zmena API /api/tim, Tomáš musí upraviť volanie`.
+**Types:** `added` (new thing) · `fixed` (bug) · `changed` (modified existing) · `art` · `text` · `docs`
+**Good examples:**
+- `[Tomas] added: WASD player movement and wall collisions on the test map`
+- `[Martin] art: hospital map in Tiled - corridor, clinic, exam room`
+- `[Patrik] added: patient VIP Client Bank Account (false notification)`
+- `[David] fixed: rival got stuck in a loop when the model returned an invalid action id`
+**Bad examples (don't use):** `update`, `fix`, `changes`, `asdf`, `wip`, `commit 3`, `final final2`
+- One commit = one logical change. If you did 2 different things, make 2 commits.
+- If you change an interface from `TIM.md`, say so in the message body: `- NOTE: /api/tim API change, Tomas must update the call`.
 
-## Konflikt
-- Ak je konflikt v **tvojom** súbore, vyrieš ho.
-- Ak je konflikt v **cudzom** súbore, NEprepisuj cudziu prácu. Ponechaj obe zmeny, ak sa dá, inak sa spýtaj používateľa, nech to rieši s autorom.
-- Po vyriešení: `git add` → `git rebase --continue` → testy → `git push`.
+## Conflict
+- If the conflict is in **your own** file, resolve it.
+- If the conflict is in **someone else's** file, do NOT overwrite their work. Keep both changes if possible, otherwise ask the user to sort it out with the author.
+- After resolving: `git add` -> `git rebase --continue` -> tests -> `git push`.
 
-## Zmena rozhrania
-Ak tvoja zmena mení niečo z časti Rozhrania v `TIM.md` (formát prípadu, výstup agentov,
-funkcie, eval), uprav `TIM.md` v tom istom commite a povedz používateľovi, komu to má oznámiť.
+## Interface change
+If your change modifies something from the Interfaces section in `TIM.md` (case format, agent output,
+functions, eval), update `TIM.md` in the same commit and tell the user who should be notified.

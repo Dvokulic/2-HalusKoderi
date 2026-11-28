@@ -1,7 +1,7 @@
-"""AI postavy v hre: pacient, tím doktorov a sudca diagnózy.
+"""AI characters in the game: the patient, the team of doctors, and the diagnosis judge.
 
-Pravidlo: pacient ani tím NIKDY nedostanú p["pravda"] (kontroluje test).
-Bez API kľúča (mock) beží deterministická náhradná logika.
+Rule: neither the patient nor the team EVER receive p["pravda"] (checked by a test).
+Without an API key (mock), a deterministic fallback runs instead.
 """
 
 from __future__ import annotations
@@ -21,46 +21,46 @@ HLASKY = Path(__file__).resolve().parent.parent / "web" / "texty" / "hlasky.json
 def _hlasky() -> dict:
     return json.loads(HLASKY.read_text(encoding="utf-8")) if HLASKY.exists() else {}
 
-# ------------------------------------------------------------------ pacient
+# ------------------------------------------------------------------ patient
 
-PACIENT_SYSTEM = """Hráš pacienta v hre o diagnostike. Pacientom môže byť človek, server,
-elektrický rozvádzač, bankový účet... Hovor v prvej osobe, v štýle svojej postavy,
-po slovensky, najviac 2 vety.
-Vieš IBA to, čo je v tvojej karte a v tvojich odpovediach nižšie. Ak sa ťa pýtajú
-na niečo, čo tam nie je, povedz, že nevieš alebo si nepamätáš. Nevymýšľaj nové fakty.
-Ak je pri odpovedi poznámka KLAMEŠ, odpovedz rovnako nepravdivo ako v nej.
-Diagnózu nepoznáš a nikdy ju nehádaj.
-Vráť JSON: {"odpoved": "...", "otazka_id": "id najbližšej otázky zo zoznamu alebo null"}"""
+PACIENT_SYSTEM = """You are playing the patient in a diagnostic game. The patient can be a human, a server,
+an electrical switchboard, a bank account... Speak in the first person, in your character's style,
+in English, at most 2 sentences.
+You know ONLY what is in your chart and in your answers below. If asked about
+something not there, say you don't know or don't remember. Never invent new facts.
+If an answer has a LIE note, answer just as falsely as it says.
+You don't know the diagnosis and never guess it.
+Return JSON: {"odpoved": "...", "otazka_id": "id of the closest matching question from the list, or null"}"""
 
 
 def _pacient_kontext(p: dict) -> str:
     pac = p["pacient"]
-    riadky = [f"Si: {pac['meno']} (typ: {pac['typ']})", f"Úvod: {pac['uvod']}", "Karta:"]
+    riadky = [f"You are: {pac['meno']} (type: {pac['typ']})", f"Intro: {pac['uvod']}", "Chart:"]
     riadky += [f"- {k}" for k in pac["karta"]]
     if p.get("povaha"):
-        riadky.append(f"Povaha: {p['povaha']}")
+        riadky.append(f"Personality: {p['povaha']}")
     if p.get("nevie"):
-        riadky.append(f"Nevieš: {', '.join(p['nevie'])}")
-    riadky.append("Tvoje odpovede:")
+        riadky.append(f"You don't know: {', '.join(p['nevie'])}")
+    riadky.append("Your answers:")
     for o in p["otazky"]:
-        klame = " (KLAMEŠ)" if o.get("klame") else ""
-        riadky.append(f"- [{o['id']}] {o['otazka']} → {o['odpoved']}{klame}")
+        klame = " (LIE)" if o.get("klame") else ""
+        riadky.append(f"- [{o['id']}] {o['otazka']} -> {o['odpoved']}{klame}")
     return "\n".join(riadky)
 
 
 def odpoved_pacienta(p: dict, text: str, llm: LLM | None = None) -> dict:
-    """Odpoveď na voľnú otázku hráča. Vráti {"odpoved", "otazka_id"}."""
+    """Answer to the player's free-text question. Returns {"odpoved", "otazka_id"}."""
     llm = llm or LLM()
     if not llm.mock:
         try:
-            out = llm.json("pacient", PACIENT_SYSTEM, f"{_pacient_kontext(p)}\n\nDoktor sa pýta: {text}", 0.5)
+            out = llm.json("pacient", PACIENT_SYSTEM, f"{_pacient_kontext(p)}\n\nThe doctor asks: {text}", 0.5)
             oid = out.get("otazka_id")
             if oid not in {o["id"] for o in p["otazky"]}:
                 oid = None
             return {"odpoved": out.get("odpoved", "…"), "otazka_id": oid}
-        except Exception:  # noqa: BLE001 – hra nesmie spadnúť kvôli modelu
+        except Exception:  # noqa: BLE001 - the game must not crash because of the model
             pass
-    # mock / záloha: najpodobnejšia pripravená otázka podľa spoločných slov
+    # mock / fallback: closest prepared question by shared words
     slova = {w for w in norm(text).split() if len(w) > 3}
     najlepsia, zhoda = None, 0
     for o in p["otazky"]:
@@ -70,47 +70,47 @@ def odpoved_pacienta(p: dict, text: str, llm: LLM | None = None) -> dict:
     if najlepsia:
         return {"odpoved": najlepsia["odpoved"], "otazka_id": najlepsia["id"]}
     nevie = _hlasky().get("pacient_nevie", {})
-    hlasky_typu = nevie.get(p["pacient"]["typ"]) or nevie.get("iny") or ["Prepáčte, pán doktor, tomu nerozumiem."]
+    hlasky_typu = nevie.get(p["pacient"]["typ"]) or nevie.get("iny") or ["Sorry, doctor, I don't understand that."]
     return {"odpoved": random.choice(hlasky_typu), "otazka_id": None}
 
 
-# ------------------------------------------------------------------ tím doktorov
+# ------------------------------------------------------------------ team of doctors
 
 TIM = {
-    "diagnostik": ("🧑‍⚕️ Diagnostik",
-                   "Si DIAGNOSTIK v tíme hráča. Na základe toho, čo doktor zatiaľ zistil, navrhni 3 možné "
-                   "príčiny vrátane menej zrejmých a ku každej, čo by ju potvrdilo."),
-    "detektiv": ("🔎 Detektív",
-                 "Si DETEKTÍV v tíme hráča. Hľadaj súvislosti medzi zistenými faktami (časová zhoda, "
-                 "čo sa zmenilo pred začiatkom problému). Ak fakty nestačia, odporuč, ktorý TYP vyšetrenia "
-                 "zo zoznamu dostupných by pomohol, ale neprezrádzaj jeho výsledok."),
-    "skeptik": ("😈 Skeptik",
-                "Si SKEPTIK v tíme hráča. Útoč na doktorovu aktuálnu hypotézu: čo s ňou nesedí, čo "
-                "nevysvetľuje, na akú zrejmú stopu mohol naletieť. Buď stručný a uštipačný ako Dr. House."),
+    "diagnostik": ("🧑‍⚕️ Diagnostician",
+                   "You are the DIAGNOSTICIAN on the player's team. Based on what the doctor has found so far, "
+                   "suggest 3 possible causes, including less obvious ones, and for each what would confirm it."),
+    "detektiv": ("🔎 Detective",
+                 "You are the DETECTIVE on the player's team. Look for connections between the facts found so far "
+                 "(timing, what changed right before the problem started). If the facts aren't enough, recommend "
+                 "which TYPE of exam from the available list would help, but don't reveal its result."),
+    "skeptik": ("😈 Skeptic",
+                "You are the SKEPTIC on the player's team. Attack the doctor's current hypothesis: what doesn't "
+                "fit, what it doesn't explain, what obvious lead they might have fallen for. Be brief and sharp, like Dr. House."),
 }
-TIM_SPOLOCNE = ("NEPOZNÁŠ správnu odpoveď. Pracuj len so zistenými faktami, nevymýšľaj nové. "
-                "Po slovensky. Vráť JSON: {\"rada\": \"...\"}")
+TIM_SPOLOCNE = ("You DON'T KNOW the right answer. Work only with the facts found so far, don't invent new ones. "
+                "In English. Return JSON: {\"rada\": \"...\"}")
 
-# úroveň porady: čím vyššia, tým viac pomôže (a viac stojí čas aj body, pozri pripady.UROVNE_RADY)
+# consultation level: the higher it is, the more it helps (and the more time/points it costs, see pripady.UROVNE_RADY)
 UROVNE_POKYN = {
-    1: "ÚROVEŇ 1 – VYSVETLI: doktor je zmätený. Vysvetli mu jednoducho, ako laikovi, čo zatiaľ zistené "
-       "fakty znamenajú. NEHOVOR, čo robiť ďalej, ani čo si myslíš o príčine. Najviac 3 vety.",
-    2: "ÚROVEŇ 2 – PORAĎ: vysvetli, čo fakty znamenajú, a povedz, čo by si urobil ako ďalší krok a prečo. "
-       "Najviac 4 vety.",
-    3: "ÚROVEŇ 3 – TVOJ NÁZOR: daj svoj osobný názor na celý postup: čo je podľa teba najpravdepodobnejšia "
-       "príčina, prečo, čo s ňou zatiaľ nesedí a aký postup by si zvolil krok za krokom. Najviac 6 viet.",
+    1: "LEVEL 1 - EXPLAIN: the doctor is confused. Explain simply, like to a layperson, what the facts found so far "
+       "mean. DO NOT say what to do next, or what you think the cause is. At most 3 sentences.",
+    2: "LEVEL 2 - ADVISE: explain what the facts mean, and say what you would do as the next step and why. "
+       "At most 4 sentences.",
+    3: "LEVEL 3 - YOUR OPINION: give your personal opinion on the whole approach: what you think the most likely "
+       "cause is, why, what still doesn't fit, and what approach you'd take step by step. At most 6 sentences.",
 }
 
 MOCK_RADY = {
-    "diagnostik": "Zatiaľ by som nevylúčil ani menej zrejmé príčiny. Čo ak problém nesúvisí s tým, čo všetci tvrdia hneď na začiatku?",
-    "detektiv": "Pozri sa, KEDY problém začal a čo sa tesne predtým zmenilo. Odpoveď býva v časovej zhode.",
-    "skeptik": "Tvoja hypotéza vysvetľuje len časť príznakov. Prečo by to potom vyzeralo práve takto? Nenaleť na prvý dojem.",
+    "diagnostik": "I wouldn't rule out the less obvious causes yet. What if the problem is unrelated to what everyone claims right from the start?",
+    "detektiv": "Look at WHEN the problem started and what changed right before it. The answer is usually in that timing.",
+    "skeptik": "Your hypothesis only explains part of the symptoms. Why would it look exactly like this, then? Don't fall for the first impression.",
 }
 MOCK_DOPLNOK = {
     1: "",
-    2: " Ďalší krok: over to, čo by tvoju hypotézu najrýchlejšie vyvrátilo.",
-    3: " Môj názor: najprv zisti, čo sa zmenilo pred začiatkom problému, potom objednaj jedno cielené vyšetrenie, "
-       "ktoré rozlíši zrejmú príčinu od skrytej. Až potom diagnóza.",
+    2: " Next step: check whatever would most quickly disprove your hypothesis.",
+    3: " My opinion: first find out what changed before the problem started, then order one targeted exam "
+       "that tells the obvious cause apart from the hidden one. Only then diagnose.",
 }
 
 
@@ -122,14 +122,14 @@ def _zistene(p: dict, videne: list[str]) -> str:
         except KeyError:
             continue
         if typ == "otazka":
-            riadky.append(f"- Otázka „{z['otazka']}“ → pacient: „{z['odpoved']}“")
+            riadky.append(f"- Question \"{z['otazka']}\" -> patient: \"{z['odpoved']}\"")
         else:
             riadky.append(f"- {z['nazov']}: {z['vysledok']}")
-    return "\n".join(riadky) or "(zatiaľ nič)"
+    return "\n".join(riadky) or "(nothing yet)"
 
 
-NALEZ_POKYN = ("Doktor ti ukazuje KONKRÉTNY NÁLEZ (nižšie). Komentuj predovšetkým jeho: čo znamená, "
-               "či je podozrivý alebo môže byť falošnou stopou a ako súvisí s ostatnými faktami.")
+NALEZ_POKYN = ("The doctor is showing you a SPECIFIC FINDING (below). Comment mainly on it: what it means, "
+               "whether it's suspicious or could be a false lead, and how it relates to the other facts.")
 
 
 def _nazov_nalezu(p: dict, nalez: str) -> str:
@@ -139,34 +139,34 @@ def _nazov_nalezu(p: dict, nalez: str) -> str:
 
 def rada_timu(p: dict, doktor: str, videne: list[str], hypoteza: str = "", uroven: int = 2,
               llm: LLM | None = None, nalez: str | None = None) -> dict:
-    """Rada doktora z tímu. `nalez` = id akcie z inventára, ktorú má doktor okomentovať."""
+    """Advice from a team doctor. `nalez` = id of an inventory action the doctor should comment on."""
     meno, rola = TIM[doktor]
     uroven = uroven if uroven in UROVNE_POKYN else 2
     llm = llm or LLM()
     if not llm.mock:
         pac = p["pacient"]
         dostupne = ", ".join(v["nazov"] for v in p["vysetrenia"] if v["id"] not in videne)
-        user = (f"PACIENT: {pac['meno']}\nÚVOD: {pac['uvod']}\nKARTA: {'; '.join(pac['karta'])}\n"
-                f"SPRIEVOD: {pac.get('sprievod', '')}\n\nZISTENÉ FAKTY:\n{_zistene(p, videne)}\n\n"
-                f"DOSTUPNÉ VYŠETRENIA: {dostupne}\n\nAKTUÁLNA HYPOTÉZA DOKTORA: {hypoteza or '(nemá)'}")
+        user = (f"PATIENT: {pac['meno']}\nINTRO: {pac['uvod']}\nCHART: {'; '.join(pac['karta'])}\n"
+                f"ESCORT: {pac.get('sprievod', '')}\n\nFACTS FOUND:\n{_zistene(p, videne)}\n\n"
+                f"AVAILABLE EXAMS: {dostupne}\n\nDOCTOR'S CURRENT HYPOTHESIS: {hypoteza or '(none)'}")
         system = f"{rola}\n{UROVNE_POKYN[uroven]}\n{TIM_SPOLOCNE}"
         if nalez:
-            user += f"\n\nNÁLEZ, KTORÝ TI DOKTOR UKAZUJE:\n{_zistene(p, [nalez])}"
+            user += f"\n\nFINDING THE DOCTOR IS SHOWING YOU:\n{_zistene(p, [nalez])}"
             system = f"{rola}\n{NALEZ_POKYN}\n{UROVNE_POKYN[uroven]}\n{TIM_SPOLOCNE}"
         try:
             out = llm.json("tim", system, user, 0.4)
             return {"doktor": meno, "rada": out.get("rada", "…"), "uroven": uroven, "nalez": nalez}
         except Exception:  # noqa: BLE001
             pass
-    uvod = f"K nálezu „{_nazov_nalezu(p, nalez)}“: " if nalez else ""
+    uvod = f"On the finding \"{_nazov_nalezu(p, nalez)}\": " if nalez else ""
     return {"doktor": meno, "rada": uvod + MOCK_RADY[doktor] + MOCK_DOPLNOK[uroven], "uroven": uroven, "nalez": nalez}
 
 
-# ------------------------------------------------------------------ sudca diagnózy
+# ------------------------------------------------------------------ diagnosis judge
 
-SUDCA_SYSTEM = ("Porovnaj diagnózu hráča so skutočnou príčinou. Zhoda znamená ten istý mechanizmus "
-                "(nie len podobné slová). Falošná stopa NIE JE zhoda. "
-                "Vráť JSON: {\"spravne\": true/false, \"komentar\": \"1 veta po slovensky\"}")
+SUDCA_SYSTEM = ("Compare the player's diagnosis with the true cause. A match means the same mechanism "
+                "(not just similar words). A false lead is NOT a match. "
+                "Return JSON: {\"spravne\": true/false, \"komentar\": \"1 sentence in English\"}")
 
 
 def posud_diagnozu(p: dict, text: str, llm: LLM | None = None) -> dict:
@@ -175,16 +175,16 @@ def posud_diagnozu(p: dict, text: str, llm: LLM | None = None) -> dict:
     if not llm.mock:
         try:
             out = llm.json("sudca", SUDCA_SYSTEM,
-                           f"Skutočná príčina: {p['pravda']['pricina']}\nFalošná stopa: {p['pravda']['falosna_stopa']}"
-                           f"\nDiagnóza hráča: {text}", 0.0)
+                           f"True cause: {p['pravda']['pricina']}\nFalse lead: {p['pravda']['falosna_stopa']}"
+                           f"\nPlayer's diagnosis: {text}", 0.0)
             return {"spravne": bool(out.get("spravne")), "komentar": out.get("komentar", "")}
         except Exception:  # noqa: BLE001
             pass
-    return {"spravne": kluce, "komentar": "Vyhodnotené podľa kľúčových slov (bez modelu)."}
+    return {"spravne": kluce, "komentar": "Evaluated by keyword match (no model)."}
 
 
 def prompt_neobsahuje_pravdu(p: dict) -> bool:
-    """Pomocná kontrola pre testy: kontext pacienta ani tímu neobsahuje pravdu."""
+    """Test helper: neither the patient's nor the team's context contains the truth."""
     pravda = p["pravda"]["pricina"]
     return pravda not in _pacient_kontext(p) and pravda not in _zistene(p, [a["id"] for a in p["otazky"] + p["vysetrenia"]])
 

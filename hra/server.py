@@ -1,6 +1,6 @@
-"""Backend hry.   Spustenie:  uvicorn hra.server:app --reload --port 8000
-Potom otvor http://localhost:8000  (hrať môžu aj ostatní cez http://<tvoja-IP>:8000,
-ak spustíš s --host 0.0.0.0).
+"""Game backend.   Run with:  uvicorn hra.server:app --reload --port 8000
+Then open http://localhost:8000  (others can also play via http://<your-IP>:8000
+if you run it with --host 0.0.0.0).
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ class Akcia(BaseModel):
 
 @app.post("/api/akcia")
 def vykonaj(a: Akcia):
-    """Pripravená otázka, vyšetrenie alebo archív. Vráti odpoveď / výsledok."""
+    """A prepared question, exam, or archive lookup. Returns the answer / result."""
     p = _p(a.pacient)
     try:
         typ, z = akcia(p, a.id)
@@ -91,15 +91,15 @@ class Porada(BaseModel):
     videne: list[str] = []
     hypoteza: str = ""
     uroven: int = 2
-    nalez: str | None = None  # id akcie z inventára (musí byť vo `videne`), ktorú má doktor okomentovať
+    nalez: str | None = None  # id of an inventory action (must be in `videne`) for the doctor to comment on
 
 
 @app.post("/api/tim")
 def porada(r: Porada):
     if r.doktor not in ai.TIM:
-        raise HTTPException(404, "Neznámy doktor")
+        raise HTTPException(404, "Unknown doctor")
     if r.uroven not in UROVNE_RADY:
-        raise HTTPException(400, "Úroveň porady musí byť 1, 2 alebo 3")
+        raise HTTPException(400, "Consultation level must be 1, 2 or 3")
     p = _p(r.pacient)
     if r.nalez:
         try:
@@ -107,7 +107,7 @@ def porada(r: Porada):
         except KeyError as e:
             raise HTTPException(404, str(e)) from e
         if r.nalez not in r.videne:
-            raise HTTPException(400, "Nález musí byť v inventári (vo `videne`)")
+            raise HTTPException(400, "The finding must be in the inventory (in `videne`)")
     _, cas, body = UROVNE_RADY[r.uroven]
     return {**ai.rada_timu(p, r.doktor, r.videne, r.hypoteza, r.uroven, llm, nalez=r.nalez or None),
             "cas": cas, "trest": body}
@@ -117,8 +117,8 @@ class Diagnoza(BaseModel):
     pacient: str
     text: str = Field(max_length=500)
     akcie: list[str] = []
-    rady: list[int] = []  # úrovne všetkých porád, napr. [1, 3]
-    cas: int = 0           # minúty, ktoré hráč minul (počíta frontend, server overí aspoň akcie)
+    rady: list[int] = []  # levels of all consultations taken, e.g. [1, 3]
+    cas: int = 0           # minutes the player spent (frontend computes this, server verifies the actions at least)
     hrac: str = "anonym"
 
 

@@ -1,108 +1,108 @@
-# HalušKóderi: kto čo robí a ako začať (prečítať každý, 5 minút)
+# HalušKóderi: who does what and how to start (everyone read this, 5 minutes)
 
-Repozitár: https://github.com/Dvokulic/2-HalusKoderi · Devpost: `2 - HalušKóderi`
-Čo staviame: **[`HRA-2D.md`](HRA-2D.md)** (2D hra s pohybom po nemocnici) · mechaniky a bodovanie: **[`HRA.md`](HRA.md)** · technika: **[`PLAN.md`](PLAN.md)**
+Repo: https://github.com/Dvokulic/2-HalusKoderi · Devpost: `2 - HalušKóderi`
+What we're building: **[`HRA-2D.md`](HRA-2D.md)** (a 2D game with movement around the hospital) · mechanics and scoring: **[`HRA.md`](HRA.md)** · tech: **[`PLAN.md`](PLAN.md)**
 
-## 👥 Tím
-| | Kto | AI | Úloha | Jeho súbory | Skill |
+## 👥 Team
+| | Who | AI | Task | Their files | Skill |
 |---|---|---|---|---|---|
-| **A** | **Dávid** | Claude | AI postavy a backend: Perun, „ukáž nález“, súper a optimum, eval, **Devpost**, spájanie častí | `hra/`, `vysledky/`, `tests/` | `ladenie-agenta`, `eval-a-perun` |
-| **B** | **Patrik** | Claude | obsah a humor: pacienti, `prop` pri vyšetreniach, hlášky NPC, TV správy, texty výziev | `data/pacienti/`, `web/texty/` | `novy-pripad` |
-| **C** | **Tomáš** | Codex | herný engine (Phaser): pohyb, kolízie, kamera, interakcie [E], príchod pacienta, HTML okná, napojenie na API | `web/hra/`, `web/index.html`, `web/styl.css`, `web/lib/` | `demo-ui` |
-| **D** | **Martin** | Codex | grafika a mapa: balíky a licencie, mapa v Tiled, doktor (chôdza 4 smery), NPC, pacienti server a rozvádzač | `web/grafika/`, `web/mapa/` | `grafika-mapa` |
+| **A** | **David** | Claude | AI characters and backend: Perun, "show the finding", rival and optimum, eval, **Devpost**, wiring parts together | `hra/`, `vysledky/`, `tests/` | `ladenie-agenta`, `eval-a-perun` |
+| **B** | **Patrik** | Claude | content and humor: patients, `prop` on exams, NPC lines, TV news, prompt texts | `data/pacienti/`, `web/texty/` | `novy-pripad` |
+| **C** | **Tomas** | Codex | game engine (Phaser): movement, collisions, camera, [E] interactions, patient arrival, HTML windows, API integration | `web/hra/`, `web/index.html`, `web/styl.css`, `web/lib/` | `demo-ui` |
+| **D** | **Martin** | Codex | art and map: asset packs and licenses, map in Tiled, doctor (4-direction walk), NPCs, server and switchboard patients | `web/grafika/`, `web/mapa/` | `grafika-mapa` |
 
 ```
-                    GitHub repo, vetva main ← jediný zdroj pravdy
+                    GitHub repo, main branch <- single source of truth
    ┌──────────────────┬───────────────────┬───────────────────┬──────────────────┐
- Dávid + Claude     Patrik + Claude      Tomáš + Codex       Martin + Codex
- backend a AI       pacienti a texty     engine (Phaser)     grafika a mapa
-   └──────────── Commit + Sync každých 20–30 min (skill odovzdanie) ────────────┘
+ David + Claude      Patrik + Claude      Tomas + Codex        Martin + Codex
+ backend and AI      patients and text    engine (Phaser)      art and map
+   └──────────── Commit + Sync every 20-30 min (odovzdanie skill) ────────────┘
 ```
-Každý mení **len svoje súbory**. Spoločné (`HRA*.md`, `PLAN.md`, `TIM.md`, `AGENTS.md`, `CLAUDE.md`, `requirements.txt`) mení Dávid.
+Everyone changes **only their own files**. Shared files (`HRA*.md`, `PLAN.md`, `TIM.md`, `AGENTS.md`, `CLAUDE.md`, `requirements.txt`) are changed by David.
 
-## 🚀 Ako začať (každý, cca 10 minút)
-1. **GitHub:** pošli Dávidovi svoje **GitHub meno** → príde ti pozvánka e-mailom → **prijmi ju** (bez nej nemôžeš pushovať).
-2. **Stiahni projekt:** VS Code → `Ctrl+Shift+P` → `Git: Clone` → `https://github.com/Dvokulic/2-HalusKoderi.git`
-   (kto ho už má: v Source Control klikni **Sync Changes**).
-3. **Rozšírenia:** VS Code ponúkne odporúčané rozšírenia → **Install**. Prihlás sa do svojho AI
-   (Claude: ikona Claude → svoj účet · Codex: panel Codex → *Sign in with ChatGPT*).
-4. **Spusti terajšiu hru**, aby si videl, ako funguje logika (terminál vo VS Code):
+## 🚀 Getting started (everyone, ~10 minutes)
+1. **GitHub:** send David your **GitHub username** -> you'll get an email invite -> **accept it** (you can't push without it).
+2. **Clone the project:** VS Code -> `Ctrl+Shift+P` -> `Git: Clone` -> `https://github.com/Dvokulic/2-HalusKoderi.git`
+   (already have it: click **Sync Changes** in Source Control).
+3. **Extensions:** VS Code will offer recommended extensions -> **Install**. Sign in to your AI
+   (Claude: Claude icon -> your account · Codex: Codex panel -> *Sign in with ChatGPT*).
+4. **Run the current game** to see how the logic works (VS Code terminal):
    ```
    python -m venv .venv
    .venv\Scripts\activate
    pip install -r requirements.txt
    uvicorn hra.server:app --reload --port 8000
    ```
-   → otvor http://localhost:8000 a zahraj si jedného pacienta.
-5. **Daj svojmu AI prvý prompt** z [`HRA-2D.md`](HRA-2D.md) (časť Prvé prompty, podľa svojho písmena).
-6. **Každých 20–30 minút:** Source Control → správa `[tvoje-meno] čo si spravil` → **Commit** → **Sync Changes**
-   (alebo povedz svojmu AI „odovzdaj to“).
+   -> open http://localhost:8000 and play through one patient.
+5. **Give your AI its first prompt** from [`HRA-2D.md`](HRA-2D.md) (the "First prompts" section, under your letter).
+6. **Every 20-30 minutes:** Source Control -> message `[your-name] what you did` -> **Commit** -> **Sync Changes**
+   (or tell your AI "commit and sync this").
 
-### Čo robí kto ako prvé
-- **Dávid:** zožeň údaje k Perun API (start.telit-hackathon2026.com alebo #ai-help) → `.env` → pošli ich ostatným **súkromne**.
-  Pozvi kolegov do repozitára. O 17:00 **Devpost** so súčasnou verziou.
-- **Patrik:** doplň `prop` k vyšetreniam a `web/texty/hlasky.json`. Elektro pacientov konzultuj s Dávidom.
-- **Tomáš:** začni hneď s **testovacou mapou z farebných obdĺžnikov**, na grafiku nečakaj.
-- **Martin:** nainštaluj **Tiled** (mapeditor.org, zadarmo), stiahni a over grafické balíky (zoznam v `HRA-2D.md`)
-  a ako prvé daj Tomášovi **mapu s vrstvami a objektmi `interakcie`**, aj keby bola škaredá. Krásu doladíš potom.
+### What everyone does first
+- **David:** get the Perun API details (start.telit-hackathon2026.com or #ai-help) -> `.env` -> send them to the others **privately**.
+  Invite everyone to the repo. **Devpost** at 17:00 with the current version.
+- **Patrik:** add `prop` to exams and `web/texty/hlasky.json`. Check electrical patients with David.
+- **Tomas:** start right away with a **test map made of colored rectangles**, don't wait for the art.
+- **Martin:** install **Tiled** (mapeditor.org, free), download and check the art packs (list in `HRA-2D.md`)
+  and give Tomas a **map with layers and `interakcie` objects** first, even if it's ugly. Polish it later.
 
-## 🔌 Rozhrania (zmenu vopred ohlásiť v tímovom chate)
-**1. Pacient** (Patrik → všetci): `data/pacienti/<id>.json`
+## 🔌 Interfaces (announce a change in the team chat beforehand)
+**1. Patient** (Patrik -> everyone): `data/pacienti/<id>.json`
 ```json
 {"id", "nazov", "domena", "cas_limit": 120,
  "pacient": {"meno", "typ": "clovek|server|rozvadzac|ucet|...", "uvod", "karta": [..], "sprievod"},
- "povaha": "1-2 vety, ako pacient rozpráva (voliteľné, do promptu AI pacienta)",
- "nevie": ["veci, ktoré pacient nevie (voliteľné, do promptu AI pacienta)"],
- "sprievod_reakcie": {"id otázky alebo vyšetrenia": "hláška sprievodu hneď po tej akcii (voliteľné)"},
+ "povaha": "1-2 sentences, how the patient talks (optional, goes into the AI patient's prompt)",
+ "nevie": ["things the patient doesn't know (optional, goes into the AI patient's prompt)"],
+ "sprievod_reakcie": {"question or exam id": "escort's line right after that action (optional)"},
  "otazky": [{"id", "otazka", "odpoved", "klame": false}],
  "vysetrenia": [{"id", "nazov", "miestnost": "vysetrovna|archiv", "prop": "termokamera", "cena", "cas", "popis", "vysledok", "falosna_stopa": false}],
  "optimalny_postup": ["id", ...],
  "superova_cesta": [{"akcia": "otazka|vysetrenie|archiv", "id", "popis", "istota"}, ..., {"akcia": "diagnoza", "text", "spravne", "istota"}],
  "pravda": {"pricina", "falosna_stopa", "kluc_slova": [..], "rozhodujuce": "id"}}
 ```
-**2. Mapa** (Martin → Tomáš): `web/mapa/nemocnica.json` z Tiled. Vrstvy a objekty `interakcie` sú popísané v `HRA-2D.md`.
+**2. Map** (Martin -> Tomas): `web/mapa/nemocnica.json` from Tiled. Layers and `interakcie` objects are described in `HRA-2D.md`.
 
-**3. API** (Dávid → Tomáš):
-| Endpoint | Vstup | Výstup |
+**3. API** (David -> Tomas):
+| Endpoint | Input | Output |
 |---|---|---|
 | `GET /api/pacienti` | | `[{id, nazov, domena, typ, meno}]` |
-| `GET /api/pacient/{id}` | | verejný pohľad (bez odpovedí, výsledkov a pravdy) + `super` (popis, istota) + `cas_limit`, `urovne_rady`; vyšetrenia obsahujú aj voliteľné `prop` (názov prístroja na mape) |
-| `POST /api/akcia` | `{pacient, id}` | `{typ, id, nazov, text, cena, cas, sprievod}` (`sprievod` = hláška z `sprievod_reakcie` alebo `null`) |
-| `POST /api/otazka` | `{pacient, text}` | `{odpoved, otazka_id, sprievod}` (`sprievod` podľa `otazka_id`, inak `null`) |
-| `POST /api/tim` | `{pacient, doktor, videne, hypoteza, uroven 1-3, nalez?}` – `nalez` = voliteľné id akcie z inventára (musí byť vo `videne`, inak 400; neexistujúce 404), doktor komentuje práve ten výsledok | `{doktor, rada, uroven, nalez, cas, trest}` (`nalez` = id alebo `null`) |
-| `POST /api/diagnoza` | `{pacient, text, akcie, rady:[úrovne], cas, hrac}` | `{spravne, pravda, ty, super, optimum, ...}` |
-| `GET /api/rebricek`, `/api/statistiky` | | top 20, % ľudia/AI/s tímom/bez tímu |
+| `GET /api/pacient/{id}` | | public view (no answers, results or truth) + `super` (popis, istota) + `cas_limit`, `urovne_rady`; exams also include an optional `prop` (map device name) |
+| `POST /api/akcia` | `{pacient, id}` | `{typ, id, nazov, text, cena, cas, sprievod}` (`sprievod` = a line from `sprievod_reakcie`, or `null`) |
+| `POST /api/otazka` | `{pacient, text}` | `{odpoved, otazka_id, sprievod}` (`sprievod` based on `otazka_id`, otherwise `null`) |
+| `POST /api/tim` | `{pacient, doktor, videne, hypoteza, uroven 1-3, nalez?}` - `nalez` = optional inventory action id (must be in `videne`, otherwise 400; nonexistent -> 404), the doctor comments on exactly that result | `{doktor, rada, uroven, nalez, cas, trest}` (`nalez` = an id or `null`) |
+| `POST /api/diagnoza` | `{pacient, text, akcie, rady:[levels], cas, hrac}` | `{spravne, pravda, ty, super, optimum, ...}` |
+| `GET /api/rebricek`, `/api/statistiky` | | top 20, % humans/AI/with team/without team |
 
-## 🔀 Ako commitovať bez konfliktov
-Konflikt vznikne **len vtedy, keď dvaja zmenia ten istý súbor**. Preto:
-1. **Meň len svoje súbory** (tabuľka Tím hore). Potrebuješ zmenu v cudzom súbore? Napíš to jeho majiteľovi, nerob ju sám.
-2. **Na začiatku práce:** Source Control → **Sync Changes**, aby si mal najnovšie zmeny ostatných.
-3. **Zmysluplné správy:** `[Meno] typ: čo sa zmenilo`, napr. `[Martin] grafika: mapa ambulancie a chodby`
-   (AI ich píše samo podľa skillu `odovzdanie`, nikdy „update“ alebo „fix“).
-4. **Ukladaj často a po malých kúskoch:** každých 20–30 minút **Commit → Sync Changes**. Čím dlhšie čakáš, tým väčšia šanca na konflikt.
-5. **Vždy najprv Commit, potom Sync.** VS Code je v tomto projekte nastavený tak, že pri Sync najprv stiahne cudzie zmeny
-   a tvoje dá navrch (rebase), takže história ostane čistá.
-6. **Nikdy `git push --force`** a nemaž cudzie súbory.
-7. **Pacienti (`data/pacienti/`):** píše ich len Patrik. Dávidov `python -m hra.autopilot` do nich už NEZAPISUJE –
-   súperove cesty a optimálny postup ukladá do `data/ai/<id>.json` (má pri hre prednosť, ak existuje).
-   Patrik môže pushovať svoje súbory kedykoľvek, bez čakania na Dávida.
-8. **Tomáš a Martin** sú obaja vo `web/`, ale v iných priečinkoch: Tomáš `web/hra/`, `index.html`, `styl.css`, `web/lib/`,
-   Martin `web/grafika/` a `web/mapa/`. `index.html` mení len Tomáš.
-9. Výsledky hier (`vysledky/hraci.jsonl`) sa do gitu **neukladajú**, každý ich má len u seba.
+## 🔀 How to commit without conflicts
+A conflict happens **only when two people change the same file**. So:
+1. **Change only your own files** (the Team table above). Need a change in someone else's file? Tell its owner, don't make it yourself.
+2. **At the start of work:** Source Control -> **Sync Changes**, so you have everyone else's latest changes.
+3. **Meaningful messages:** `[Name] type: what changed`, e.g. `[Martin] art: clinic and hallway map`
+   (the AI writes these itself per the `odovzdanie` skill, never "update" or "fix").
+4. **Save often, in small pieces:** **Commit -> Sync Changes** every 20-30 minutes. The longer you wait, the bigger the chance of a conflict.
+5. **Always Commit first, then Sync.** VS Code in this project is set up so that Sync first pulls everyone else's
+   changes and puts yours on top (rebase), so the history stays clean.
+6. **Never `git push --force`**, and don't delete other people's files.
+7. **Patients (`data/pacienti/`):** only Patrik writes them. David's `python -m hra.autopilot` no longer writes
+   into them - it saves the rival's paths and the optimal approach into `data/ai/<id>.json` (takes priority in
+   the game, if it exists). Patrik can push his files any time, without waiting for David.
+8. **Tomas and Martin** are both inside `web/`, but in different folders: Tomas has `web/hra/`, `index.html`, `styl.css`, `web/lib/`,
+   Martin has `web/grafika/` and `web/mapa/`. Only Tomas changes `index.html`.
+9. Game results (`vysledky/hraci.jsonl`) are **not saved** to git, everyone keeps their own.
 
-**Keď konflikt predsa nastane:** VS Code ukáže súbor so zvýraznenými časťami a tlačidlami
-*Accept Current / Accept Incoming / Accept Both*. Ak si nie si istý, povedz svojmu AI:
-*„Vyrieš konflikt v tomto súbore. Nič od ostatných nemaž, zachovaj obe zmeny.“* Potom **Commit → Sync**.
-Ak je to v cudzom súbore, zavolaj jeho majiteľa.
+**If a conflict does happen:** VS Code shows the file with highlighted sections and buttons
+*Accept Current / Accept Incoming / Accept Both*. If unsure, tell your AI:
+*"Resolve the conflict in this file. Don't delete anything from others, keep both changes."* Then **Commit -> Sync**.
+If it's in someone else's file, call its owner.
 
-## Rytmus
-- **Každých 20–30 minút** Commit + Sync. Pred commitom musia prejsť testy (`python -m pytest`).
-- **Krížová kontrola každé 2 hodiny:** Dávid a Patrik (Claude) nechajú svoje AI pozrieť zmeny Tomáša a Martina (Codex) a naopak.
-- **16:30** všetci pushnú, čo majú. **17:00** Dávid odovzdá Devpost.
-- Zaseknutý viac ako 20 minút? Povedz to nahlas.
+## Rhythm
+- **Every 20-30 minutes** Commit + Sync. Tests must pass before a commit (`python -m pytest`).
+- **Cross-check every 2 hours:** David and Patrik (Claude) have their AI look at Tomas's and Martin's changes (Codex) and vice versa.
+- **16:30** everyone pushes what they have. **17:00** David submits to Devpost.
+- Stuck for more than 20 minutes? Say so out loud.
 
-## 📨 Žiadosti
-Potrebuješ zmenu v cudzom súbore? Nerob ju sám – vytvor žiadosť podľa `ziadosti/README.md`.
+## 📨 Requests
+Need a change in someone else's file? Don't make it yourself - open a request per `ziadosti/README.md`.
 
-## Skilly
-Originály sú v `.agents/skills/` (Codex). Po úprave spusti `python scripts/sync_skills.py`, ktorý ich skopíruje do `.claude/skills/` (Claude).
+## Skills
+The originals live in `.agents/skills/` (Codex). After editing, run `python scripts/sync_skills.py`, which copies them into `.claude/skills/` (Claude).

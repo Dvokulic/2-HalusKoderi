@@ -1,28 +1,28 @@
-# Žiadosti medzi členmi tímu
+# Requests between team members
 
-Systém na koordináciu medzi rolami bez zásahu do cudzích súborov.
+A system for coordinating between roles without touching someone else's files.
 
-## Pravidlá
+## Rules
 
-- Každá žiadosť je **nový súbor** `ziadosti/<HHMM>-<od>-pre-<komu>-<kratky-nazov>.md`,
-  napr. `1540-david-pre-tomas-nalez-v-api.md`. Mená: `david`, `patrik`, `tomas`, `martin`.
-- **Stav** a **Odpoveď** mení LEN príjemca. Autor súbor po vytvorení už nemení.
-- Hotové žiadosti sa nemažú — zostávajú ako história.
+- Each request is a **new file** `ziadosti/<HHMM>-<from>-pre-<to>-<short-name>.md`,
+  e.g. `1540-david-pre-tomas-nalez-v-api.md`. Names: `david`, `patrik`, `tomas`, `martin`.
+- **Status** and **Answer** are changed ONLY by the recipient. The author never edits the file after creating it.
+- Done requests are not deleted - they stay as history.
 
-## Šablóna obsahu
+## Content template
 
 ```
-# <krátky názov>
-- Od: <Meno> · Pre: <Meno> · Čas: <HH:MM>
-- Stav: 🆕 nová      (🆕 nová → 🔄 robím → ✅ hotové / ❌ nebude)
-## Čo potrebujem
-## Prečo
-## Odpoveď (píše príjemca)
+# <short title>
+- From: <Name> · To: <Name> · Time: <HH:MM>
+- Status: 🆕 new      (🆕 new -> 🔄 working on it -> ✅ done / ❌ won't do)
+## What I need
+## Why
+## Answer (written by the recipient)
 ```
 
-## Ako postupovať
+## How to proceed
 
-- Na začiatku úlohy (po `git pull --rebase`) pozri `ziadosti/*-pre-<moje-meno>-*.md` so stavom 🆕 alebo 🔄.
-- Cudzí súbor nemeň bez žiadosti — vytvor žiadosť pre jeho majiteľa.
-- Po vybavení zmeň Stav na ✅ a napíš Odpoveď (čo a v ktorom commite).
-- Commit správy: `[Meno] ziadost: pre Tomáša – …` alebo `[Meno] ziadost: ✅ hotové – …`.
+- At the start of a task (after `git pull --rebase`), check `ziadosti/*-pre-<my-name>-*.md` with status 🆕 or 🔄.
+- Don't change someone else's file without a request - create one for its owner instead.
+- Once handled, change Status to ✅ and write the Answer (what, and in which commit).
+- Commit messages: `[Name] request: for Tomas - ...` or `[Name] request: done - ...`.

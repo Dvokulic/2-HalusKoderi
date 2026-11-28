@@ -1,4 +1,4 @@
-"""Testy hry. Bežia v MOCK režime (bez API kľúča):  python -m pytest"""
+"""Game tests. Run in MOCK mode (no API key):  python -m pytest"""
 
 import json
 
@@ -23,7 +23,7 @@ def klient(tmp_path, monkeypatch):
     return TestClient(server.app)
 
 
-# ---------------------------------------------------------------- pacienti
+# ---------------------------------------------------------------- patients
 def test_pacienti_su_platni():
     ps = vsetky()
     assert len(ps) >= 3
@@ -32,11 +32,11 @@ def test_pacienti_su_platni():
                 "optimalny_postup", "superova_cesta", "pravda"} <= p.keys(), p["id"]
         assert {"meno", "typ", "uvod", "karta"} <= p["pacient"].keys()
         ids = [o["id"] for o in p["otazky"]] + [v["id"] for v in p["vysetrenia"]]
-        assert len(ids) == len(set(ids)), f"duplicitné id v {p['id']}"
+        assert len(ids) == len(set(ids)), f"duplicate id in {p['id']}"
         for v in p["vysetrenia"]:
             assert v["miestnost"] in ("vysetrovna", "archiv") and v["cena"] >= 0
         for i in p["optimalny_postup"]:
-            akcia(p, i)  # existuje
+            akcia(p, i)  # exists
         assert p["superova_cesta"][-1]["akcia"] == "diagnoza"
         for s in p["superova_cesta"][:-1]:
             akcia(p, s["id"])
@@ -54,16 +54,16 @@ def test_verejny_pohlad_neprezradi_nic():
             assert v["vysledok"] not in txt
         for o in p["otazky"]:
             assert o["odpoved"] not in txt
-        # super[].popis ide do hry PRED vyšetrením hráčom – nesmie prezradiť kľúčové slovo pravdy,
-        # okrem toho, čo je už verejné inde (napr. v názve/popise vyšetrenia)
+        # super[].popis goes to the game BEFORE the player examines anything - it must not reveal
+        # a keyword of the truth, except for what's already public elsewhere (e.g. in an exam's name/description)
         verejne = " ".join(v["nazov"] + " " + v.get("popis", "") for v in p["vysetrenia"])
         verejne += " " + " ".join(o["otazka"] for o in p["otazky"])
         n_verejne = norm(verejne)
         n_popisy = norm(" ".join(s.get("popis", "") for s in p["superova_cesta"]))
         for k in p["pravda"]["kluc_slova"]:
             if norm(k) in n_verejne:
-                continue  # už viditeľné inde (napr. v katalógu vyšetrení), nie je to nová informácia
-            assert norm(k) not in n_popisy, f"{p['id']}: popis kroku súpera prezrádza kľúčové slovo {k!r}"
+                continue  # already visible elsewhere (e.g. in the exam catalog), not new information
+            assert norm(k) not in n_popisy, f"{p['id']}: rival's step description reveals keyword {k!r}"
 
 
 def test_pravda_sa_nedostane_k_pacientovi_ani_timu():
@@ -144,8 +144,8 @@ def test_prop_sedi_s_mapou_a_hlaskami():
     for p in vsetky().values():
         for v in p["vysetrenia"]:
             if "prop" in v:
-                assert v["prop"] in ciele, f"{p['id']}: prop {v['prop']!r} nie je na mape"
-                assert v["prop"] in pristroje, f"{p['id']}: prop {v['prop']!r} chýba v hlasky.json → pristroje"
+                assert v["prop"] in ciele, f"{p['id']}: prop {v['prop']!r} is not on the map"
+                assert v["prop"] in pristroje, f"{p['id']}: prop {v['prop']!r} missing from hlasky.json -> pristroje"
 
 
 def test_data_ai_ma_prednost_pred_pacientom(tmp_path, monkeypatch):
@@ -167,10 +167,10 @@ def test_data_ai_ma_prednost_pred_pacientom(tmp_path, monkeypatch):
     p = pripady.vsetky()["p1"]
     assert p["optimalny_postup"] == ["novy"]
     assert p["superova_cesta"][0]["text"] == "nove"
-    pripady._vsetky_cache.cache_clear()  # neovplyvniť ďalšie testy
+    pripady._vsetky_cache.cache_clear()  # don't affect other tests
 
 
-# ---------------------------------------------------------------- skóre
+# ---------------------------------------------------------------- scoring
 def test_skore():
     assert vypocitaj(True, 3, 100, 0, 3, 100)["body"] == 1000
     assert vypocitaj(True, 6, 100, 0, 3, 100)["rozpis"]["kroky"] == 150
@@ -192,12 +192,12 @@ def test_cela_hra_cez_api(klient):
     prva = p["otazky"][0]["id"]
     r = klient.post("/api/akcia", json={"pacient": pid, "id": prva}).json()
     assert r["typ"] == "otazka" and r["text"]
-    assert klient.post("/api/otazka", json={"pacient": pid, "text": "Zmenilo sa niečo v poslednej dobe?"}).json()["odpoved"]
+    assert klient.post("/api/otazka", json={"pacient": pid, "text": "Has anything changed recently?"}).json()["odpoved"]
     for u in (1, 2, 3):
         r = klient.post("/api/tim", json={"pacient": pid, "doktor": "skeptik", "videne": [prva], "uroven": u}).json()
         assert r["rada"] and r["cas"] > 0 and r["trest"] > 0
     assert klient.post("/api/tim", json={"pacient": pid, "doktor": "skeptik", "uroven": 9}).status_code == 400
-    v = klient.post("/api/diagnoza", json={"pacient": pid, "text": "neviem", "akcie": [prva], "rady": [1, 3]}).json()
+    v = klient.post("/api/diagnoza", json={"pacient": pid, "text": "i dont know", "akcie": [prva], "rady": [1, 3]}).json()
     assert v["ty"]["rady"] == 2 and v["ty"]["cas"] > 0
     assert v["spravne"] is False and v["ty"]["body"] == 0
     assert {"ty", "super", "optimum", "pravda"} <= v.keys()
@@ -213,13 +213,13 @@ def test_spravna_diagnoza_optimalnym_postupom(klient):
 
 
 def test_index(klient):
-    assert "Nemocnica HalušKóderi" in klient.get("/").text
+    assert "HalušKóderi Hospital" in klient.get("/").text
     assert klient.get("/static/hra.js").status_code == 200
 
 
-# ---------------------------------------------------------------- súper (s falošným LLM)
+# ---------------------------------------------------------------- rival (with a fake LLM)
 class FalosneLLM:
-    """Simuluje model: najprv prejde zadané kroky, potom stanoví správnu diagnózu."""
+    """Simulates a model: first goes through the given steps, then makes the correct diagnosis."""
     mock = False
 
     def __init__(self, p, kroky: list[str]):
@@ -227,13 +227,13 @@ class FalosneLLM:
 
     def json(self, rola, system, user, temperature=0.3):
         if rola == "sudca":
-            return {"spravne": "harmonick" in user.split("Diagnóza hráča:")[-1], "komentar": ""}
-        assert self.p["pravda"]["pricina"] not in user, "súper nesmie vidieť pravdu"
+            return {"spravne": "harmonic" in user.split("Player's diagnosis:")[-1], "komentar": ""}
+        assert self.p["pravda"]["pricina"] not in user, "the rival must not see the truth"
         if self.krok < len(self.kroky):
             aid = self.kroky[self.krok]
             self.krok += 1
-            return {"akcia": akcia(self.p, aid)[0], "id": aid, "hypoteza": "harmonické", "istota": 0.5 * self.krok}
-        return {"akcia": "diagnoza", "diagnoza": "harmonické v nulovom vodiči"}
+            return {"akcia": akcia(self.p, aid)[0], "id": aid, "hypoteza": "harmonics", "istota": 0.5 * self.krok}
+        return {"akcia": "diagnoza", "diagnoza": "harmonics in the neutral conductor"}
 
 
 def test_super_rieši_krok_po_kroku():
@@ -245,9 +245,9 @@ def test_super_rieši_krok_po_kroku():
     assert cena_postupu(p, p["optimalny_postup"]) > 0
 
 
-# ---------------------------------------------------------------- ukáž nález doktorovi
+# ---------------------------------------------------------------- show the doctor a finding
 class ZachytLLM:
-    """Falošný model (mock=False), ktorý si zapamätá prompt."""
+    """Fake model (mock=False) that remembers the prompt."""
     mock = False
 
     def __init__(self):
@@ -265,7 +265,7 @@ def test_nalez_je_v_prompte_bez_pravdy():
             out = ai.rada_timu(p, "skeptik", [v["id"]], "", 2, llm, nalez=v["id"])
             prompt = llm.prompty[-1]
             assert out["nalez"] == v["id"]
-            assert "NÁLEZ, KTORÝ TI DOKTOR UKAZUJE" in prompt and v["vysledok"] in prompt
+            assert "FINDING THE DOCTOR IS SHOWING YOU" in prompt and v["vysledok"] in prompt
             assert p["pravda"]["pricina"] not in prompt
             assert p["pravda"]["falosna_stopa"] not in prompt
 
@@ -275,8 +275,8 @@ def test_nalez_cez_api(klient):
     v = p["vysetrenia"][0]["id"]
     r = klient.post("/api/tim", json={"pacient": p["id"], "doktor": "detektiv", "videne": [v], "nalez": v})
     assert r.status_code == 200 and r.json()["nalez"] == v and r.json()["rada"]
-    # nález mimo inventára alebo neexistujúci
+    # a finding outside the inventory, or one that doesn't exist
     assert klient.post("/api/tim", json={"pacient": p["id"], "doktor": "detektiv", "videne": [], "nalez": v}).status_code == 400
     assert klient.post("/api/tim", json={"pacient": p["id"], "doktor": "detektiv", "videne": ["xx"], "nalez": "xx"}).status_code == 404
-    # bez nálezu funguje ako predtým
+    # without a finding it works as before
     assert klient.post("/api/tim", json={"pacient": p["id"], "doktor": "detektiv"}).json()["nalez"] is None
