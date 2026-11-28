@@ -1,137 +1,140 @@
-# 🎮 Plán: 2D hra s pohybom po nemocnici (pohľad zhora)
+# 🎮 Plan: a 2D game with movement around the hospital (top-down view)
 
-> **Stav: PLÁNUJEME, nič z tohto ešte nie je postavené.** Mechaniky, AI a bodovanie sú v [`HRA.md`](HRA.md)
-> a v kóde už fungujú (backend sa nemení). Tu je, **ako bude vyzerať svet hry a ovládanie**, a kto čo spraví.
+> **Status: PLANNED, none of this is built yet.** Mechanics, AI and scoring are in [`HRA.md`](HRA.md)
+> and already work in the code (the backend doesn't change). This is **what the game world and controls
+> will look like**, and who does what.
 
-## Ako to má pôsobiť
-Pixelartová 2D hra zhora (štýl ako Stardew Valley / Pokémon). **Chodíš doktorom po celej nemocnici**,
-prídeš k človeku alebo k veci, zobrazí sa **„[E] Porozprávať sa“** a stlačíš E. Kamera ide za tebou.
+## How it should feel
+A pixel-art 2D top-down game (like Stardew Valley / Pokemon). **You walk the doctor around the whole
+hospital**, approach a person or object, a **"[E] Talk"** prompt appears, and you press E. The camera follows you.
 ```
-┌──────────── NEMOCNICA (pohľad zhora) ────────────┐
-│ ┌─AMBULANCIA─┐   ┌─VYŠETROVŇA──┐  ┌─ARCHÍV──┐  │
+┌──────────── HOSPITAL (top-down view) ────────────┐
+│ ┌─CLINIC─────┐   ┌─EXAM ROOM───┐  ┌─ARCHIVE─┐  │
 │ │  🪑 🤒     │   │ [CT] [LAB]  │  │ ▤ ▤ ▤ ▤ │  │
-│ │   stôl  👷 │   │  👩‍🔬        │  │   🧓    │  │
+│ │   desk  👷 │   │  👩‍🔬        │  │   🧓    │  │
 │ └────┬───────┘   └──────┬──────┘  └────┬────┘  │
-│ ═════╧══════ CHODBA ════╧══════════════╧═════  │
-│      📺 TV       🧑‍⚕️ ← ty (WASD)      ⏱  🪧     │
+│ ═════╧══════ HALLWAY ═══╧══════════════╧═════  │
+│      📺 TV       🧑‍⚕️ ← you (WASD)      ⏱  🪧     │
 │ ═════╤═════════════════════╤════════════════   │
-│ ┌─ZASADAČKA─────┐   ┌─PRIMÁR──┐               │
-│ │ 🧑‍⚕️ 🔎 😈  ⬜   │   │  📋 👴   │               │
-│ └───────────────┘   └─────────┘               │
+│ ┌─MEETING ROOM──┐   ┌─HEAD DOCTOR─┐            │
+│ │ 🧑‍⚕️ 🔎 😈  ⬜   │   │  📋 👴       │            │
+│ └───────────────┘   └─────────────┘            │
 └────────────────────────────────────────────────┘
-   [E] Porozprávať sa s pacientom
+   [E] Talk to the patient
 ```
 
-## Ovládanie
-| Kláves | Akcia |
+## Controls
+| Key | Action |
 |---|---|
-| **WASD / šípky** | chôdza (kolízie so stenami a nábytkom). **Len klávesnica, myšou sa nechodí.** |
-| **E** | interakcia s človekom / vecou, pri ktorej stojíš |
-| **I** / **Tab** | inventár = zápisník nálezov |
-| **Esc** | zavrieť dialóg |
-| **H** (ladenie) | ukáže interakčné zóny |
+| **WASD / arrows** | movement (collisions with walls and furniture). **Keyboard only, no mouse movement.** |
+| **E** | interact with the person / object you're standing next to |
+| **I** / **Tab** | inventory = notebook of findings |
+| **Esc** | close the dialog |
+| **H** (debug) | show interaction zones |
 
-## Kto a čo je v nemocnici
-| Miestnosť | Ľudia a veci | Interakcia → existujúce API |
+## Who and what is in the hospital
+| Room | People and things | Interaction -> existing API |
 |---|---|---|
-| 🪑 Ambulancia | **pacient** (podľa typu: človek, server, rozvádzač…) · **sprievod** (Fero, Maťo…) · karta na stole | rozhovor s výberom otázok + voľná otázka (`/api/akcia`, `/api/otazka`) · sprievod povie svoj (zlý) názor · prečítať kartu |
-| 🔬 Vyšetrovňa | **prístroje** (termokamera, CT, laboratórium, SMART skener…) · laborantka | prístroj = vyšetrenie, ukáže cenu a čas, potvrdenie (`/api/akcia`) · laborantka vtipkuje |
-| 🗄️ Archív | **skrine / šanóny** · archivár | skriňa = archívny záznam (`/api/akcia`) |
-| 👨‍⚕️ Zasadačka | **Diagnostik, Detektív, Skeptik** · tabuľa | rozhovor s výberom úrovne 💡/💡💡/💡💡💡 (`/api/tim`) · **„ukáž nález“** z inventára · tabuľa = napíš hypotézu |
-| 👴 Primár | primár · formulár | stanoviť diagnózu (`/api/diagnoza`) → výsledková obrazovka |
-| 🚪 Chodba | **TV** · hodiny · nástenka | TV hlási súperove ťahy („Mimoriadne správy: Nemocnica sv. Moriartyho objednala CT!“) · zostávajúci čas · rebríček |
+| 🪑 Clinic | the **patient** (by type: human, server, switchboard...) · the **escort** (a colleague, a coworker...) · a chart on the desk | dialogue with question choices + a free-text question (`/api/akcia`, `/api/otazka`) · the escort gives their (wrong) opinion · read the chart |
+| 🔬 Exam room | **devices** (thermal camera, CT, lab, SMART scanner...) · a lab technician | a device = an exam, shows cost and time, confirm (`/api/akcia`) · the lab technician jokes around |
+| 🗄️ Archive | **cabinets / binders** · an archivist | a cabinet = an archive record (`/api/akcia`) |
+| 👨‍⚕️ Meeting room | **Diagnostician, Detective, Skeptic** · a whiteboard | dialogue with a level choice 💡/💡💡/💡💡💡 (`/api/tim`) · **"show a finding"** from the inventory · the whiteboard = write your hypothesis |
+| 👴 Head doctor | the head doctor · a form | make the diagnosis (`/api/diagnoza`) -> results screen |
+| 🚪 Hallway | **TV** · a clock · a notice board | the TV reports the rival's moves ("Breaking news: St. Moriarty's Hospital has ordered a CT!") · time remaining · leaderboard |
 
-- **Prístroje podľa pacienta:** v dátach pacienta dostane každé vyšetrenie pole `prop` (napr. `"termokamera"`).
-  Na mape je viac prístrojov, aktívne (svietia, dá sa s nimi interagovať) sú len tie, ktoré daný pacient má.
-- **Čas beží len akciami** (ako teraz). Chôdza čas neberie, aby sa nikto nestresoval z ovládania.
-- **Príchod pacienta:** na začiatku hry pacient **vojde dverami z chodby** (animácia chôdze), dôjde na svoje miesto
-  v ambulancii a sadne si. Až potom sa s ním dá hovoriť.
-- **Stav pacienta** (ok / zle / kriticky) sa mení s ubúdajúcim časom: iný sprite a bublina „😵“.
+- **Devices by patient:** in the patient data, every exam gets a `prop` field (e.g. `"termokamera"`).
+  The map has more devices than any one patient uses; only the ones that patient actually has are active (lit up, interactable).
+- **Time only passes on actions** (as now). Walking doesn't cost time, so nobody stresses over the controls.
+- **Patient arrival:** at the start of the game the patient **walks in through the hallway door** (a walking
+  animation), reaches their spot in the clinic, and sits down. Only then can you talk to them.
+- **Patient state** (ok / bad / critical) changes as time runs out: a different sprite and a "😵" bubble.
 
-## Technika
-**Svet v hre (canvas) + UI v HTML nad ním.** Dialógy, inventár, HUD a výsledok sú HTML okná,
-väčšinu logiky prevezmeme z terajšieho `web/hra.js`.
+## Tech
+**The game world (canvas) + UI in HTML on top of it.** Dialogs, the inventory, the HUD, and the results
+screen are HTML windows; most of the logic carries over from the current `web/hra.js`.
 
-| Časť | Nástroj |
+| Part | Tool |
 |---|---|
-| Herný engine | **Phaser 3** (JS framework na 2D hry: pohyb, kolízie, kamera, animácie, Tiled mapy). Súbor `phaser.min.js` uložíme do `web/lib/`, nie z CDN. |
-| Mapa nemocnice | **Tiled** (zadarmo, klikací editor máp) → export JSON → Phaser ho načíta priamo |
-| Grafika | voľné pixel-art balíky s licenciou **CC0** (bez obmedzení) alebo s licenciou, ktorá dovoľuje voľné použitie. Kandidáti nižšie. |
-| Backend | bez zmeny (`hra/server.py`), pribudne len „ukáž nález“ v `/api/tim` |
+| Game engine | **Phaser 3** (a JS framework for 2D games: movement, collisions, camera, animations, Tiled maps). We keep `phaser.min.js` in `web/lib/`, not from a CDN. |
+| Hospital map | **Tiled** (free, a clickable map editor) -> export to JSON -> Phaser loads it directly |
+| Art | free pixel-art packs under a **CC0** license (no restrictions) or one that allows free use. Candidates below. |
+| Backend | unchanged (`hra/server.py`), just adds "show a finding" to `/api/tim` |
 
-### Kandidáti na grafiku (D vyberie a overí licenciu)
-- **MetroCity: Free Top Down Interior Asset Pack** (itch.io, JIK-A-4): moderné interiéry, licencia CC0
-- **Pixel Hospital Tileset 32×32** (itch.io, jackburton84): nemocničné postele, monitory, kvapačky, vozíky. Podľa autora zadarmo aj na komerčné použitie, licenciu treba overiť.
-- **Kenney: Roguelike Indoor pack + Roguelike Characters** (kenney.nl): nábytok a postavičky, CC0
-- Pravidlo: **jedna veľkosť dlaždíc** (ideálne 32×32), zladené farby, licencie zapísané do `web/grafika/LICENCIE.md`.
-- Pacienti „server“ a „rozvádzač“ nebudú v žiadnom balíku. **Nakreslíme ich sami** (pixel art 32×32 v Piskel alebo Aseprite, alebo cez AI ako SVG → PNG).
+### Art candidates (D picks one and checks the license)
+- **MetroCity: Free Top Down Interior Asset Pack** (itch.io, JIK-A-4): modern interiors, CC0 license
+- **Pixel Hospital Tileset 32x32** (itch.io, jackburton84): hospital beds, monitors, IV drips, carts. The author says free for commercial use too, but the license needs checking.
+- **Kenney: Roguelike Indoor pack + Roguelike Characters** (kenney.nl): furniture and characters, CC0
+- Rule: **one tile size** (ideally 32x32), matching colors, licenses written down in `web/grafika/LICENCIE.md`.
+- The "server" and "switchboard" patients won't be in any pack. **We'll draw them ourselves** (32x32 pixel art in Piskel or Aseprite, or via AI as SVG -> PNG).
 
-### Rozhranie mapa ↔ engine (aby D a C nečakali na seba)
-V Tiled mape `web/mapa/nemocnica.json`:
-- vrstvy: `podlaha`, `steny` (vlastnosť `kolizia: true`), `nabytok` (kolízia), `nad` (veci nad hráčom)
-- objektová vrstva **`interakcie`**, každý objekt (obdĺžnik) má vlastnosti:
+### Map <-> engine interface (so D and C don't wait on each other)
+In the Tiled map `web/mapa/nemocnica.json`:
+- layers: `podlaha` (floor), `steny` (walls, property `kolizia: true`), `nabytok` (furniture, collision), `nad` (things rendered above the player)
+- an object layer **`interakcie`**, each object (a rectangle) has properties:
   ```
   typ:    pacient | sprievod | karta | pristroj | archiv | doktor | tabula | primar | tv | hodiny | nastenka | npc
-  ciel:   napr. "termokamera" (prop), "detektiv", "laborantka"
-  nazov:  text výzvy, napr. "Pozrieť termokameru"
+  ciel:   e.g. "termokamera" (prop), "detektiv", "laborantka"
+  nazov:  prompt text, e.g. "Look at the thermal camera"
   ```
-- objekt **`start`** = kde sa objaví hráč, objekt **`pacient_vchod`** = dvere, kde pacient príde, objekt **`pacient_miesto`** = kde sedí pacient.
-- C môže začať hneď s **testovacou mapou z farebných štvorcov**. Keď D dodá hotovú mapu, len sa vymení súbor.
+- object **`start`** = where the player appears, object **`pacient_vchod`** = the door the patient enters through, object **`pacient_miesto`** = where the patient sits.
+- C can start right away with a **test map made of colored rectangles**. Once D delivers the finished map, it's just a file swap.
 
 ---
 
-## 👥 Rozdelenie úloh
+## 👥 Task breakdown
 
-Ako začať krok za krokom: **[`TIM.md`](TIM.md)**.
+How to get started step by step: **[`TIM.md`](TIM.md)**.
 
-| Kto | AI | Úloha | Súbory |
+| Who | AI | Task | Files |
 |---|---|---|---|
-| **A: Dávid** | Claude | AI postavy a backend: Perun, „ukáž nález“ v `/api/tim`, súper a optimum (`hra.autopilot`), eval, **Devpost**, spájanie častí | `hra/`, `vysledky/` |
-| **B: Patrik** | Claude | **Obsah a humor:** pacienti, pole `prop`, dialógy a hlášky NPC (laborantka, archivár, primár, TV správy, sprievod), texty výziev | `data/pacienti/`, `web/texty/` |
-| **C: Tomáš** | Codex | **Herný engine (Phaser):** pohyb, kolízie, kamera, interakcie [E], HTML okná (dialóg, inventár, HUD, výsledok), napojenie na API | `web/hra/*.js`, `web/index.html`, `web/styl.css` |
-| **D: Martin** | Codex | **Grafika a mapa:** výber balíkov a licencie, mapa nemocnice v Tiled, sprite doktora (chôdza 4 smery), NPC, pacient server a rozvádzač v 3 stavoch | `web/grafika/`, `web/mapa/` |
+| **A: David** | Claude | AI characters and backend: Perun, "show a finding" in `/api/tim`, rival and optimum (`hra.autopilot`), eval, **Devpost**, wiring parts together | `hra/`, `vysledky/` |
+| **B: Patrik** | Claude | **Content and humor:** patients, the `prop` field, NPC dialogue and lines (lab technician, archivist, head doctor, TV news, escort), prompt texts | `data/pacienti/`, `web/texty/` |
+| **C: Tomas** | Codex | **Game engine (Phaser):** movement, collisions, camera, [E] interactions, HTML windows (dialog, inventory, HUD, results), API integration | `web/hra/*.js`, `web/index.html`, `web/styl.css` |
+| **D: Martin** | Codex | **Art and map:** picking packs and checking licenses, hospital map in Tiled, doctor sprite (4-direction walk), NPCs, server and switchboard patients in 3 states | `web/grafika/`, `web/mapa/` |
 
-### Prvé prompty (keď začneme stavať)
-**A: Dávid (Claude):**
-> Prečítaj HRA-2D.md, HRA.md a TIM.md. Som rola A. Napoj hru na Perun (údaje mám v .env), over, že pacient
-> a tím odpovedajú cez model. Pridaj do /api/tim voliteľný parameter `nalez` (id nálezu z inventára), aby
-> doktor komentoval konkrétny papier, aj s testom. Potom python -m hra.autopilot a python -m hra.eval.
+### First prompts (when we started building)
+**A: David (Claude):**
+> Read HRA-2D.md, HRA.md and TIM.md. I'm role A. Hook the game up to Perun (I have the details in .env), check
+> that the patient and team answer via the model. Add an optional parameter `nalez` (finding id from the
+> inventory) to /api/tim, so the doctor comments on a specific piece of paper, with a test too. Then
+> python -m hra.autopilot and python -m hra.eval.
 
 **B: Patrik (Claude):**
-> Prečítaj HRA-2D.md a HRA.md. Som rola B. Ku každému vyšetreniu v data/pacienti doplň pole `prop`
-> (termokamera, ct, laboratorium, smart_sken, logy, analyzator…). Vytvor web/texty/hlasky.json s vtipnými
-> hláškami NPC (laborantka, archivár, primár, sprievod, TV správy o súperovi) a textami výziev [E].
-> Štýl je humorná pixelartová hra, po slovensky. Potom pridaj 4 pacientov z oficiálneho zadania.
+> Read HRA-2D.md and HRA.md. I'm role B. Add a `prop` field to every exam in data/pacienti
+> (termokamera, ct, laboratorium, smart_sken, logy, analyzator...). Create web/texty/hlasky.json with funny
+> NPC lines (lab technician, archivist, head doctor, escort, TV news about the rival) and [E] prompt texts.
+> The style is a humorous pixel-art game. Then add 4 patients from the official brief.
 
-**C: Tomáš (Codex):**
-> Prečítaj HRA-2D.md. Som rola C. Postav vo web/ hru v Phaser 3 (phaser.min.js ulož do web/lib):
-> top-down pohyb WASD a šípkami, kolízie, kamera za hráčom, načítanie Tiled mapy web/mapa/nemocnica.json
-> (formát v HRA-2D.md). Ovládanie len klávesnicou, bez zvukov. Na začiatku pacient vojde dverami
-> (`pacient_vchod`) a dôjde na `pacient_miesto`. Kým nie je mapa od D, vytvor testovaciu mapu z farebných obdĺžnikov. Pri objekte
-> z vrstvy `interakcie` ukáž výzvu „[E] …“ a po stlačení otvor HTML okno: dialóg s pacientom, vyšetrenie,
-> poradu s tímom alebo diagnózu. Použi existujúce API a logiku z web/hra.js. Backend nemeň.
+**C: Tomas (Codex):**
+> Read HRA-2D.md. I'm role C. Build a Phaser 3 game in web/ (save phaser.min.js into web/lib):
+> top-down movement with WASD and arrow keys, collisions, camera following the player, loading the Tiled map
+> web/mapa/nemocnica.json (format in HRA-2D.md). Keyboard-only controls, no sounds. At the start the patient
+> walks in through the door (`pacient_vchod`) and reaches `pacient_miesto`. Until D's map is ready, make a
+> test map out of colored rectangles. For an object from the `interakcie` layer, show a "[E] ..." prompt and
+> on press open an HTML window: dialog with the patient, an exam, a team consultation, or the diagnosis.
+> Use the existing API and logic from web/hra.js. Don't change the backend.
 
 **D: Martin (Codex):**
-> Prečítaj HRA-2D.md, časť Technika. Som rola D. Over licencie kandidátov na grafiku, vyber jeden zladený
-> set 32×32 a zapíš licencie do web/grafika/LICENCIE.md. Postav v Tiled mapu nemocnice (chodba + 5 miestností)
-> s vrstvami a objektmi `interakcie` presne podľa HRA-2D.md a exportuj ju do web/mapa/nemocnica.json.
-> Potom sprite doktora (chôdza v 4 smeroch) a pacientov server a rozvádzač v stavoch ok, zle a kriticky.
+> Read HRA-2D.md, the Tech section. I'm role D. Check the licenses of the art candidates, pick one matching
+> 32x32 set, and write the licenses into web/grafika/LICENCIE.md. Build the hospital map in Tiled (a hallway +
+> 5 rooms) with layers and `interakcie` objects exactly per HRA-2D.md, and export it to web/mapa/nemocnica.json.
+> Then the doctor sprite (4-direction walk) and the server and switchboard patients in states ok, bad, and critical.
 
-### Poradie a čas
-| Kedy | Dávid | Patrik | Tomáš | Martin |
+### Order and timing
+| When | David | Patrik | Tomas | Martin |
 |---|---|---|---|---|
-| **do 17:00** | Perun, autopilot, eval, **Devpost submit so súčasnou verziou** | `prop` + hlášky | pohyb + testovacia mapa + [E] dialóg s pacientom | grafika vybraná, prvá verzia mapy |
-| **večer** | „ukáž nález“, ladenie súpera | +3 pacienti zo zadania | všetky interakcie, inventár, HUD, TV | celá mapa, doktor, NPC |
-| **noc** | eval na všetkých pacientoch, spájanie | elektro pacienti s Dávidom | výsledková obrazovka, prechody, animácia príchodu pacienta | pacienti server a rozvádzač, stavy, animácie |
-| **ráno** | čísla do pitchu, finálny Devpost | scenár pitchu | opravy | screenshoty, video |
+| **by 17:00** | Perun, autopilot, eval, **Devpost submit with the current version** | `prop` + lines | movement + test map + [E] patient dialog | art picked, first map version |
+| **evening** | "show a finding", tuning the rival | +3 patients from the brief | all interactions, inventory, HUD, TV | full map, doctor, NPCs |
+| **night** | eval on all patients, wiring things together | electrical patients with David | results screen, transitions, patient-arrival animation | server and switchboard patients, states, animations |
+| **morning** | numbers for the pitch, final Devpost | pitch script | fixes | screenshots, video |
 
-**Pravidlo:** o 17:00 sa na Devpost odovzdá **súčasná verzia** (funguje). 2D verzia ju nahradí, až keď bude hrateľná celá,
-najneskôr v nedeľu ráno. Ak by sa nestihla, súčasná verzia je záloha.
+**Rule:** at 17:00, the **current version** gets submitted to Devpost (it works). The 2D version replaces it
+only once the whole thing is playable, at the latest Sunday morning. If it doesn't make it, the current version is the fallback.
 
-## ✅ Rozhodnuté (28. 11., 14:45)
-- **Ovládanie len klávesnicou** (WASD / šípky + E). Chodenie myšou nebude.
-- **Zvuky zatiaľ nie.** Možno neskôr, ak ostane čas.
-- **Pacient prichádza dverami** z chodby a sadne si v ambulancii.
+## ✅ Decided (Nov 28, 14:45)
+- **Keyboard-only controls** (WASD / arrows + E). No mouse movement.
+- **No sounds for now.** Maybe later if there's time left.
+- **The patient arrives through a door** from the hallway and sits down in the clinic.
 
-## ❓ Ešte otvorené
-- Ktorého pacienta ukážeme porote a kto bude hrať? (rozhodneme neskôr)
+## ❓ Still open
+- Which patient do we show the judges, and who plays? (we'll decide later)

@@ -1,106 +1,106 @@
-# 🏥 Nemocnica HalušKóderi: návrh hry
+# 🏥 HalušKóderi Hospital: game design
 
-> Živý dokument. Upravujte ho, keď sa niečo zmení. **✅ = už je v hre**, **🔲 = nápad / treba spraviť.**
+> Living document. Update it whenever something changes. **✅ = already in the game**, **🔲 = idea / to do.**
 >
-> 🎮 **Pohyb po nemocnici (pohľad zhora, chodenie, interakcie) plánujeme v [`HRA-2D.md`](HRA-2D.md).**
+> 🎮 **Movement around the hospital (top-down view, walking, interactions) is planned in [`HRA-2D.md`](HRA-2D.md).**
 
-## Jednou vetou
-Point-and-click hra v štýle Poldu: si doktor v nemocnici, kde sa lieči **čokoľvek** (ľudia, servery,
-rozvádzače, bankové účty…). Každý pacient klame alebo nevie, čo mu je, sprievod tlačí na
-**zrejmú, no zlú diagnózu**. S pomocou svojho tímu AI doktorov musíš nájsť **skutočnú príčinu** skôr
-a lacnejšie ako **súperova AI nemocnica**, v časovom limite.
+## In one sentence
+A point-and-click game: you're a doctor in a hospital that treats **anything** (people, servers,
+switchboards, bank accounts...). Every patient lies or doesn't know what's wrong, and their escort
+pushes an **obvious but wrong diagnosis**. With help from your team of AI doctors, you must find the
+**true cause** faster and cheaper than the **rival AI hospital**, within a time limit.
 
-## Prečo to sedí na Challenge #2 (hodnotenie)
-| Kritérium | Váha | V hre |
+## Why this fits Challenge #2 (judging)
+| Criterion | Weight | In the game |
 |---|---|---|
-| Presnosť nájdenia skrytej príčiny | 35 % | AI súper rieši každého pacienta sám: `python -m hra.eval` = % správnych + kroky oproti optimu |
-| Prekonanie zaujatosti, hypotézy | 25 % | falošné stopy, klamúci pacienti, Skeptik v tíme, štatistika „koľko ľudí naletelo“ |
-| Vysvetliteľnosť | 20 % | na konci 3 cesty vedľa seba: tvoja / súperova / optimálna + rozhodujúci krok |
-| Technická realizácia | 20 % | hrateľná hra, modely na Perune, rebríček a štatistiky z hackathonu |
+| Accuracy of finding the hidden cause | 35% | the AI rival solves every patient on its own: `python -m hra.eval` = % correct + steps vs. optimum |
+| Overcoming bias, hypotheses | 25% | false leads, lying patients, the Skeptic on the team, "% of people who fell for it" stats |
+| Explainability | 20% | at the end, 3 paths side by side: yours / the rival's / the optimal one + the decisive step |
+| Technical execution | 20% | a playable game, models on Perun, leaderboard and stats from the hackathon |
 
 ---
 
-## Priebeh jednej hry
-1. ✅ **Čakáreň:** napíšeš meno a vyberieš pacienta.
-2. ✅ **Ambulancia:** pacient sedí oproti tebe a povie, čo ho trápi. Máš jeho **kartu** a počuješ **sprievod**
-   (údržbár, vývojár, kolegyňa…), ktorý tlačí na falošnú stopu.
-3. Chodíš po **miestnostiach** a zbieraš nálezy do **zápisníka** (vpravo).
-4. ✅ **Diagnóza:** napíšeš vlastnými slovami, čo je príčinou. Vyhodnotí ju AI sudca.
-5. ✅ **Výsledok:** porovnanie so súperom aj s optimálnym postupom, známka S–D.
-6. ✅ **Rebríček a štatistiky** ľudia vs. AI.
+## One playthrough
+1. ✅ **Waiting room:** enter your name and pick a patient.
+2. ✅ **Clinic:** the patient sits across from you and says what's wrong. You get their **chart** and hear
+   their **escort** (a maintenance worker, a developer, a colleague...) pushing a false lead.
+3. You walk through **rooms** collecting findings into your **notebook** (on the right).
+4. ✅ **Diagnosis:** write the cause in your own words. An AI judge evaluates it.
+5. ✅ **Results:** comparison with the rival and with the optimal approach, grade S-D.
+6. ✅ **Leaderboard and stats**, humans vs. AI.
 
-## Miestnosti
-| | Miestnosť | Čo tam robíš | Stojí |
+## Rooms
+| | Room | What you do there | Cost |
 |---|---|---|---|
-| ✅ | 🪑 Ambulancia | pripravené otázky + **voľná otázka vlastnými slovami** (odpovedá AI pacient) | 3 min / otázka |
-| ✅ | 🔬 Vyšetrovňa | merania, skeny, testy | € + minúty (podľa vyšetrenia) |
-| ✅ | 🗄️ Archív | denníky zmien, logy, staré správy | lacné, 5 min |
-| ✅ | 👨‍⚕️ Zasadačka | porada s tímom (3 doktori × 3 úrovne) | minúty + trestné body |
-| ✅ | 📋 Diagnóza | stanovenie diagnózy | – |
+| ✅ | 🪑 Clinic | prepared questions + a **free-text question in your own words** (answered by the AI patient) | 3 min / question |
+| ✅ | 🔬 Exam room | measurements, scans, tests | € + minutes (depends on the exam) |
+| ✅ | 🗄️ Archive | change logs, logs, old messages | cheap, 5 min |
+| ✅ | 👨‍⚕️ Meeting room | team consultation (3 doctors x 3 levels) | minutes + penalty points |
+| ✅ | 📋 Diagnosis | make the diagnosis | - |
 
-## Mechaniky
-- ✅ **Kroky:** každá nová informácia (otázka, vyšetrenie, archív) = 1 krok. Po každom tvojom kroku spraví krok aj súper.
-- ✅ **Peniaze:** vyšetrenia stoja €.
-- ✅ **Čas:** každý pacient má limit (teraz 120 min). Keď vyprší, môžeš už len stanoviť diagnózu.
-  Pod 20 % času hodiny blikajú.
-- ✅ **Klamúci pacienti:** niektoré odpovede sú nepravdivé (`"klame": true`). Pravdu odhalí vyšetrenie.
-- ✅ **Falošné stopy:** vyšetrenia označené `falosna_stopa` ťa ťahajú zlým smerom. Na konci uvidíš, koľkokrát si naletel.
-- ✅ **Tím AI doktorov:** nepozná odpoveď, radí len z toho, čo si už zistil:
-  - 🧑‍⚕️ **Diagnostik:** navrhne možné príčiny
-  - 🔎 **Detektív:** hľadá súvislosti (čo sa zmenilo pred začiatkom problému)
-  - 😈 **Skeptik:** rozbije tvoju hypotézu (napíšeš ju do políčka)
-- ✅ **Úrovne porady** (čím lepšie vysvetlenie, tým drahšie):
-  | Úroveň | Čo dostaneš | Čas | Body |
+## Mechanics
+- ✅ **Steps:** every new piece of information (a question, an exam, an archive lookup) = 1 step. After every one of your steps, the rival also takes a step.
+- ✅ **Money:** exams cost €.
+- ✅ **Time:** every patient has a limit (currently 120 min). Once it runs out, you can only make a diagnosis.
+  The clock flashes below 20% of the time left.
+- ✅ **Lying patients:** some answers are false (`"klame": true`). An exam reveals the truth.
+- ✅ **False leads:** exams flagged `falosna_stopa` pull you the wrong way. At the end you see how many times you fell for one.
+- ✅ **Team of AI doctors:** they don't know the answer, they only advise based on what you've found so far:
+  - 🧑‍⚕️ **Diagnostician:** suggests possible causes
+  - 🔎 **Detective:** looks for connections (what changed before the problem started)
+  - 😈 **Skeptic:** attacks your hypothesis (you type it into a field)
+- ✅ **Consultation levels** (the better the explanation, the more it costs):
+  | Level | What you get | Time | Points |
   |---|---|---|---|
-  | 💡 Vysvetli mi to | len vysvetlenie faktov „ako pre laika“ | 5 min | −10 |
-  | 💡💡 Poraď mi, čo ďalej | vysvetlenie + čo by urobil ďalej | 15 min | −20 |
-  | 💡💡💡 Tvoj názor na postup | jeho osobný názor na príčinu aj celý postup | 30 min | −35 |
-- ✅ **Súper (Nemocnica sv. Moriartyho):** AI, ktoré rieši toho istého pacienta samo a nepozná pravdu.
-  Vidíš, čo práve robí („Súper robí termovíziu“) a na koľko % je hotový, ale nie jeho diagnózu.
+  | 💡 Explain it to me | just an explanation of the facts "for a layperson" | 5 min | -10 |
+  | 💡💡 Advise me what to do next | explanation + what they'd do next | 15 min | -20 |
+  | 💡💡💡 Your opinion on the approach | their personal opinion on the cause and the whole approach | 30 min | -35 |
+- ✅ **Rival (St. Moriarty's Hospital):** an AI that solves the same patient on its own and doesn't know the truth.
+  You see what it's currently doing ("The rival runs a thermal scan") and how close it is (%), but not its diagnosis.
 
-## Bodovanie (max 1000)
-| Časť | Body |
+## Scoring (max 1000)
+| Part | Points |
 |---|---|
-| Správna diagnóza | 500 (nesprávna = 0 a efektivita sa nepočíta) |
-| Kroky oproti **optimálnemu postupu** | až 300 (rovnako ako optimum = 300, dvakrát viac = 150) |
-| Cena oproti optimu | až 200 |
-| Porady s tímom | −10 / −20 / −35 podľa úrovne |
-| **Známka** | S ≥ 900 · A ≥ 750 · B ≥ 600 · C ≥ 400 · D |
+| Correct diagnosis | 500 (wrong = 0, and efficiency doesn't count) |
+| Steps vs. the **optimal approach** | up to 300 (same as the optimum = 300, twice as many = 150) |
+| Cost vs. the optimum | up to 200 |
+| Team consultations | -10 / -20 / -35 by level |
+| **Grade** | S >= 900 · A >= 750 · B >= 600 · C >= 400 · D |
 
-**Optimálny postup** vymyslí AI, ktoré pozná pravdu: najmenej krokov a najlacnejšie, čo stačí na odlíšenie
-skutočnej príčiny od falošnej stopy. Potom sa **overí**: súper, ktorý dostane len tieto informácie, musí trafiť.
-(`python -m hra.autopilot`)
+The **optimal approach** is worked out by an AI that knows the truth: the fewest and cheapest steps
+needed to tell the real cause apart from the false lead. It's then **verified**: a rival that gets
+only this information must get it right. (`python -m hra.autopilot`)
 
-## Výsledková obrazovka
-✅ Správne / vedľa · ✅ „🏆 Porazil si nemocnicu sv. Moriartyho!“ · ✅ skutočná príčina · ✅ falošná stopa
-(a či si na ňu naletel) · ✅ rozhodujúci krok · ✅ 3 stĺpce: **Ty / Súper / Optimum** (známka, body, kroky,
-€, minúty, celá cesta).
+## Results screen
+✅ Correct / not · ✅ "🏆 You beat St. Moriarty's Hospital!" · ✅ the true cause · ✅ the false lead
+(and whether you fell for it) · ✅ the decisive step · ✅ 3 columns: **You / Rival / Optimum** (grade, points, steps,
+€, minutes, the full path).
 
 ---
 
-## Pacienti (data/pacienti/)
-| ✅ | Pacient | Typ | Zrejmá, no zlá diagnóza | Skutočná príčina |
+## Patients (data/pacienti/)
+| ✅ | Patient | Type | Obvious but wrong diagnosis | True cause |
 |---|---|---|---|---|
-| ✅ | Rozvádzač RP2 | ⚡ elektro | preťaženie ohrievačmi → väčší istič | 3. harmonické z LED a PC prehrievajú nulový vodič |
-| ✅ | Server DB-01 | 🖥️ IT | nová verzia aplikácie | zlyhávajúci disk v RAID, záloha trvá do rána |
-| ✅ | Jana, 34 r. | 🤒 človek | stres / chudokrvnosť | otrava CO zo starého kotla |
-| 🔲 | Bankový účet VIP klienta | 💳 financie | lepšie úroky u konkurencie | falošná nočná notifikácia o zamietnutej platbe (z oficiálneho zadania) |
-| 🔲 | Firemná sieť | 🛡️ kyber | DLP falošný poplach | DNS tunelovanie z meeting room počas návštevy externistu (zo zadania) |
-| 🔲 | Pacient s očnými kvapkami | 🤒 človek | vírus / arytmia | atropínové kvapky → anticholinergná toxicita (zo zadania) |
-| 🔲 | Dátové centrum | 🖥️ IT | backup cron | vibrácie kompresorov klimatizácie o 8:10 (zo zadania) |
-| 🔲 | 2–3 ďalšie elektro z praxe | ⚡ | … | uvoľnený spoj, RCD pri daždi, selektivita… |
+| ✅ | Switchboard RP2 | ⚡ electrical | overload from heaters -> bigger breaker | 3rd-order harmonics from LEDs and PCs overheating the neutral conductor |
+| ✅ | Server DB-01 | 🖥️ IT | the new app version | a failing disk in the RAID, the backup runs until morning |
+| ✅ | Jana, 34 | 🤒 human | stress / anaemia | CO poisoning from an old boiler |
+| ✅ | Mr. Ondrej | 🤒 human | flu / infection or a heart problem | atropine poisoning (anticholinergic syndrome) from using eye drops too often |
+| 🔲 | VIP client's bank account | 💳 finance | better rates at a competitor | a fake late-night notification about a declined payment (from the official brief) |
+| 🔲 | Corporate network | 🛡️ cyber | DLP false alarm | DNS tunneling from the meeting room during an external visitor's stay (from the brief) |
+| 🔲 | Data center | 🖥️ IT | backup cron job | AC compressor vibrations at 8:10 (from the brief) |
+| 🔲 | 2-3 more electrical cases from real life | ⚡ | ... | a loose connection, RCD tripping in rain, selectivity... |
 
-## Nápady do budúcna (podľa času)
-- 🔲 **Grafika:** SVG postavy namiesto emoji (pacient sa tvári podľa stavu), pozadia miestností, animácia príchodu pacienta.
-- 🔲 **Pacientovi sa zhoršuje stav** s časom (avatar, nové príznaky v polovici limitu).
-- 🔲 **Moriarty generátor:** AI vymýšľa nových pacientov so zákernými falošnými stopami.
-- 🔲 **QR kód na stenu:** ostatní účastníci hrajú cez noc → štatistika „X % ľudí naletelo, AI Y %“.
-- 🔲 **Režim bez tímu (hardcore)** na porovnanie: hráči s tímom vs. bez tímu.
-- 🔲 **2 hráči:** dve nemocnice proti sebe (napr. dvaja porotcovia).
-- 🔲 **Zvuky:** dvere, zvonček pri výsledku, tikanie hodín na konci.
-- 🔲 **Náhodné udalosti:** „Do nemocnice volá šéf: máš o 15 minút menej!“
+## Future ideas (time permitting)
+- 🔲 **Art:** SVG characters instead of emoji (the patient's face matches their state), room backgrounds, a patient-arrival animation.
+- 🔲 **The patient's condition worsens** over time (avatar, new symptoms at the halfway mark).
+- 🔲 **Moriarty generator:** an AI invents new patients with devious false leads.
+- 🔲 **A QR code on the wall:** other attendees play overnight -> stats "X% of people fell for it, AI Y%".
+- 🔲 **No-team (hardcore) mode** for comparison: players with team vs. without team.
+- 🔲 **2 players:** two hospitals competing against each other (e.g. two judges).
+- 🔲 **Sounds:** a door, a bell on the results screen, a ticking clock at the end.
+- 🔲 **Random events:** "The hospital director calls: you have 15 minutes less!"
 
-## Otvorené otázky pre tím
-- Má súper hrať po ťahoch (teraz) alebo v reálnom čase?
-- Má sa čas počítať aj reálne (stopky), alebo len herný čas za akcie (teraz)?
-- Má voľná otázka, ktorá nič nové nezistí, stáť krok? (teraz stojí len 3 min, krok nie)
+## Open questions for the team
+- Should the rival play turn-based (current) or in real time?
+- Should time be tracked in real time (a stopwatch), or just game-time per action (current)?
+- Should a free-text question that reveals nothing new cost a step? (currently it costs 3 min, not a step)
