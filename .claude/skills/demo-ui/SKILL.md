@@ -1,31 +1,35 @@
 ---
 name: demo-ui
-description: Úpravy hry vo web/ (index.html, hra.js, styl.css) – miestnosti, postavy pacientov, dialógy, HUD so súperom a časom, výsledková obrazovka, rebríček. Použi pri každej zmene vzhľadu alebo hrateľnosti. Rola C.
+description: Herný engine 2D hry vo web/ (Phaser 3) – pohyb WASD/šípky, kolízie, kamera, Tiled mapa, interakcie [E], príchod pacienta dverami, HTML okná (dialóg, inventár, HUD, porada, diagnóza, výsledok) a napojenie na API. Použi pri každej zmene hrateľnosti alebo UI. Rola C (Tomáš).
 ---
 
-# Hra vo web/ (point-and-click ako Polda)
+# Herný engine (Phaser 3)
 
-Hra je to, čo porota uvidí a zahrá si. Prvý dojem rozhoduje.
+Hra je to, čo porota uvidí a zahrá si. Plynulý pohyb a jasné interakcie rozhodujú.
 
-## Ako funguje
-- Čisté HTML, CSS a JS, žiadny build. Servíruje ich `hra/server.py` (`/static/...`).
-- Spustenie: `uvicorn hra.server:app --reload --port 8000` → http://localhost:8000. Beží aj bez API kľúča.
-- Stav hry je v objekte `S` v `hra.js` (`akcie`, `cena`, `cas`, `rady`, `superKrok`, `miestnost`…).
-- Miestnosti sú funkcie v `MIESTNOSTI` (ambulancia, vysetrovna, archiv, zasadacka, diagnoza).
-- API a jeho vstupy a výstupy sú v `TIM.md` (Rozhrania). **API nemeň.** Ak potrebuješ iné dáta, povedz to D.
+## Ako to je postavené
+- `web/lib/phaser.min.js`: Phaser 3 uložený v repozitári (nie z CDN). Stiahni ho cez `npm i phaser` → `node_modules/phaser/dist/phaser.min.js`.
+- `web/hra/*.js`: scéna sveta (mapa, hráč, NPC, interakcie) + UI v HTML nad canvasom.
+- Mapa: `web/mapa/nemocnica.json` z Tiled od Martina. Formát (vrstvy, objekty `interakcie`, `start`, `pacient_vchod`, `pacient_miesto`) je v `HRA-2D.md`.
+  **Kým nie je, použi vlastnú testovaciu mapu z farebných obdĺžnikov.**
+- Backend: `uvicorn hra.server:app --reload --port 8000` → http://localhost:8000. API v `TIM.md`. **Backend ani API nemeň.**
+  Ak potrebuješ iné dáta, povedz to Dávidovi.
+- Logiku hry (stav, kroky, čas, rady, súper, diagnóza, výsledok) prevezmi z terajšieho `web/hra.js`.
 
-## Priority (v tomto poradí)
-1. **Postavy pacientov ako SVG** podľa `typ` (človek, server, rozvádzač, účet), s výrazom podľa stavu (čím menej času, tým horšie vyzerá).
-2. **Animácia príchodu** pacienta do ambulancie a efekt „písania“ v dialógovom okne.
-3. **Pozadia miestností** (SVG/CSS: stôl, stolička, prístroje, šuplíky archívu).
-4. Výsledková obrazovka: animované odhalenie známky, zvýraznená falošná stopa v ceste hráča.
-5. QR kód na úvodnej obrazovke (adresa servera) pre ostatných hráčov.
+## Ovládanie (rozhodnuté)
+- Len klávesnica: WASD / šípky = chôdza, E = interakcia, I alebo Tab = inventár, Esc = zavrieť. Bez myši na pohyb, bez zvukov.
+- Pri objekte z `interakcie` sa nad ním ukáže výzva „[E] {nazov}“.
+- Na začiatku pacient vojde dverami (`pacient_vchod`) a dôjde na `pacient_miesto`. Až potom sa s ním dá hovoriť.
+- Kým je otvorené HTML okno, postava sa nehýbe.
+
+## Priority
+1. Pohyb + kolízie + kamera na testovacej mape.
+2. [E] pacient → dialóg (otázky + voľná otázka) a zápisník.
+3. Prístroje a skrine → vyšetrenie a archív (len tie s `prop` aktuálneho pacienta svietia).
+4. Zasadačka (3 doktori × 3 úrovne), primár → diagnóza → výsledok.
+5. HUD (krok, €, čas) a TV na chodbe so súperovými ťahmi.
+6. Príchod pacienta dverami, stavy pacienta podľa času.
 
 ## Overenie
-- Prejdi celú hru: čakáreň → otázka → vyšetrenie → porada → diagnóza → výsledok → rebríček.
-- Konzola prehliadača bez chýb.
-- `python -m pytest` (test `test_index` kontroluje, že sa stránka načíta).
-
-## Pravidlá
-- Žiadne externé knižnice z CDN bez dohody. Postavy ani grafika nesmú byť z existujúcich hier ani filmov, iba vlastné.
-- Texty po slovensky, krátke, s humorom.
+- Prejdi celú hru klávesnicou od príchodu pacienta po výsledok. Konzola prehliadača bez chýb.
+- `python -m pytest` musí prejsť.

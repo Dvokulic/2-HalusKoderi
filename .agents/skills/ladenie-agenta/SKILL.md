@@ -1,6 +1,6 @@
 ---
 name: ladenie-agenta
-description: Ladenie AI postáv hry – AI pacient, tím doktorov (Diagnostik/Detektív/Skeptik, 3 úrovne porady), AI súper a návrh optimálneho postupu v hra/ai.py a hra/autopilot.py. Použi pri každej zmene promptov, logiky súpera alebo modelov. Rola A.
+description: Ladenie AI postáv hry – AI pacient, tím doktorov (Diagnostik/Detektív/Skeptik, 3 úrovne porady), AI súper a návrh optimálneho postupu v hra/ai.py a hra/autopilot.py. Použi pri každej zmene promptov, logiky súpera alebo modelov. Rola A (Dávid).
 ---
 
 # Ladenie AI postáv

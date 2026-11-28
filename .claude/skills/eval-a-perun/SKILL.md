@@ -1,6 +1,6 @@
 ---
 name: eval-a-perun
-description: Napojenie hry na modely na Perune (OpenAI-kompatibilné API), backend hra/server.py, spúšťanie python -m hra.eval a hra.autopilot, rebríček a štatistiky, čísla do pitchu a Devpost. Použi pri problémoch s API, timeoutoch, neplatnom JSON, pri úprave backendu alebo pri meraní presnosti. Rola D.
+description: Napojenie hry na modely na Perune (OpenAI-kompatibilné API), backend hra/server.py, spúšťanie python -m hra.eval a hra.autopilot, rebríček a štatistiky, čísla do pitchu a Devpost. Použi pri problémoch s API, timeoutoch, neplatnom JSON, pri úprave backendu alebo pri meraní presnosti. Rola A (Dávid).
 ---
 
 # Perun, backend a čísla
@@ -13,7 +13,7 @@ description: Napojenie hry na modely na Perune (OpenAI-kompatibilné API), backe
    from hra.llm import LLM; l = LLM(); print(l.mock, l.chat("test", "Odpovedz OK.", "ping"))
    ```
 4. Zoznam modelov: `from openai import OpenAI; [m.id for m in OpenAI(base_url=..., api_key=...).models.list()]`.
-   Pošli Dávidovi (A) 2–3 najlepšie a nastavte `MODEL_SUPER`, `MODEL_TIM`… podľa potreby.
+   Vyber 2–3 najlepšie a nastav `MODEL_SUPER`, `MODEL_TIM`… podľa potreby.
 5. V hre over: voľná otázka v ambulancii aj porada v zasadačke musia odpovedať cez model, nie mockom
    (`/api/info` → `"mock": false`).
 
@@ -29,6 +29,6 @@ description: Napojenie hry na modely na Perune (OpenAI-kompatibilné API), backe
 - Pri chybe modelu `hra/ai.py` padá späť na mock odpoveď, takže hra nesmie spadnúť. Over to.
 - Neplatný JSON: `llm.json` skúša raz znova. Ak padá často, rozšír `parse_json` a pridaj test.
 
-## Devpost (zodpovedá D)
+## Devpost (zodpovedá Dávid)
 - Názov submission: `2 - HalušKóderi`. Odkaz na GitHub: https://github.com/Dvokulic/2-HalusKoderi
 - Popis: problém → hra → tím AI doktorov → súper → čísla z evalu, screenshoty, neskôr video.

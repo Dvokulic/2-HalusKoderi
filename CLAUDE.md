@@ -1,10 +1,10 @@
 # Pravidlá pre AI agentov v tomto repozitári
 
 Projekt: **Nemocnica HalušKóderi**, point-and-click hra pre Challenge #2 „Dr. House“ (hackathon, deadline nedeľa 12:00).
-Pred prácou si prečítaj `HRA.md` (návrh hry), `PLAN.md` (architektúra) a `TIM.md` (kto robí čo, rozhrania).
+Pred prácou si prečítaj `TIM.md` (kto robí čo, rozhrania), `HRA-2D.md` (2D hra, ktorú staviame), `HRA.md` (mechaniky a bodovanie) a `PLAN.md` (architektúra).
 
 ## Skilly
-`novy-pripad` (B, pacienti), `ladenie-agenta` (A, AI postavy), `demo-ui` (C, web hra), `eval-a-perun` (D, backend/Perun/čísla), `odovzdanie` (všetci).
+`ladenie-agenta` a `eval-a-perun` (A Dávid: AI, backend, Perun, čísla), `novy-pripad` (B Patrik: pacienti a texty), `demo-ui` (C Tomáš: herný engine), `grafika-mapa` (D Martin: grafika a mapa), `odovzdanie` (všetci).
 Codex ich má v `.agents/skills/`, Claude v `.claude/skills/`. Ak úloha sedí na skill, postupuj podľa neho.
 Skilly sa upravujú len v `.agents/skills/`. Potom spusti `python scripts/sync_skills.py`.
 

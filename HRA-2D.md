@@ -82,26 +82,28 @@ V Tiled mape `web/mapa/nemocnica.json`:
 
 ## 👥 Rozdelenie úloh
 
+Ako začať krok za krokom: **[`TIM.md`](TIM.md)**.
+
 | Kto | AI | Úloha | Súbory |
 |---|---|---|---|
 | **A: Dávid** | Claude | AI postavy a backend: Perun, „ukáž nález“ v `/api/tim`, súper a optimum (`hra.autopilot`), eval, **Devpost**, spájanie častí | `hra/`, `vysledky/` |
-| **B** | Claude | **Obsah a humor:** pacienti, pole `prop`, dialógy a hlášky NPC (laborantka, archivár, primár, TV správy, sprievod), texty výziev | `data/pacienti/`, `web/texty/` |
-| **C** | Codex | **Herný engine (Phaser):** pohyb, kolízie, kamera, interakcie [E], HTML okná (dialóg, inventár, HUD, výsledok), napojenie na API | `web/hra/*.js`, `web/index.html`, `web/styl.css` |
-| **D** | Codex | **Grafika a mapa:** výber balíkov a licencie, mapa nemocnice v Tiled, sprite doktora (chôdza 4 smery), NPC, pacient server a rozvádzač v 3 stavoch | `web/grafika/`, `web/mapa/` |
+| **B: Patrik** | Claude | **Obsah a humor:** pacienti, pole `prop`, dialógy a hlášky NPC (laborantka, archivár, primár, TV správy, sprievod), texty výziev | `data/pacienti/`, `web/texty/` |
+| **C: Tomáš** | Codex | **Herný engine (Phaser):** pohyb, kolízie, kamera, interakcie [E], HTML okná (dialóg, inventár, HUD, výsledok), napojenie na API | `web/hra/*.js`, `web/index.html`, `web/styl.css` |
+| **D: Martin** | Codex | **Grafika a mapa:** výber balíkov a licencie, mapa nemocnice v Tiled, sprite doktora (chôdza 4 smery), NPC, pacient server a rozvádzač v 3 stavoch | `web/grafika/`, `web/mapa/` |
 
 ### Prvé prompty (keď začneme stavať)
-**A (Claude):**
+**A: Dávid (Claude):**
 > Prečítaj HRA-2D.md, HRA.md a TIM.md. Som rola A. Napoj hru na Perun (údaje mám v .env), over, že pacient
 > a tím odpovedajú cez model. Pridaj do /api/tim voliteľný parameter `nalez` (id nálezu z inventára), aby
 > doktor komentoval konkrétny papier, aj s testom. Potom python -m hra.autopilot a python -m hra.eval.
 
-**B (Claude):**
+**B: Patrik (Claude):**
 > Prečítaj HRA-2D.md a HRA.md. Som rola B. Ku každému vyšetreniu v data/pacienti doplň pole `prop`
 > (termokamera, ct, laboratorium, smart_sken, logy, analyzator…). Vytvor web/texty/hlasky.json s vtipnými
 > hláškami NPC (laborantka, archivár, primár, sprievod, TV správy o súperovi) a textami výziev [E].
 > Štýl je humorná pixelartová hra, po slovensky. Potom pridaj 4 pacientov z oficiálneho zadania.
 
-**C (Codex):**
+**C: Tomáš (Codex):**
 > Prečítaj HRA-2D.md. Som rola C. Postav vo web/ hru v Phaser 3 (phaser.min.js ulož do web/lib):
 > top-down pohyb WASD a šípkami, kolízie, kamera za hráčom, načítanie Tiled mapy web/mapa/nemocnica.json
 > (formát v HRA-2D.md). Ovládanie len klávesnicou, bez zvukov. Na začiatku pacient vojde dverami
@@ -109,14 +111,14 @@ V Tiled mape `web/mapa/nemocnica.json`:
 > z vrstvy `interakcie` ukáž výzvu „[E] …“ a po stlačení otvor HTML okno: dialóg s pacientom, vyšetrenie,
 > poradu s tímom alebo diagnózu. Použi existujúce API a logiku z web/hra.js. Backend nemeň.
 
-**D (Codex):**
+**D: Martin (Codex):**
 > Prečítaj HRA-2D.md, časť Technika. Som rola D. Over licencie kandidátov na grafiku, vyber jeden zladený
 > set 32×32 a zapíš licencie do web/grafika/LICENCIE.md. Postav v Tiled mapu nemocnice (chodba + 5 miestností)
 > s vrstvami a objektmi `interakcie` presne podľa HRA-2D.md a exportuj ju do web/mapa/nemocnica.json.
 > Potom sprite doktora (chôdza v 4 smeroch) a pacientov server a rozvádzač v stavoch ok, zle a kriticky.
 
 ### Poradie a čas
-| Kedy | A | B | C | D |
+| Kedy | Dávid | Patrik | Tomáš | Martin |
 |---|---|---|---|---|
 | **do 17:00** | Perun, autopilot, eval, **Devpost submit so súčasnou verziou** | `prop` + hlášky | pohyb + testovacia mapa + [E] dialóg s pacientom | grafika vybraná, prvá verzia mapy |
 | **večer** | „ukáž nález“, ladenie súpera | +3 pacienti zo zadania | všetky interakcie, inventár, HUD, TV | celá mapa, doktor, NPC |

@@ -1,6 +1,6 @@
 ---
 name: novy-pripad
-description: Vytvorenie alebo úprava pacienta v data/pacienti (karta, otázky aj s klamstvami, vyšetrenia s cenou a časom, falošná stopa, optimálny postup, súperova cesta, pravda). Použi vždy, keď treba pridať pacienta do hry, sťažiť existujúceho alebo pridať šum. Rola B.
+description: Vytvorenie alebo úprava pacienta v data/pacienti (karta, otázky aj s klamstvami, vyšetrenia s cenou a časom, falošná stopa, optimálny postup, súperova cesta, pravda). Použi vždy, keď treba pridať pacienta do hry, sťažiť existujúceho alebo pridať šum. Rola B (Patrik).
 ---
 
 # Nový pacient do Nemocnice HalušKóderi
@@ -19,7 +19,8 @@ zrejmá diagnóza je zlá a skutočnú príčinu odhalí až spojenie 2+ inform�
 3. `pacient.uvod` a `pacient.sprievod` majú **tlačiť na falošnú stopu**.
 4. `otazky`: 4 až 6 otázok. Aspoň 1 kľúčová (napr. „Zmenilo sa niečo?“) a **aspoň 1 s `"klame": true`**
    (pacient tvrdí niečo nepravdivé, pravdu odhalí vyšetrenie).
-5. `vysetrenia`: 5 až 8 položiek. `miestnost` je `vysetrovna` alebo `archiv`, ďalej `cena` (€) a `cas` (min).
+5. `vysetrenia`: 5 až 8 položiek. `miestnost` je `vysetrovna` alebo `archiv`, ďalej `cena` (€), `cas` (min) a `prop`
+   (aký prístroj alebo skriňa na mape ho robí: termokamera, ct, laboratorium, smart_sken, logy, analyzator, skrina…).
    Archív je lacný (10 €, 5 min) a drahé vyšetrenia stoja 100–300 € a 20–45 min.
    Aspoň 2 vyšetrenia s `"falosna_stopa": true` (podporujú zlú diagnózu) a aspoň 1 bezcenné (šum).
 6. `optimalny_postup`: najmenej krokov a najlacnejšie, čo stačí. Typicky 2–4 akcie. Celkový čas musí byť pod `cas_limit` (120).
