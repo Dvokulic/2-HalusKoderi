@@ -1,0 +1,198 @@
+{
+  "id": "auto-eva-nabijanie",
+  "nazov": "Eva the electric car: plugged in all night, empty in the morning",
+  "domena": "electrical",
+  "cas_limit": 120,
+  "pacient": {
+    "meno": "Eva, electric car",
+    "typ": "auto",
+    "uvod": "Doctor, I'm plugged in all night, yet some mornings I have 30 % instead of 80 %. My battery must be dying. At only three years old!",
+    "karta": [
+      "Type: compact electric car, 3 years old",
+      "Charging: home wallbox, 11 kW",
+      "Complaints: 3 weeks, not every night",
+      "Accompanied by: car dealer Mr. Novak"
+    ],
+    "sprievod": "Dealer Mr. Novak: “Traction battery degradation, it happens. I can offer you a brand-new module for €6,000.”"
+  },
+  "povaha": "A posh premium car. Never says 'broken', only 'unscheduled range anxiety'. Loves to mention her updates and premium features.",
+  "nevie": [
+    "what is inside the wallbox and the cabling",
+    "what the weather was like on which night",
+    "electrical terms"
+  ],
+  "sprievod_reakcie": {
+    "bateria": "Dealer: “91 %! Nine percent gone. Shall I write up that module?”",
+    "termo_bat": "Dealer: “One warmer module – that's exactly where it starts.”",
+    "zmena": "Dealer: “The yard? Cars have stood outside for a hundred years.”",
+    "nabijanie_log": "Dealer: “Software then. Battery management. Still the battery.”",
+    "izolacia": "Dealer: “See, the electrics are perfect. It's the battery.”",
+    "pocasie": "Dealer: “…the weather? I sell cars, not umbrellas.”"
+  },
+  "otazky": [
+    {
+      "id": "kedy",
+      "otazka": "Which nights does it happen?",
+      "odpoved": "Not every night. Some mornings I'm full, some mornings I'm stuck at 30 %. I can't see a pattern – I'm a premium car, not an analyst."
+    },
+    {
+      "id": "zmena",
+      "otazka": "Has anything changed about where you charge?",
+      "odpoved": "In October my owner moved my wallbox from the garage to a post in the yard. Now I sleep outside under the stars. Very romantic."
+    },
+    {
+      "id": "hlaska",
+      "otazka": "Do you show any error in the morning?",
+      "odpoved": "No, I always say 'charging complete'. A premium car never complains.",
+      "klame": true,
+      "pravda_poznamka": "The charging log shows that charging stopped in the night with 'AC input lost'."
+    },
+    {
+      "id": "dojazd",
+      "otazka": "How far can you go when you're actually full?",
+      "odpoved": "About 390 km. Almost like when I was new, if I may say so."
+    }
+  ],
+  "vysetrenia": [
+    {
+      "id": "bateria",
+      "nazov": "Battery health check",
+      "miestnost": "vysetrovna",
+      "prop": "smart_sken",
+      "cena": 150,
+      "popis": "State of health of the traction battery",
+      "vysledok": "State of health 91 % (9 % capacity lost). Cell voltages balanced within 12 mV.",
+      "falosna_stopa": true,
+      "cas": 30
+    },
+    {
+      "id": "termo_bat",
+      "nazov": "Thermal image of the battery pack",
+      "miestnost": "vysetrovna",
+      "prop": "termokamera",
+      "cena": 120,
+      "popis": "Temperature of the battery modules",
+      "vysledok": "Pack evenly at 14 °C. One module is 2 °C warmer than the others.",
+      "falosna_stopa": true,
+      "cas": 25
+    },
+    {
+      "id": "nabijanie_log",
+      "nazov": "Charging log",
+      "miestnost": "vysetrovna",
+      "prop": "logy",
+      "cena": 60,
+      "popis": "Charging sessions over the last 3 weeks",
+      "vysledok": "Charging stopped 5×: 28 Oct 03:07, 30 Oct 02:51, 3 Nov 03:12, 9 Nov 02:44, 14 Nov 03:20 – event 'AC input lost', no restart. Other nights charged to 80 %. No battery fault codes.",
+      "cas": 15
+    },
+    {
+      "id": "izolacia",
+      "nazov": "Supply insulation test",
+      "miestnost": "vysetrovna",
+      "prop": "analyzator",
+      "cena": 120,
+      "popis": "Insulation of the wallbox supply and protection test",
+      "vysledok": "Measured at 14:00 (dry, sunny): supply insulation 250 MΩ, normal. 30 mA residual current device tests OK.",
+      "cas": 25
+    },
+    {
+      "id": "vzorka",
+      "nazov": "Sample from the installation",
+      "miestnost": "vysetrovna",
+      "prop": "laboratorium",
+      "cena": 40,
+      "popis": "Residue from the wallbox installation",
+      "vysledok": "Light dust on the terminals, no burn marks.",
+      "cas": 10
+    },
+    {
+      "id": "ct_bat",
+      "nazov": "Battery pack scan",
+      "miestnost": "vysetrovna",
+      "prop": "ct",
+      "cena": 200,
+      "popis": "Internal scan of the battery pack",
+      "vysledok": "No swelling, no damage to cells or busbars.",
+      "cas": 40
+    },
+    {
+      "id": "pocasie",
+      "nazov": "Weather record",
+      "miestnost": "archiv",
+      "prop": "archiv",
+      "cena": 10,
+      "popis": "Night-time weather for the last 3 weeks",
+      "vysledok": "Nights with 97–100 % humidity, fog and dew: 28 Oct, 30 Oct, 3 Nov, 9 Nov, 14 Nov (temperature fell below the dew point around 2:30–3:30). Clear, dry frosty nights: 31 Oct, 6 Nov, 11 Nov.",
+      "cas": 5
+    },
+    {
+      "id": "faktura",
+      "nazov": "Electrician's invoice",
+      "miestnost": "archiv",
+      "prop": "archiv",
+      "cena": 10,
+      "popis": "Work done on the house in autumn",
+      "vysledok": "14 Oct: wallbox moved to a post in the yard, cable joined in a budget outdoor junction box. Price €180.",
+      "cas": 5
+    }
+  ],
+  "optimalny_postup": [
+    "zmena",
+    "nabijanie_log",
+    "pocasie"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "vysetrenie",
+      "id": "bateria",
+      "popis": "The rival runs a battery health check",
+      "istota": 0.1
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "termo_bat",
+      "popis": "The rival takes a thermal image of the battery",
+      "istota": 0.15
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "nabijanie_log",
+      "popis": "The rival reads the charging log",
+      "istota": 0.45
+    },
+    {
+      "akcia": "otazka",
+      "id": "zmena",
+      "popis": "The rival asks what changed about charging",
+      "istota": 0.6
+    },
+    {
+      "akcia": "archiv",
+      "id": "pocasie",
+      "popis": "The rival reads the weather record",
+      "istota": 0.9
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Condensation in the outdoor junction box of the wallbox on humid nights trips the residual current device and stops charging.",
+      "spravne": true,
+      "istota": 1.0
+    }
+  ],
+  "pravda": {
+    "pricina": "Condensation in the budget outdoor junction box on the wallbox post. On humid nights the temperature falls below the dew point around 3 a.m., water condenses in the box, the insulation drops and the 30 mA residual current device trips – charging stops and doesn't restart. By the afternoon the box dries out and everything tests fine. The battery is healthy.",
+    "falosna_stopa": "Traction battery degradation → a new €6,000 module (nothing changes).",
+    "kluc_slova": [
+      "condens",
+      "kondenz",
+      "moisture",
+      "humid",
+      "vlhk",
+      "dew point",
+      "rosny bod",
+      "rosneho bodu"
+    ],
+    "rozhodujuce": "pocasie"
+  }
+}

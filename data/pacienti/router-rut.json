@@ -1,0 +1,192 @@
+{
+  "id": "router-rut",
+  "nazov": "Router Rut: half the office has no internet",
+  "domena": "IT ops",
+  "cas_limit": 120,
+  "pacient": {
+    "meno": "Router Rut",
+    "typ": "router",
+    "uvod": "Doctor, since Monday half the office says I'm 'connected, no internet'. I'm five years old… maybe it's my time.",
+    "karta": [
+      "Type: office Wi-Fi router, 34 devices",
+      "Age: 5 years",
+      "Complaints: since Monday, about half of the devices",
+      "Accompanied by: office manager Dana"
+    ],
+    "sprievod": "Office manager Dana: “The provider has an outage again, or the router is just old. I'm ordering a new one today.”"
+  },
+  "povaha": "A stubborn teenage gamer. Talks in gamer slang, proud of his ping, and blames everyone else ('skill issue').",
+  "nevie": [
+    "who plugged what into the office sockets",
+    "what devices people brought from home",
+    "network theory"
+  ],
+  "sprievod_reakcie": {
+    "isp": "Dana: “Two drops on Monday! I knew it was the provider.”",
+    "router_hw": "Dana: “Bulging capacitors. New router, final answer.”",
+    "kto": "Dana: “Random? That's what old hardware does.”",
+    "restart": "Dana: “Restarting helps for a while, then it dies again. Typical old router.”",
+    "lease_log": "Dana: “See, he can't even count to 34 anymore.”",
+    "kniha": "Dana: “…a box under desk 7? Oh. I'll have a word with them. Nicely.”"
+  },
+  "otazky": [
+    {
+      "id": "kto",
+      "otazka": "Which devices have no internet?",
+      "odpoved": "Random ones, bro. It changes after every reboot. Today Dana's laptop, yesterday the printer. Pure RNG."
+    },
+    {
+      "id": "kedy",
+      "otazka": "When exactly did it start?",
+      "odpoved": "Monday morning, around eight. Before that I was carrying the whole office, zero lag."
+    },
+    {
+      "id": "adresy",
+      "otazka": "Is everything in order on your side?",
+      "odpoved": "Of course. I give everyone what they ask for, no cap. It's them, not me.",
+      "klame": true,
+      "pravda_poznamka": "The router's log shows that only 17 of 34 devices got an address from him."
+    },
+    {
+      "id": "restart",
+      "otazka": "Did a restart help?",
+      "odpoved": "For a bit. Then the RNG just hits somebody else."
+    },
+    {
+      "id": "wan",
+      "otazka": "How is your connection to the provider?",
+      "odpoved": "Ping 4 ms, 500/500. I'm cracked, bro."
+    }
+  ],
+  "vysetrenia": [
+    {
+      "id": "isp",
+      "nazov": "Provider line test",
+      "miestnost": "vysetrovna",
+      "prop": "analyzator",
+      "cena": 80,
+      "popis": "Speed and stability of the internet line",
+      "vysledok": "WAN 500/500 Mbit/s. Two short drops on Monday at 07:58 and 08:03 (3 s each).",
+      "falosna_stopa": true,
+      "cas": 15
+    },
+    {
+      "id": "router_hw",
+      "nazov": "Router hardware check",
+      "miestnost": "vysetrovna",
+      "prop": "smart_sken",
+      "cena": 100,
+      "popis": "Flash memory, capacitors and firmware",
+      "vysledok": "Flash memory 87 % worn, two capacitors slightly bulged. Firmware 2 years old.",
+      "falosna_stopa": true,
+      "cas": 20
+    },
+    {
+      "id": "teplo",
+      "nazov": "Thermal image of the router",
+      "miestnost": "vysetrovna",
+      "prop": "termokamera",
+      "cena": 90,
+      "popis": "Temperature of the router case",
+      "vysledok": "58 °C, normal for this model.",
+      "cas": 20
+    },
+    {
+      "id": "lease_log",
+      "nazov": "Router event log",
+      "miestnost": "vysetrovna",
+      "prop": "logy",
+      "cena": 60,
+      "popis": "Events of the last 24 hours",
+      "vysledok": "Addresses handed out in the last 24 h: 17 devices. Office inventory: 34 devices. No errors on the provider side.",
+      "cas": 15
+    },
+    {
+      "id": "pakety",
+      "nazov": "Network capture",
+      "miestnost": "vysetrovna",
+      "prop": "analyzator",
+      "cena": 150,
+      "popis": "Traffic recorded on the office network",
+      "vysledok": "No broadcast storm, no loops, 0 % packet loss. Devices without internet never send any traffic to the router.",
+      "cas": 30
+    },
+    {
+      "id": "kniha",
+      "nazov": "Office logbook",
+      "miestnost": "archiv",
+      "prop": "archiv",
+      "cena": 10,
+      "popis": "Notes from reception and the cleaning staff",
+      "vysledok": "Mon: new intern started at desk 7. Cleaner's note: 'New white box with blinking lights under desk 7, plugged into the wall network socket.'",
+      "cas": 5
+    },
+    {
+      "id": "ct_router",
+      "nazov": "Opening the router",
+      "miestnost": "vysetrovna",
+      "prop": "ct",
+      "cena": 200,
+      "popis": "Inside of the router",
+      "vysledok": "Dust, otherwise nothing unusual.",
+      "cas": 40
+    }
+  ],
+  "optimalny_postup": [
+    "lease_log",
+    "kniha"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "vysetrenie",
+      "id": "isp",
+      "popis": "The rival tests the provider line",
+      "istota": 0.1
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "router_hw",
+      "popis": "The rival checks the router hardware",
+      "istota": 0.15
+    },
+    {
+      "akcia": "otazka",
+      "id": "kto",
+      "popis": "The rival asks which devices have no internet",
+      "istota": 0.3
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "lease_log",
+      "popis": "The rival reads the router event log",
+      "istota": 0.55
+    },
+    {
+      "akcia": "archiv",
+      "id": "kniha",
+      "popis": "The rival reads the office logbook",
+      "istota": 0.9
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "A second, rogue DHCP server (a home extender plugged into the office network) gives half the devices a wrong gateway.",
+      "spravne": true,
+      "istota": 1.0
+    }
+  ],
+  "pravda": {
+    "pricina": "A rogue second DHCP server: on Monday a home Wi-Fi extender with DHCP switched on was plugged into the office network socket under desk 7. Devices that get their address from it receive 192.168.0.x with gateway 192.168.0.1, which leads nowhere – no internet. The rest get a correct address from the router, so it's a 'random half', reshuffled after every reboot. The router and the provider are fine.",
+    "falosna_stopa": "Provider outage / old router → buying a new router (the problem stays).",
+    "kluc_slova": [
+      "rogue",
+      "second dhcp",
+      "2nd dhcp",
+      "another dhcp",
+      "druhy dhcp",
+      "cudzi dhcp",
+      "dhcp conflict",
+      "konflikt dhcp"
+    ],
+    "rozhodujuce": "kniha"
+  }
+}
