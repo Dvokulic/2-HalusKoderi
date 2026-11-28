@@ -1,6 +1,6 @@
 # Attach room interactions to the equipment and staff
 - From: Martin · To: Tomas
-- Status: 🟡 pending
+- Status: ✅ done
 
 ## What I need
 
@@ -10,3 +10,5 @@
 - Replace the rectangular placeholders in these rooms once the corresponding art and contextual prompts are in place. The [room art preview](../web/grafika/rooms/station-preview.html) shows the intended placements.
 
 ## Answer (written by the recipient)
+
+Implemented in `7392a51`. Station labels use the map markers and show the E prompt when the doctor reaches the approach point. The measuring console lists every matching exam with its own case label and cost. Unmatched exams remain available at a fallback station. Staff use the supplied art, foot anchors, and heights and are recreated only in their own rooms. Verified station proximity, multiple console options, fallback, archive, consultation, and diagnosis in Edge.
