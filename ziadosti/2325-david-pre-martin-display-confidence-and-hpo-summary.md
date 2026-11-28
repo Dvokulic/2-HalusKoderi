@@ -1,7 +1,7 @@
 # Display: confidence_level + "never an empty hand-off" + HPO/AI-summary distinction
 
 - From: David · To: Martin · Time: 23:25
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -28,3 +28,5 @@ mixing a computed percentage with an LLM-written paragraph without a clear label
 invent diagnoses, which is the one thing CLAUDE.md explicitly forbids.
 
 ## Answer (written by the recipient)
+
+Implemented in `[Martin] added: show report confidence and cited HPO summaries`. The clinician report shows the confidence level beside the percentage and explains weak matches while retaining the differential, rationale, summary, and sourced advice. It uses localized `refine_by` questions and falls back to `missing` for older results. HPO entries have their own source label and a distinct AI summary panel that requires a usable citation. Verified the SK/EN UI, urgent precedence, and the HPO rendering with synthetic API responses in Edge.

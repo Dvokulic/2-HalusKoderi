@@ -15,6 +15,7 @@
 .report-main, .report-aside { display: grid; align-content: start; gap: 1rem; min-width: 0; }
 #report > .notice { margin-bottom: .75rem; }
 .urgent { border-color: #d69375; background: #fae7db; color: #782b1d; }
+#uncertainty-report { flex-wrap: wrap; column-gap: .7rem; row-gap: .1rem; }
 .report-grid h2 { font-size: 1.22rem; }
 .section-note { margin-top: .45rem; font-size: .91rem; }
 .table-scroll { margin-top: 1rem; overflow-x: auto; }
@@ -40,11 +41,19 @@
 .rare-sector { border-top: 3px solid #b79a52; }
 .rare-item { margin-top: .75rem; background: #faf7ec; border: 1px solid #ebdfc2; border-radius: 10px; padding: .8rem; }
 .rare-item h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.rare-item-hpo { background: #edf3f7; border-color: #cad9e5; }
+.source-tag { display: inline-block; margin-top: .45rem; padding: .2rem .42rem; border-radius: 5px; background: #dce8f3; color: #274660; font-size: .75rem; font-weight: 700; }
+.ai-summary { margin-top: .75rem; padding: .65rem; border-inline-start: 3px solid #6f6598; background: #f3eff8; color: #382d4f; border-radius: 5px; font-size: .87rem; overflow-wrap: anywhere; }
+.ai-summary h4 { margin: 0; font-size: .89rem; }
+.ai-summary p { margin-top: .3rem; }
+.ai-summary a { color: #43326d; }
 .rare-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .55rem 0; }
 .rare-metrics dt { color: var(--muted); font-size: .77rem; }
 .rare-metrics dd { margin: 0; }
 .rare-item .why-details { margin-top: .4rem; }
 .case-summary { background: #e5f0e8; }
+.report-advice { margin-top: .75rem; }
+.report-advice h3 { font-size: .93rem; }
 .answers { margin: .6rem 0 0; }
 .answer-row { display: flex; justify-content: space-between; gap: .75rem; padding: .48rem 0; border-bottom: 1px solid var(--line); }
 .answer-row dt { min-width: 0; overflow-wrap: anywhere; }

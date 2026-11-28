@@ -157,18 +157,22 @@ import i18n, { t } from "../shared/i18n.js";
 
   function renderRare(entries) {
     const cards = entries.map((entry) => {
-      const card = node("article", null, "rare-item");
+      const hpo = entry.source === "hpo";
+      const card = node("article", null, hpo ? "rare-item rare-item-hpo" : "rare-item");
       const title = node("h3");
       title.append(displayName(entry));
+      card.append(title);
+      if (hpo) card.append(node("p", t("hpoSource"), "source-tag"));
       const numbers = node("dl", null, "rare-metrics");
       for (const key of ["probability", "match"]) {
+        if (hpo && !Number.isFinite(entry[key])) continue;
         const pair = node("div");
         const data = node("dd");
         data.append(metric(entry[key], key));
         pair.append(node("dt", t(key)), data);
         numbers.append(pair);
       }
-      card.append(title, numbers);
+      if (numbers.childElementCount) card.append(numbers);
       const ruleOut = localized(entry, "rule_out_by");
       if (typeof ruleOut === "string" && ruleOut) {
         const line = node("p", null, "section-note");
@@ -176,6 +180,16 @@ import i18n, { t } from "../shared/i18n.js";
         card.append(line);
       }
       card.append(why(entry));
+      const ai = hpo ? entry.ai_summary : null;
+      const aiText = localized(ai, "text");
+      const citation = ai && sourceLink(ai, t("aiSummarySource"));
+      if (typeof aiText === "string" && aiText.trim() && citation) {
+        const detail = node("aside", null, "ai-summary");
+        const footer = node("p");
+        footer.append(citation, " · " + t("aiSummaryReview"));
+        detail.append(node("h4", t("aiSummary")), node("p", aiText), footer);
+        card.append(detail);
+      }
       return card;
     });
     $("rare-watch").replaceChildren(...(cards.length ? cards : [node("p", t("noData"), "muted section-note")]));
@@ -195,13 +209,32 @@ import i18n, { t } from "../shared/i18n.js";
       $("urgent-report").replaceChildren(node("strong", t("redFlag")),
         node("span", typeof result.red_flag === "string" ? result.red_flag : t(triages[result.triage] ?? "redFlagText")));
     }
+    const uncertainty = $("uncertainty-report");
+    const noMatch = result.no_confident_match === true;
+    uncertainty.hidden = Boolean(urgent) || (!noMatch && result.confidence_level !== "low");
+    if (!uncertainty.hidden) {
+      uncertainty.replaceChildren(node("strong", t(noMatch ? "noConfidentMatch" : "lowConfidence")),
+        node("span", t("provisionalMatches")));
+    }
     const summary = [answerRow(t("triage"), t(triages[result.triage] ?? "noData"))];
-    if (!urgent) summary.push(answerRow(t("confidence"), percent(result.confidence)));
+    if (!urgent) {
+      const levels = { high: "confidenceHigh", medium: "confidenceMedium", low: "confidenceLow" };
+      const level = Object.hasOwn(levels, result.confidence_level) ? t(levels[result.confidence_level]) : "";
+      const confidence = Number.isFinite(result.confidence) ? percent(result.confidence) : "";
+      summary.push(answerRow(t("confidence"), [level, confidence].filter(Boolean).join(" · ") || "–"));
+    }
     if (!urgent && Number.isFinite(result.checkback_days)) {
       summary.push(answerRow(t("checkBack"), t("checkBackDays", { days: result.checkback_days })));
     }
     $("overview").replaceChildren(...summary);
     $("summary").textContent = urgent ? "" : localized(result, "summary") ?? "";
+    $("summary").hidden = !$("summary").textContent;
+    const overviewSource = !urgent && result.top?.[0] && sourceLink(result.top[0]);
+    const advice = !urgent && Array.isArray(result.advice) ? result.advice : [];
+    $("report-advice").hidden = !overviewSource || !advice.length;
+    if (!$("report-advice").hidden) list("advice-list", advice, (item) => node("li", item));
+    $("overview-source").hidden = !overviewSource || ($("summary").hidden && $("report-advice").hidden);
+    $("overview-source").replaceChildren(...(overviewSource ? [overviewSource] : []));
     $("differential").closest("section").hidden = Boolean(urgent);
     $("rare-watch").closest("section").hidden = Boolean(urgent);
     $("missing").closest("section").hidden = Boolean(urgent);
@@ -235,7 +268,8 @@ import i18n, { t } from "../shared/i18n.js";
       }
       return line;
     });
-    list("missing", result.missing ?? [], (item) => node("li", evidenceLabel(item)));
+    const refine = Array.isArray(result.refine_by) && result.refine_by.length ? result.refine_by : result.missing ?? [];
+    list("missing", refine, (item) => node("li", localized(item, "question") ?? evidenceLabel(item)));
     const references = new Map();
     const diagnoses = urgent ? [] : [...(result.top ?? []), ...(result.rare_watch ?? [])];
     for (const entry of [...diagnoses, ...(result.sources ?? [])]) {

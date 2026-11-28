@@ -70,8 +70,12 @@
         }
       ],
       "confidence": 0.72,
+      "confidence_level": "medium",
       "missing": [
         "onset"
+      ],
+      "refine_by": [
+        { "id": "onset", "question": "Začalo to náhle alebo postupne?" }
       ],
       "checkback_days": 3,
       "advice": [
@@ -180,8 +184,12 @@
         }
       ],
       "confidence": 0.72,
+      "confidence_level": "medium",
       "missing": [
         "onset"
+      ],
+      "refine_by": [
+        { "id": "onset", "question": "Did it start suddenly or gradually?" }
       ],
       "checkback_days": 3,
       "advice": [
