@@ -19,8 +19,8 @@
     "y": 500
   },
   "pacient_miesto": {
-    "x": 471,
-    "y": 572
+    "x": 562,
+    "y": 599
   },
   "podlaha": [
     {
@@ -57,11 +57,18 @@
       "vyska": 137
     },
     {
-      "id": "lozko",
-      "x": 526,
-      "y": 474,
-      "sirka": 363,
-      "vyska": 103
+      "id": "patient_chair",
+      "x": 504,
+      "y": 556,
+      "sirka": 113,
+      "vyska": 49
+    },
+    {
+      "id": "doctor_chair",
+      "x": 792,
+      "y": 556,
+      "sirka": 112,
+      "vyska": 49
     },
     {
       "id": "skrinka",
@@ -174,5 +181,75 @@
       "id": "primar",
       "nazov": "Chief of Medicine"
     }
-  ]
+  ],
+  "consultationIntro": {
+    "doctor": {
+      "entryDoorId": "odchod",
+      "spawn": {
+        "x": 1044,
+        "y": 460
+      },
+      "route": [
+        {
+          "x": 1044,
+          "y": 570
+        },
+        {
+          "x": 952,
+          "y": 655
+        },
+        {
+          "x": 846,
+          "y": 642
+        }
+      ],
+      "seat": {
+        "x": 846,
+        "y": 599
+      },
+      "stand": {
+        "x": 846,
+        "y": 642
+      },
+      "interactionZone": {
+        "x": 777,
+        "y": 605,
+        "width": 138,
+        "height": 81
+      },
+      "seatedPose": "../grafika/postavy/doctor-seated.svg",
+      "seatedAnchor": {
+        "x": 62,
+        "y": 170
+      },
+      "facing": "left"
+    },
+    "patient": {
+      "entryDoorId": "vstup",
+      "delayAfterDoctorSeatedMs": 2000,
+      "spawn": {
+        "x": 394,
+        "y": 460
+      },
+      "route": [
+        {
+          "x": 394,
+          "y": 547
+        },
+        {
+          "x": 475,
+          "y": 640
+        },
+        {
+          "x": 562,
+          "y": 642
+        }
+      ],
+      "seat": {
+        "x": 562,
+        "y": 599
+      },
+      "facing": "right"
+    }
+  }
 }

@@ -1027,8 +1027,8 @@
                  "type":"pacient_miesto",
                  "visible":true,
                  "width":0,
-                 "x":471,
-                 "y":572
+                 "x":562,
+                 "y":599
                 },
                 {
                  "height":0,
@@ -1525,27 +1525,52 @@
                  "y":526
                 },
                 {
-                 "height":103,
-                 "id":10,
-                 "name":"lozko",
-                 "opacity":1,
-                 "properties":[
-                        {
-                         "name":"kolizia",
-                         "type":"bool",
-                         "value":true
-                        },
-                        {
-                         "name":"miestnost",
-                         "type":"string",
-                         "value":"ambulancia"
-                        }],
-                 "rotation":0,
-                 "type":"prekazka",
-                 "visible":true,
-                 "width":363,
-                 "x":526,
-                 "y":474
+                  "height": 49,
+                  "id": 10,
+                  "name": "patient_chair",
+                  "opacity": 1,
+                  "properties": [
+                    {
+                      "name": "kolizia",
+                      "type": "bool",
+                      "value": true
+                    },
+                    {
+                      "name": "miestnost",
+                      "type": "string",
+                      "value": "ambulancia"
+                    }
+                  ],
+                  "rotation": 0,
+                  "type": "prekazka",
+                  "visible": true,
+                  "width": 113,
+                  "x": 504,
+                  "y": 556
+                },
+                {
+                  "height": 49,
+                  "id": 42,
+                  "name": "doctor_chair",
+                  "opacity": 1,
+                  "properties": [
+                    {
+                      "name": "kolizia",
+                      "type": "bool",
+                      "value": true
+                    },
+                    {
+                      "name": "miestnost",
+                      "type": "string",
+                      "value": "ambulancia"
+                    }
+                  ],
+                  "rotation": 0,
+                  "type": "prekazka",
+                  "visible": true,
+                  "width": 112,
+                  "x": 792,
+                  "y": 556
                 },
                 {
                  "height":151,
@@ -1817,7 +1842,7 @@
          "y":0
         }],
  "nextlayerid":18,
- "nextobjectid":42,
+ "nextobjectid":43,
  "orientation":"orthogonal",
  "properties":[
         {
