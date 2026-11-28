@@ -244,6 +244,40 @@ def test_no_confident_match_never_hides_the_result(monkeypatch):
     assert r["triage"] == "home"  # low match alone never raises triage (principle 6)
 
 
+def test_likely_nothing_serious_only_when_every_shown_disease_is_mild(monkeypatch):
+    mild = {"name_en": "Mild", "name_sk": "Mierna", "severity": 1, "triage_default": "home",
+            "checkback_days": 5, "advice_en": ["rest"], "advice_sk": ["odpocinok"], "source_url": "https://example.com"}
+    serious = {**mild, "severity": 4, "triage_default": "doctor"}
+    model = ModelData(
+        diseases=[{**mild, "id": "a", "prior": 0.5}, {**mild, "id": "b", "prior": 0.3},
+                  {**mild, "id": "c", "prior": 0.19}, {**serious, "id": "rare_serious", "prior": 0.01}],
+        evidences=[{"id": "e", "type": "binary", "options": []}],
+        likelihoods={"a": {"e": 0.5}, "b": {"e": 0.5}, "c": {"e": 0.5}, "rare_serious": {"e": 0.9}},
+        red_flags=[],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    s = engine.answer(engine.new_session({}, "en"), "e", True)
+    r = engine.result(s)
+    # "rare_serious" fits the evidence well enough to land in rare_watch (it's the only mismatch with mild)
+    assert any(d["id"] == "rare_serious" for d in r["rare_watch"])
+    assert r["likely_nothing_serious"] is False  # a serious contender is present -> no reassurance
+    assert r["top"] and r["advice"]  # still a full, honest result (principle 5)
+
+    # remove the serious contender entirely - now everything shown is mild
+    mild_only = ModelData(
+        diseases=[{**mild, "id": "a", "prior": 0.5}, {**mild, "id": "b", "prior": 0.3}, {**mild, "id": "c", "prior": 0.2}],
+        evidences=[{"id": "e", "type": "binary", "options": []}],
+        likelihoods={"a": {"e": 0.5}, "b": {"e": 0.5}, "c": {"e": 0.5}},
+        red_flags=[], source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: mild_only)
+    r2 = engine.result(engine.new_session({}, "en"))
+    assert r2["likely_nothing_serious"] is True
+    assert "looks mild" in r2["summary"]
+    assert r2["top"][0]["name"] in r2["summary"]  # the specific disease name is still named, never hidden
+
+
 def test_more_answers_increase_confidence_towards_stopping():
     s = engine.new_session({}, "en")
     r0 = engine.result(s)

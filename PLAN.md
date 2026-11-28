@@ -30,7 +30,10 @@ The doctor sees the full differential with sources, **adds findings** (lab resul
    `refine_by` - the question(s)/exam(s) that would sharpen it most (highest expected information gain). Advice/summary are
    always for the current most-likely option, with its source. While confidence is low, the engine keeps asking the
    question with the highest expected information gain among the leading candidates (existing stop rule: confidence ≥ 0.8
-   or 20 questions) - it does not short-circuit into a doctor referral just because it isn't sure yet.
+   or 20 questions) - it does not short-circuit into a doctor referral just because it isn't sure yet. Symmetrically,
+   `likely_nothing_serious` is only ever true when **every** disease currently shown (top + rare watch) is itself
+   mild/home-triage (DDXPlus `severity` + the team's own conservative `triage_default`, both sourced, never guessed) -
+   a single serious contender anywhere in the differential blocks it. The named disease is still always shown.
 6. **A doctor/emergency referral only comes from:** a red flag (→ 112), the leading disease's own clinical `triage_default`
    (its real-world severity, independent of how confident we are), or no improvement within `checkback_days` on a check-back.
    **Low confidence by itself never raises the triage level** - that would hide the differential behind a non-answer.
@@ -93,7 +96,8 @@ engine.result(state) -> {
   "missing": [question ids that would help most],                                    # unchanged, kept for compatibility
   "refine_by": [{id, question, expected_gain}],                                       # new - same ranking as "missing", richer shape
   "checkback_days": int, "advice": [str], "summary": str,
-  "no_confident_match": bool }                                                        # new - true when nothing fits well; top/advice/summary are still filled in, never empty
+  "no_confident_match": bool,                                                         # new - true when nothing fits well; top/advice/summary are still filled in, never empty
+  "likely_nothing_serious": bool }                                                     # new - true only when every shown disease (top+rare_watch) is itself mild/home-triage; never hides which disease it names
 engine.update(state, change_text | findings) -> state            # check-back or doctor findings
 ```
 `confidence_level` thresholds: ≥0.8 high (matches the stop rule), 0.4-0.8 medium, <0.4 low - tune later if the numbers say otherwise.

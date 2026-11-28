@@ -19,6 +19,7 @@ MAX_QUESTIONS = 20
 CONFIDENCE_STOP = 0.8
 DEFAULT_CHECKBACK_DAYS = 3
 NO_MATCH_THRESHOLD = 0.3  # best disease's match (symptom fit alone) below this -> "nothing fits well" (principle 5)
+MILD_SEVERITY_THRESHOLD = 2  # disease["severity"] (1=mild...5=most severe, DDXPlus-sourced) at or below this is "mild"
 
 _llm = None
 
@@ -67,6 +68,12 @@ def _worst_triage(triggered: list) -> str | None:
     if not triggered:
         return None
     return min((r["then"] for r in triggered), key=lambda t: _TRIAGE_SEVERITY.get(t, 9))
+
+
+def _is_non_serious(disease: dict) -> bool:
+    """triage_default is the team's own conservative mapping ("when unsure, pick the more urgent
+    option" - data/SOURCES.md); severity is DDXPlus's own published scale. Both are sourced, not guessed."""
+    return disease.get("triage_default") == "home" and disease.get("severity", 5) <= MILD_SEVERITY_THRESHOLD
 
 
 def _askable(model, answers: dict) -> list:
@@ -263,11 +270,24 @@ def result(state: dict) -> dict:
     # "nothing fits well" uses match (symptom fit alone), not probability - principle 5: this never hides
     # the differential, it's just an honest flag alongside the (still fully populated) top/advice/summary.
     no_confident_match = max(match.values(), default=0.0) < NO_MATCH_THRESHOLD
+    # "Probably nothing serious" only when EVERY disease currently shown (top + rare watch) is itself
+    # mild/home-triage - a single serious contender anywhere in the differential blocks this, by design.
+    likely_nothing_serious = (
+        not red_flag_msg and triage == "home"
+        and all(_is_non_serious(d) for d in ranked[:3])
+        and all(_is_non_serious(d) for d in rare_candidates[:2])
+    )
 
+    reassurance = {
+        "sk": "Vyzerá to na nič vážne, malo by to odznieť samo. ",
+        "en": "This looks mild and should settle on its own. ",
+    }
     summary_templates = {
-        "sk": f"Najpravdepodobnejšie ide o {_t(top_disease, 'name', 'sk')} ({confidence_pct} % istota). "
+        "sk": f"{reassurance['sk'] if likely_nothing_serious else ''}"
+              f"Najpravdepodobnejšie ide o {_t(top_disease, 'name', 'sk')} ({confidence_pct} % istota). "
               f"Ak sa stav do {checkback_days} dní nezlepší alebo sa zhorší, ozvite sa.",
-        "en": f"Most likely this is {_t(top_disease, 'name', 'en')} ({confidence_pct}% confidence). "
+        "en": f"{reassurance['en'] if likely_nothing_serious else ''}"
+              f"Most likely this is {_t(top_disease, 'name', 'en')} ({confidence_pct}% confidence). "
               f"If you are not better within {checkback_days} days or you get worse, check back.",
     }
 
@@ -278,6 +298,7 @@ def result(state: dict) -> dict:
         "rare_watch": rare_watch,
         "confidence": confidence,
         "confidence_level": confidence_level,
+        "likely_nothing_serious": likely_nothing_serious,
         "missing": [e["id"] for e, _ in top_gains],
         "refine_by": [{"id": e["id"], "question": _t(e, "question", lang), "expected_gain": round(gain, 3)}
                       for e, gain in top_gains],
