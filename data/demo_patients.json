@@ -54,18 +54,18 @@
       "top": [
         {
           "id": "influenza",
-          "probability": 0.9762,
-          "match": 0.9779
+          "probability": 0.9778,
+          "match": 0.9761
         },
         {
-          "id": "urti",
-          "probability": 0.0077,
-          "match": 0.0032
+          "id": "hiv_initial_infection",
+          "probability": 0.0127,
+          "match": 0.0117
         },
         {
-          "id": "unstable_angina",
-          "probability": 0.0035,
-          "match": 0.0045
+          "id": "scombroid_food_poisoning",
+          "probability": 0.0058,
+          "match": 0.0084
         }
       ],
       "rare_watch": [],
@@ -73,166 +73,116 @@
     },
     "script": [
       {
-        "evidence_id": "E_53",
-        "question_en": "Do you have pain somewhere, related to your reason for consulting?",
-        "question_sk": "Máte niekde bolesť, ktorá súvisí s dôvodom, pre ktorý vyhľadávate pomoc?",
+        "evidence_id": "E_14",
+        "question_en": "Do you have chest pain even at rest?",
+        "question_sk": "Máte bolesť na hrudi aj v pokoji?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_156",
+        "question_en": "Have you had weakness or paralysis on one side of the face, which may still be present or completely resolved?",
+        "question_sk": "Mali ste slabosť alebo ochrnutie jednej polovice tváre, ktoré môže stále trvať alebo už úplne zmizlo?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_159",
+        "question_en": "Did you lose consciousness?",
+        "question_sk": "Stratili ste vedomie?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_178",
+        "question_en": "Have you noticed any unusual bleeding or bruising related to your consultation today?",
+        "question_sk": "Všimli ste si nezvyčajné krvácanie alebo modriny, ktoré súvisia s vašimi dnešnými ťažkosťami?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_190",
+        "question_en": "Have you noticed that you produce more saliva than usual?",
+        "question_sk": "Všimli ste si, že máte viac slín ako zvyčajne?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_194",
+        "question_en": "Have you noticed a high pitched sound when breathing in?",
+        "question_sk": "Všimli ste si pri nádychu vysoký pískavý zvuk?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_210",
+        "question_en": "Have you recently thrown up blood or something resembling coffee beans?",
+        "question_sk": "Vracali ste v poslednom čase krv alebo niečo, čo pripomína kávovú usadeninu?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_39",
+        "question_en": "Have you felt confused or disorientated lately?",
+        "question_sk": "Cítili ste sa v poslednom čase zmätení alebo dezorientovaní?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_42",
+        "question_en": "Have you been in contact with or ate something that you have an allergy to?",
+        "question_sk": "Boli ste v kontakte s niečím alebo ste jedli niečo, na čo ste alergický/á?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_43",
+        "question_en": "Have you lost consciousness associated with violent and sustained muscle contractions or had an absence episode?",
+        "question_sk": "Stratili ste vedomie spolu so silnými a pretrvávajúcimi kŕčmi svalov alebo ste mali stav krátkodobého „vypnutia“ (absenciu)?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_45",
+        "question_en": "Have you been coughing up blood?",
+        "question_sk": "Vykašliavate krv?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_50",
+        "question_en": "Have you had significantly increased sweating?",
+        "question_sk": "Potíte sa výrazne viac ako zvyčajne?",
         "value": true,
         "answer_en": "yes",
         "answer_sk": "áno"
       },
       {
-        "evidence_id": "E_57",
-        "question_en": "Does the pain radiate to another location?",
-        "question_sk": "Vyžaruje (šíri sa) bolesť aj na iné miesto?",
-        "value": [
-          "V_123"
-        ],
-        "answer_en": "nowhere",
-        "answer_sk": "nikde"
+        "evidence_id": "E_63",
+        "question_en": "Do you have difficulty articulating words/speaking?",
+        "question_sk": "Máte ťažkosti s vyslovovaním slov alebo s rečou?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
       },
       {
-        "evidence_id": "E_55",
-        "question_en": "Do you feel pain somewhere?",
-        "question_sk": "Cítite niekde bolesť?",
-        "value": [
-          "V_25",
-          "V_26",
-          "V_62",
-          "V_89",
-          "V_166"
-        ],
-        "answer_en": "back of head, back of the neck, top of the head, forehead, temple(R)",
-        "answer_sk": "zadná časť hlavy, zadná strana krku (šija), temeno hlavy, čelo, spánok (vpravo)"
-      },
-      {
-        "evidence_id": "E_54",
-        "question_en": "Characterize your pain:",
-        "question_sk": "Popíšte, aká je vaša bolesť:",
-        "value": [
-          "V_161",
-          "V_183",
-          "V_198"
-        ],
-        "answer_en": "sensitive, heavy, exhausting",
-        "answer_sk": "citlivá, ťažká (tlaková), vyčerpávajúca"
-      }
-    ]
-  },
-  {
-    "id": "needs_doctor",
-    "title_en": "Needs a doctor",
-    "title_sk": "Treba ísť k lekárovi",
-    "opening_en": "I've had a cough for a few days and now I have a fever and it hurts when I breathe in.",
-    "opening_sk": "Už pár dní kašlem, teraz mám aj horúčku a bolí ma pri nádychu.",
-    "profile": {
-      "age": 11,
-      "sex": "F"
-    },
-    "true_pathology": "pneumonia",
-    "evidences": [
-      "E_53",
-      "E_54=V_179",
-      "E_55=V_29",
-      "E_55=V_56",
-      "E_55=V_171",
-      "E_56=6",
-      "E_57=V_123",
-      "E_58=8",
-      "E_59=6",
-      "E_66",
-      "E_77",
-      "E_78",
-      "E_79",
-      "E_91",
-      "E_94",
-      "E_106",
-      "E_107",
-      "E_118",
-      "E_129",
-      "E_130=V_156",
-      "E_131=V_12",
-      "E_132=4",
-      "E_133=V_38",
-      "E_133=V_40",
-      "E_133=V_41",
-      "E_133=V_42",
-      "E_133=V_194",
-      "E_134=2",
-      "E_135=V_10",
-      "E_136=2",
-      "E_144",
-      "E_161",
-      "E_175",
-      "E_201",
-      "E_204=V_10",
-      "E_219"
-    ],
-    "initial_evidence": "E_91",
-    "source": "DDXPlus test set (synthetic), verified against engine/core.py",
-    "sk_reviewed": false,
-    "result": {
-      "triage": "doctor",
-      "red_flag_ids": [],
-      "top": [
-        {
-          "id": "pneumonia",
-          "probability": 0.9959,
-          "match": 0.996
-        },
-        {
-          "id": "anaphylaxis",
-          "probability": 0.0039,
-          "match": 0.0036
-        },
-        {
-          "id": "pericarditis",
-          "probability": 0.0001,
-          "match": 0.0001
-        }
-      ],
-      "rare_watch": [],
-      "checkback_days": 1
-    },
-    "script": [
-      {
-        "evidence_id": "E_53",
-        "question_en": "Do you have pain somewhere, related to your reason for consulting?",
-        "question_sk": "Máte niekde bolesť, ktorá súvisí s dôvodom, pre ktorý vyhľadávate pomoc?",
-        "value": true,
-        "answer_en": "yes",
-        "answer_sk": "áno"
-      },
-      {
-        "evidence_id": "E_57",
-        "question_en": "Does the pain radiate to another location?",
-        "question_sk": "Vyžaruje (šíri sa) bolesť aj na iné miesto?",
-        "value": [
-          "V_123"
-        ],
-        "answer_en": "nowhere",
-        "answer_sk": "nikde"
-      },
-      {
-        "evidence_id": "E_55",
-        "question_en": "Do you feel pain somewhere?",
-        "question_sk": "Cítite niekde bolesť?",
-        "value": [
-          "V_29",
-          "V_56",
-          "V_171"
-        ],
-        "answer_en": "lower chest, side of the chest(L), posterior chest wall(L)",
-        "answer_sk": "dolná časť hrudníka, bočná strana hrudníka (vľavo), zadná stena hrudníka (vľavo)"
-      },
-      {
-        "evidence_id": "E_54",
-        "question_en": "Characterize your pain:",
-        "question_sk": "Popíšte, aká je vaša bolesť:",
-        "value": [
-          "V_179"
-        ],
-        "answer_en": "a knife stroke",
-        "answer_sk": "ako bodnutie nožom"
+        "evidence_id": "E_66",
+        "question_en": "Are you experiencing shortness of breath or difficulty breathing in a significant way?",
+        "question_sk": "Máte výraznú dýchavicu (ťažko sa vám dýcha)?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
       },
       {
         "evidence_id": "E_129",
@@ -247,21 +197,256 @@
         "question_en": "Where is the affected region located?",
         "question_sk": "Kde sa nachádza postihnuté miesto?",
         "value": [
-          "V_38",
-          "V_40",
-          "V_41",
-          "V_42",
-          "V_194"
+          "V_53",
+          "V_89"
         ],
-        "answer_en": "cervical spine, lumbar spine, commissure(R), commissure(L), shoulder(R)",
-        "answer_sk": "krčná chrbtica, drieková chrbtica, kútik úst (vpravo), kútik úst (vľavo), rameno (vpravo)"
+        "answer_en": "side of the neck(R), forehead",
+        "answer_sk": "bočná strana krku (vpravo), čelo"
       },
       {
-        "evidence_id": "E_131",
-        "question_en": "Do your lesions peel off?",
-        "question_sk": "Olupujú sa kožné zmeny?",
-        "value": "V_12",
-        "answer_en": "Y",
+        "evidence_id": "E_130",
+        "question_en": "What color is the rash?",
+        "question_sk": "Akej farby je vyrážka?",
+        "value": "V_156",
+        "answer_en": "pink",
+        "answer_sk": "ružová"
+      }
+    ]
+  },
+  {
+    "id": "needs_doctor",
+    "title_en": "Needs a doctor",
+    "title_sk": "Treba ísť k lekárovi",
+    "opening_en": "I've had a cough for a few days and now I have a fever and it hurts when I breathe in.",
+    "opening_sk": "Už pár dní kašlem, teraz mám aj horúčku a bolí ma pri nádychu.",
+    "profile": {
+      "age": 39,
+      "sex": "F"
+    },
+    "true_pathology": "pneumonia",
+    "evidences": [
+      "E_45",
+      "E_53",
+      "E_54=V_179",
+      "E_54=V_192",
+      "E_55=V_55",
+      "E_55=V_170",
+      "E_56=2",
+      "E_57=V_123",
+      "E_58=5",
+      "E_59=0",
+      "E_77",
+      "E_94",
+      "E_106",
+      "E_123",
+      "E_124",
+      "E_129",
+      "E_130=V_156",
+      "E_131=V_12",
+      "E_132=2",
+      "E_133=V_39",
+      "E_133=V_82",
+      "E_133=V_83",
+      "E_133=V_84",
+      "E_133=V_195",
+      "E_134=2",
+      "E_135=V_10",
+      "E_136=0",
+      "E_144",
+      "E_161",
+      "E_175",
+      "E_181",
+      "E_201",
+      "E_204=V_10",
+      "E_208",
+      "E_209",
+      "E_219"
+    ],
+    "initial_evidence": "E_181",
+    "source": "DDXPlus test set (synthetic), verified against engine/core.py",
+    "sk_reviewed": false,
+    "result": {
+      "triage": "doctor",
+      "red_flag_ids": [],
+      "top": [
+        {
+          "id": "pneumonia",
+          "probability": 0.9963,
+          "match": 0.9964
+        },
+        {
+          "id": "pulmonary_embolism",
+          "probability": 0.0028,
+          "match": 0.0026
+        },
+        {
+          "id": "anaphylaxis",
+          "probability": 0.0004,
+          "match": 0.0004
+        }
+      ],
+      "rare_watch": [],
+      "checkback_days": 1
+    },
+    "script": [
+      {
+        "evidence_id": "E_14",
+        "question_en": "Do you have chest pain even at rest?",
+        "question_sk": "Máte bolesť na hrudi aj v pokoji?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_156",
+        "question_en": "Have you had weakness or paralysis on one side of the face, which may still be present or completely resolved?",
+        "question_sk": "Mali ste slabosť alebo ochrnutie jednej polovice tváre, ktoré môže stále trvať alebo už úplne zmizlo?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_159",
+        "question_en": "Did you lose consciousness?",
+        "question_sk": "Stratili ste vedomie?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_178",
+        "question_en": "Have you noticed any unusual bleeding or bruising related to your consultation today?",
+        "question_sk": "Všimli ste si nezvyčajné krvácanie alebo modriny, ktoré súvisia s vašimi dnešnými ťažkosťami?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_190",
+        "question_en": "Have you noticed that you produce more saliva than usual?",
+        "question_sk": "Všimli ste si, že máte viac slín ako zvyčajne?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_194",
+        "question_en": "Have you noticed a high pitched sound when breathing in?",
+        "question_sk": "Všimli ste si pri nádychu vysoký pískavý zvuk?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_210",
+        "question_en": "Have you recently thrown up blood or something resembling coffee beans?",
+        "question_sk": "Vracali ste v poslednom čase krv alebo niečo, čo pripomína kávovú usadeninu?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_39",
+        "question_en": "Have you felt confused or disorientated lately?",
+        "question_sk": "Cítili ste sa v poslednom čase zmätení alebo dezorientovaní?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_42",
+        "question_en": "Have you been in contact with or ate something that you have an allergy to?",
+        "question_sk": "Boli ste v kontakte s niečím alebo ste jedli niečo, na čo ste alergický/á?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_43",
+        "question_en": "Have you lost consciousness associated with violent and sustained muscle contractions or had an absence episode?",
+        "question_sk": "Stratili ste vedomie spolu so silnými a pretrvávajúcimi kŕčmi svalov alebo ste mali stav krátkodobého „vypnutia“ (absenciu)?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_45",
+        "question_en": "Have you been coughing up blood?",
+        "question_sk": "Vykašliavate krv?",
+        "value": true,
+        "answer_en": "yes",
+        "answer_sk": "áno"
+      },
+      {
+        "evidence_id": "E_50",
+        "question_en": "Have you had significantly increased sweating?",
+        "question_sk": "Potíte sa výrazne viac ako zvyčajne?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_63",
+        "question_en": "Do you have difficulty articulating words/speaking?",
+        "question_sk": "Máte ťažkosti s vyslovovaním slov alebo s rečou?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_66",
+        "question_en": "Are you experiencing shortness of breath or difficulty breathing in a significant way?",
+        "question_sk": "Máte výraznú dýchavicu (ťažko sa vám dýcha)?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_53",
+        "question_en": "Do you have pain somewhere, related to your reason for consulting?",
+        "question_sk": "Máte niekde bolesť, ktorá súvisí s dôvodom, pre ktorý vyhľadávate pomoc?",
+        "value": true,
+        "answer_en": "yes",
+        "answer_sk": "áno"
+      },
+      {
+        "evidence_id": "E_57",
+        "question_en": "Does the pain radiate to another location?",
+        "question_sk": "Vyžaruje (šíri sa) bolesť aj na iné miesto?",
+        "value": [
+          "V_123"
+        ],
+        "answer_en": "nowhere",
+        "answer_sk": "nikde"
+      },
+      {
+        "evidence_id": "E_55",
+        "question_en": "Do you feel pain somewhere?",
+        "question_sk": "Cítite niekde bolesť?",
+        "value": [
+          "V_55",
+          "V_170"
+        ],
+        "answer_en": "side of the chest(R), posterior chest wall(R)",
+        "answer_sk": "bočná strana hrudníka (vpravo), zadná stena hrudníka (vpravo)"
+      },
+      {
+        "evidence_id": "E_54",
+        "question_en": "Characterize your pain:",
+        "question_sk": "Popíšte, aká je vaša bolesť:",
+        "value": [
+          "V_179",
+          "V_192"
+        ],
+        "answer_en": "a knife stroke, sharp",
+        "answer_sk": "ako bodnutie nožom, ostrá"
+      },
+      {
+        "evidence_id": "E_129",
+        "question_en": "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for?",
+        "question_sk": "Máte na koži nejaké zmeny, začervenanie alebo iné problémy, ktoré podľa vás súvisia s ťažkosťami, pre ktoré vyhľadávate pomoc?",
+        "value": true,
+        "answer_en": "yes",
         "answer_sk": "áno"
       }
     ]
@@ -351,129 +536,255 @@
     "id": "rare",
     "title_en": "Rare disease the engine keeps on the table",
     "title_sk": "Zriedkavá choroba, na ktorú engine nezabudne",
-    "opening_en": "My arms and legs feel weak, worse in the evening. I'm probably just overworked.",
-    "opening_sk": "Ruky a nohy mám slabé, večer je to horšie. Asi som len prepracovaný/á.",
+    "opening_en": "My joints ache and I'm exhausted all the time. Probably just getting older.",
+    "opening_sk": "Bolia ma kĺby a som stále vyčerpaný/á. Asi len starnem.",
     "profile": {
-      "age": 45,
+      "age": 20,
       "sex": "F"
     },
-    "true_pathology": "myasthenia_gravis",
+    "true_pathology": "sle",
     "evidences": [
-      "E_28",
-      "E_38",
-      "E_52",
-      "E_63",
-      "E_66",
-      "E_84",
-      "E_90",
-      "E_172",
-      "E_204=V_10"
+      "E_3",
+      "E_53",
+      "E_54=V_161",
+      "E_54=V_192",
+      "E_55=V_26",
+      "E_55=V_34",
+      "E_55=V_35",
+      "E_55=V_80",
+      "E_55=V_195",
+      "E_56=4",
+      "E_57=V_123",
+      "E_58=9",
+      "E_59=0",
+      "E_79",
+      "E_89",
+      "E_102",
+      "E_129",
+      "E_130=V_157",
+      "E_131=V_10",
+      "E_132=4",
+      "E_133=V_108",
+      "E_133=V_109",
+      "E_133=V_122",
+      "E_135=V_12",
+      "E_136=1",
+      "E_141",
+      "E_204=V_10",
+      "E_206"
     ],
-    "initial_evidence": "E_84",
+    "initial_evidence": "E_206",
     "source": "DDXPlus test set (synthetic), verified against engine/core.py",
     "sk_reviewed": false,
     "result": {
-      "triage": "emergency",
+      "triage": "home",
       "red_flag_ids": [],
       "top": [
         {
-          "id": "guillain_barre_syndrome",
-          "probability": 0.8237,
-          "match": 0.7746
+          "id": "acute_otitis_media",
+          "probability": 0.8402,
+          "match": 0.7574
         },
         {
-          "id": "myasthenia_gravis",
-          "probability": 0.1373,
-          "match": 0.1591
+          "id": "sle",
+          "probability": 0.0892,
+          "match": 0.1757
         },
         {
-          "id": "acute_dystonic_reactions",
-          "probability": 0.0125,
-          "match": 0.0104
+          "id": "localized_edema",
+          "probability": 0.0338,
+          "match": 0.0283
         }
       ],
       "rare_watch": [],
-      "checkback_days": 1
+      "checkback_days": 3
     },
     "result_after_finding": {
       "triage": "doctor",
       "red_flag_ids": [],
       "top": [
         {
-          "id": "myasthenia_gravis",
-          "probability": 0.912,
-          "match": 0.9249
+          "id": "sle",
+          "probability": 0.851,
+          "match": 0.9255
         },
         {
-          "id": "guillain_barre_syndrome",
-          "probability": 0.084,
-          "match": 0.0692
+          "id": "acute_otitis_media",
+          "probability": 0.1375,
+          "match": 0.0684
         },
         {
-          "id": "acute_dystonic_reactions",
-          "probability": 0.0013,
-          "match": 0.0009
+          "id": "localized_edema",
+          "probability": 0.0055,
+          "match": 0.0026
         }
       ],
       "rare_watch": [],
-      "checkback_days": 2
+      "checkback_days": 7
     },
     "doctor_finding": {
-      "evidence_id": "E_28",
+      "evidence_id": "E_102",
       "value": true,
-      "question_en": "Are there any members of your family who have been diagnosed myasthenia gravis?",
-      "question_sk": "Má niekto z vašej rodiny diagnostikovanú myasténiu gravis?",
+      "question_en": "Are you consulting because you have high blood pressure?",
+      "question_sk": "Vyhľadávate pomoc preto, že máte vysoký krvný tlak?",
       "answer_en": "yes",
       "answer_sk": "áno"
     },
     "script": [
       {
+        "evidence_id": "E_14",
+        "question_en": "Do you have chest pain even at rest?",
+        "question_sk": "Máte bolesť na hrudi aj v pokoji?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_156",
+        "question_en": "Have you had weakness or paralysis on one side of the face, which may still be present or completely resolved?",
+        "question_sk": "Mali ste slabosť alebo ochrnutie jednej polovice tváre, ktoré môže stále trvať alebo už úplne zmizlo?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_159",
+        "question_en": "Did you lose consciousness?",
+        "question_sk": "Stratili ste vedomie?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_178",
+        "question_en": "Have you noticed any unusual bleeding or bruising related to your consultation today?",
+        "question_sk": "Všimli ste si nezvyčajné krvácanie alebo modriny, ktoré súvisia s vašimi dnešnými ťažkosťami?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_190",
+        "question_en": "Have you noticed that you produce more saliva than usual?",
+        "question_sk": "Všimli ste si, že máte viac slín ako zvyčajne?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_194",
+        "question_en": "Have you noticed a high pitched sound when breathing in?",
+        "question_sk": "Všimli ste si pri nádychu vysoký pískavý zvuk?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_210",
+        "question_en": "Have you recently thrown up blood or something resembling coffee beans?",
+        "question_sk": "Vracali ste v poslednom čase krv alebo niečo, čo pripomína kávovú usadeninu?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_39",
+        "question_en": "Have you felt confused or disorientated lately?",
+        "question_sk": "Cítili ste sa v poslednom čase zmätení alebo dezorientovaní?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_42",
+        "question_en": "Have you been in contact with or ate something that you have an allergy to?",
+        "question_sk": "Boli ste v kontakte s niečím alebo ste jedli niečo, na čo ste alergický/á?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_43",
+        "question_en": "Have you lost consciousness associated with violent and sustained muscle contractions or had an absence episode?",
+        "question_sk": "Stratili ste vedomie spolu so silnými a pretrvávajúcimi kŕčmi svalov alebo ste mali stav krátkodobého „vypnutia“ (absenciu)?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_45",
+        "question_en": "Have you been coughing up blood?",
+        "question_sk": "Vykašliavate krv?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_50",
+        "question_en": "Have you had significantly increased sweating?",
+        "question_sk": "Potíte sa výrazne viac ako zvyčajne?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_63",
+        "question_en": "Do you have difficulty articulating words/speaking?",
+        "question_sk": "Máte ťažkosti s vyslovovaním slov alebo s rečou?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_66",
+        "question_en": "Are you experiencing shortness of breath or difficulty breathing in a significant way?",
+        "question_sk": "Máte výraznú dýchavicu (ťažko sa vám dýcha)?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
         "evidence_id": "E_53",
         "question_en": "Do you have pain somewhere, related to your reason for consulting?",
         "question_sk": "Máte niekde bolesť, ktorá súvisí s dôvodom, pre ktorý vyhľadávate pomoc?",
-        "value": false,
-        "answer_en": "no",
-        "answer_sk": "nie"
-      },
-      {
-        "evidence_id": "E_201",
-        "question_en": "Do you have a cough?",
-        "question_sk": "Máte kašeľ?",
-        "value": false,
-        "answer_en": "no",
-        "answer_sk": "nie"
-      },
-      {
-        "evidence_id": "E_129",
-        "question_en": "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for?",
-        "question_sk": "Máte na koži nejaké zmeny, začervenanie alebo iné problémy, ktoré podľa vás súvisia s ťažkosťami, pre ktoré vyhľadávate pomoc?",
-        "value": false,
-        "answer_en": "no",
-        "answer_sk": "nie"
-      },
-      {
-        "evidence_id": "E_155",
-        "question_en": "Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations?",
-        "question_sk": "Máte pocit, že vám srdce bije rýchlo (búši), nepravidelne (vynecháva) alebo cítite búšenie srdca (palpitácie)?",
-        "value": false,
-        "answer_en": "no",
-        "answer_sk": "nie"
-      },
-      {
-        "evidence_id": "E_84",
-        "question_en": "Do you feel weakness in both arms and/or both legs?",
-        "question_sk": "Cítite slabosť v oboch rukách a/alebo v oboch nohách?",
         "value": true,
         "answer_en": "yes",
         "answer_sk": "áno"
       },
       {
-        "evidence_id": "E_65",
-        "question_en": "Do you have difficulty swallowing, or have a feeling of discomfort/blockage when swallowing?",
-        "question_sk": "Máte ťažkosti pri prehĺtaní alebo pocit nepohodlia či zaseknutia pri prehĺtaní?",
-        "value": false,
-        "answer_en": "no",
-        "answer_sk": "nie"
+        "evidence_id": "E_57",
+        "question_en": "Does the pain radiate to another location?",
+        "question_sk": "Vyžaruje (šíri sa) bolesť aj na iné miesto?",
+        "value": [
+          "V_123"
+        ],
+        "answer_en": "nowhere",
+        "answer_sk": "nikde"
+      },
+      {
+        "evidence_id": "E_55",
+        "question_en": "Do you feel pain somewhere?",
+        "question_sk": "Cítite niekde bolesť?",
+        "value": [
+          "V_26",
+          "V_34",
+          "V_35",
+          "V_80",
+          "V_195"
+        ],
+        "answer_en": "back of the neck, ankle(R), ankle(L), palmar face of the wrist(R), shoulder(L)",
+        "answer_sk": "zadná strana krku (šija), členok (vpravo), členok (vľavo), dlaňová strana zápästia (vpravo), rameno (vľavo)"
+      },
+      {
+        "evidence_id": "E_54",
+        "question_en": "Characterize your pain:",
+        "question_sk": "Popíšte, aká je vaša bolesť:",
+        "value": [
+          "V_161",
+          "V_192"
+        ],
+        "answer_en": "sensitive, sharp",
+        "answer_sk": "citlivá, ostrá"
       }
     ],
     "rare_in_watch_before": false
@@ -525,23 +836,26 @@
     "source": "DDXPlus test set (synthetic), verified against engine/core.py",
     "sk_reviewed": false,
     "result": {
-      "triage": "emergency",
-      "red_flag_ids": [],
+      "triage": "112",
+      "red_flag_ids": [
+        "blood_cough_breathless",
+        "fainted"
+      ],
       "top": [
         {
           "id": "pulmonary_embolism",
-          "probability": 0.996,
-          "match": 0.996
+          "probability": 0.956,
+          "match": 0.935
         },
         {
-          "id": "localized_edema",
-          "probability": 0.003,
-          "match": 0.003
+          "id": "pulmonary_neoplasm",
+          "probability": 0.0117,
+          "match": 0.0218
         },
         {
-          "id": "acute_otitis_media",
-          "probability": 0.0008,
-          "match": 0.0008
+          "id": "pneumonia",
+          "probability": 0.0106,
+          "match": 0.011
         }
       ],
       "rare_watch": [],
@@ -549,82 +863,97 @@
     },
     "script": [
       {
-        "evidence_id": "E_53",
-        "question_en": "Do you have pain somewhere, related to your reason for consulting?",
-        "question_sk": "Máte niekde bolesť, ktorá súvisí s dôvodom, pre ktorý vyhľadávate pomoc?",
-        "value": true,
-        "answer_en": "yes",
-        "answer_sk": "áno"
-      },
-      {
-        "evidence_id": "E_57",
-        "question_en": "Does the pain radiate to another location?",
-        "question_sk": "Vyžaruje (šíri sa) bolesť aj na iné miesto?",
-        "value": [
-          "V_55",
-          "V_101",
-          "V_160"
-        ],
-        "answer_en": "side of the chest(R), upper chest, breast(L)",
-        "answer_sk": "bočná strana hrudníka (vpravo), horná časť hrudníka, prs (vľavo)"
-      },
-      {
-        "evidence_id": "E_55",
-        "question_en": "Do you feel pain somewhere?",
-        "question_sk": "Cítite niekde bolesť?",
-        "value": [
-          "V_55",
-          "V_56",
-          "V_101",
-          "V_159",
-          "V_160"
-        ],
-        "answer_en": "side of the chest(R), side of the chest(L), upper chest, breast(R), breast(L)",
-        "answer_sk": "bočná strana hrudníka (vpravo), bočná strana hrudníka (vľavo), horná časť hrudníka, prs (vpravo), prs (vľavo)"
-      },
-      {
-        "evidence_id": "E_54",
-        "question_en": "Characterize your pain:",
-        "question_sk": "Popíšte, aká je vaša bolesť:",
-        "value": [
-          "V_161",
-          "V_192"
-        ],
-        "answer_en": "sensitive, sharp",
-        "answer_sk": "citlivá, ostrá"
-      },
-      {
-        "evidence_id": "E_129",
-        "question_en": "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for?",
-        "question_sk": "Máte na koži nejaké zmeny, začervenanie alebo iné problémy, ktoré podľa vás súvisia s ťažkosťami, pre ktoré vyhľadávate pomoc?",
+        "evidence_id": "E_14",
+        "question_en": "Do you have chest pain even at rest?",
+        "question_sk": "Máte bolesť na hrudi aj v pokoji?",
         "value": false,
         "answer_en": "no",
         "answer_sk": "nie"
       },
       {
-        "evidence_id": "E_151",
-        "question_en": "Do you have swelling in one or more areas of your body?",
-        "question_sk": "Máte opuch na jednom alebo viacerých miestach tela?",
+        "evidence_id": "E_156",
+        "question_en": "Have you had weakness or paralysis on one side of the face, which may still be present or completely resolved?",
+        "question_sk": "Mali ste slabosť alebo ochrnutie jednej polovice tváre, ktoré môže stále trvať alebo už úplne zmizlo?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_159",
+        "question_en": "Did you lose consciousness?",
+        "question_sk": "Stratili ste vedomie?",
         "value": true,
         "answer_en": "yes",
         "answer_sk": "áno"
       },
       {
-        "evidence_id": "E_152",
-        "question_en": "Where is the swelling located?",
-        "question_sk": "Kde sa nachádza opuch?",
-        "value": [
-          "V_24",
-          "V_119",
-          "V_120"
-        ],
-        "answer_en": "posterior aspect of the ankle(L), calf(R), calf(L)",
-        "answer_sk": "zadná strana členka (vľavo), lýtko (vpravo), lýtko (vľavo)"
+        "evidence_id": "E_178",
+        "question_en": "Have you noticed any unusual bleeding or bruising related to your consultation today?",
+        "question_sk": "Všimli ste si nezvyčajné krvácanie alebo modriny, ktoré súvisia s vašimi dnešnými ťažkosťami?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
       },
       {
-        "evidence_id": "E_196",
-        "question_en": "Have you had surgery within the last month?",
-        "question_sk": "Mali ste za posledný mesiac operáciu?",
+        "evidence_id": "E_190",
+        "question_en": "Have you noticed that you produce more saliva than usual?",
+        "question_sk": "Všimli ste si, že máte viac slín ako zvyčajne?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_194",
+        "question_en": "Have you noticed a high pitched sound when breathing in?",
+        "question_sk": "Všimli ste si pri nádychu vysoký pískavý zvuk?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_39",
+        "question_en": "Have you felt confused or disorientated lately?",
+        "question_sk": "Cítili ste sa v poslednom čase zmätení alebo dezorientovaní?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_42",
+        "question_en": "Have you been in contact with or ate something that you have an allergy to?",
+        "question_sk": "Boli ste v kontakte s niečím alebo ste jedli niečo, na čo ste alergický/á?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_45",
+        "question_en": "Have you been coughing up blood?",
+        "question_sk": "Vykašliavate krv?",
+        "value": true,
+        "answer_en": "yes",
+        "answer_sk": "áno"
+      },
+      {
+        "evidence_id": "E_50",
+        "question_en": "Have you had significantly increased sweating?",
+        "question_sk": "Potíte sa výrazne viac ako zvyčajne?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_63",
+        "question_en": "Do you have difficulty articulating words/speaking?",
+        "question_sk": "Máte ťažkosti s vyslovovaním slov alebo s rečou?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_66",
+        "question_en": "Are you experiencing shortness of breath or difficulty breathing in a significant way?",
+        "question_sk": "Máte výraznú dýchavicu (ťažko sa vám dýcha)?",
         "value": true,
         "answer_en": "yes",
         "answer_sk": "áno"
