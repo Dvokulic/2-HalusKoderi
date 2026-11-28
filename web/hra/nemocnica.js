@@ -9,7 +9,7 @@ function vytvorNemocnicu({ typPacienta, otvor, maOtvoreneOkno }) {
     { x: 100, y: 445, w: 430, h: 240, nazov: "Zasadačka", farba: 0x403d60, dole: true },
     { x: 670, y: 445, w: 430, h: 240, nazov: "Primár", farba: 0x304f46, dole: true },
   ];
-  const body = [
+  let body = [
     { x: 215, y: 172, nazov: "Osloviť pacienta", ciel: "ambulancia" },
     { x: 600, y: 161, nazov: "Vyšetrenia", ciel: "vysetrovna" },
     { x: 985, y: 161, nazov: "Záznamy", ciel: "archiv" },
@@ -29,11 +29,20 @@ function vytvorNemocnicu({ typPacienta, otvor, maOtvoreneOkno }) {
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: "arcade", arcade: { gravity: { x: 0, y: 0 } } },
-    scene: { create, update },
+    scene: { preload() { nacitajDizajn(this); }, create, update },
   });
 
   function create() {
     scena = this;
+    const tiled = postavTiledNemocnicu(this);
+    if (tiled) {
+      body = tiled.interakcie;
+      const { start, vchod, miesto } = tiled;
+      pripravPacienta(this, vchod, miesto, tiled.dvereAmbulancie);
+      pripravHraca(this, start.x, start.y, tiled.steny, tiled.sirka, tiled.vyska, true);
+      return;
+    }
+
     this.add.rectangle(600, 360, sirka, 170, 0x20313f);
     this.add.text(560, 287, "CHODBA", { color: "#b0c6d3", fontSize: "16px" });
     const steny = [];
@@ -60,29 +69,47 @@ function vytvorNemocnicu({ typPacienta, otvor, maOtvoreneOkno }) {
     }
 
     const pacient = body[0];
-    const postava = this.add.rectangle(pacient.x, 302, 25, 30, farbyPacienta[typPacienta] ?? 0xfb9aa6)
-      .setStrokeStyle(2, 0xffe0dc).setDepth(2);
-    this.pacientPripraveny = false;
-    this.tweens.add({
-      targets: postava, y: pacient.y, duration: 1100,
-      onComplete: () => { this.pacientPripraveny = true; },
-    });
+    pripravPacienta(this, { x: pacient.x, y: 302 }, pacient);
+    pripravHraca(this, 215, 355, steny, sirka, vyska, false);
+  }
 
-    this.hraciPostava = this.add.rectangle(215, 355, 22, 28, 0x61e3cf)
+  function pripravPacienta(scena, vchod, miesto, dvere) {
+    const postava = scena.add.rectangle(vchod.x, vchod.y, 25, 30, farbyPacienta[typPacienta] ?? 0xfb9aa6)
+      .setStrokeStyle(2, 0xffe0dc).setDepth(2);
+    scena.pacientPripraveny = false;
+    const prichod = () => scena.tweens.chain({
+      targets: postava,
+      tweens: [{ y: miesto.y, duration: 1100 }, { x: miesto.x, duration: 260 }],
+      onComplete: () => { scena.pacientPripraveny = true; },
+    });
+    if (dvere?.dostupne) dvere.otvor(prichod);
+    else prichod();
+  }
+
+  function pripravHraca(scena, x, y, steny, w, h, maDizajn) {
+    scena.hraciPostava = scena.add.rectangle(x, y, maDizajn ? 32 : 22, 28, 0x61e3cf)
       .setStrokeStyle(2, 0xe4fffb).setDepth(3);
-    this.physics.add.existing(this.hraciPostava);
-    this.hraciPostava.body.setCollideWorldBounds(true);
-    this.physics.world.setBounds(32, 24, sirka - 64, vyska - 48);
-    this.physics.add.collider(this.hraciPostava, steny);
-    this.cameras.main.setBounds(0, 0, sirka, vyska).startFollow(this.hraciPostava, true, 0.14, 0.14);
-    this.klavesy = this.input.keyboard.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT", false);
-    this.vyzva = this.add.text(0, 0, "", {
+    if (maDizajn) {
+      scena.hraciPostava.setVisible(false);
+      scena.doktor = scena.add.image(x, y, "doktor-stoji")
+        .setOrigin(62 / 128, 170 / 192).setScale(0.72).setDepth(3);
+    }
+    scena.rychlost = maDizajn ? 315 : 205;
+    scena.physics.add.existing(scena.hraciPostava);
+    scena.hraciPostava.body.setCollideWorldBounds(true);
+    scena.physics.world.setBounds(0, 0, w, h);
+    scena.physics.add.collider(scena.hraciPostava, steny);
+    scena.cameras.main.setBounds(0, 0, w, h).setZoom(maDizajn ? 0.78 : 1)
+      .startFollow(scena.hraciPostava, true, 0.14, 0.14);
+    scena.klavesy = scena.input.keyboard.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT", false);
+    scena.vyzva = scena.add.text(0, 0, "", {
       fontSize: "16px", color: "#fff", backgroundColor: "#10212c", padding: { x: 8, y: 5 },
     }).setOrigin(0.5, 1).setDepth(4).setVisible(false).setWordWrapWidth(190);
   }
 
   function update() {
     const telo = this.hraciPostava.body;
+    this.doktor?.setPosition(this.hraciPostava.x, this.hraciPostava.y + 12);
     telo.setVelocity(0);
     if (maOtvoreneOkno()) {
       this.vyzva.setVisible(false);
@@ -93,20 +120,25 @@ function vytvorNemocnicu({ typPacienta, otvor, maOtvoreneOkno }) {
     const dx = Number(D.isDown || RIGHT.isDown) - Number(A.isDown || LEFT.isDown);
     const dy = Number(S.isDown || DOWN.isDown) - Number(W.isDown || UP.isDown);
     const dlzka = Math.hypot(dx, dy);
-    if (dlzka) telo.setVelocity(205 * dx / dlzka, 205 * dy / dlzka);
+    if (dlzka) telo.setVelocity(this.rychlost * dx / dlzka, this.rychlost * dy / dlzka);
 
     const bod = najblizsiBod();
     this.vyzva.setVisible(Boolean(bod));
-    if (bod) this.vyzva.setPosition(bod.x, bod.y - 22).setText(`[E] ${bod.nazov}`);
+    if (bod) this.vyzva.setPosition(bod.x, bod.y - (bod.h ? 46 : 22)).setText(`[E] ${bod.nazov}`);
   }
 
   function najblizsiBod() {
     if (!scena) return null;
     let kandidat = null;
-    let vzdialenost = 48;
+    let vzdialenost = Infinity;
     for (const bod of body) {
       if (bod.ciel === "ambulancia" && !scena.pacientPripraveny) continue;
-      const d = Phaser.Math.Distance.Between(scena.hraciPostava.x, scena.hraciPostava.y, bod.x, bod.y);
+      if (bod.dvere && !bod.dvere.dostupne) continue;
+      const dx = Math.abs(scena.hraciPostava.x - bod.x);
+      const dy = Math.abs(scena.hraciPostava.y - bod.y);
+      const vDosahu = bod.w ? dx < bod.w / 2 + 34 && dy < bod.h / 2 + 34 : Math.hypot(dx, dy) < 48;
+      if (!vDosahu) continue;
+      const d = Math.hypot(dx, dy);
       if (d < vzdialenost) {
         kandidat = bod;
         vzdialenost = d;
@@ -118,7 +150,9 @@ function vytvorNemocnicu({ typPacienta, otvor, maOtvoreneOkno }) {
   return {
     interakcia() {
       const bod = najblizsiBod();
-      if (bod && !maOtvoreneOkno()) otvor(bod.ciel);
+      if (!bod || maOtvoreneOkno()) return;
+      if (bod.dvere) bod.dvere.otvor();
+      else otvor(bod.ciel);
     },
     uvolniKlavesy() { scena?.input.keyboard.resetKeys(); },
     zrus() { hra.destroy(true); },
