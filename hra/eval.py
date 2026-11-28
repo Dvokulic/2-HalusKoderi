@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -23,6 +24,7 @@ VYSLEDKY = Path(__file__).resolve().parent.parent / "vysledky"
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows konzola (cp1252) inak spadne na ✅/❌/⚠️
     ap = argparse.ArgumentParser()
     ap.add_argument("--behy", type=int, default=1)
     a = ap.parse_args()

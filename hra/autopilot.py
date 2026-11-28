@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 
 from .ai import _zistene, posud_diagnozu
 from .llm import LLM
@@ -107,6 +108,7 @@ def navrhni_optimum(p: dict, llm: LLM) -> dict:
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows konzola (cp1252) inak spadne na ✅/❌
     ap = argparse.ArgumentParser()
     ap.add_argument("--len-super", action="store_true")
     a = ap.parse_args()
