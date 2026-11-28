@@ -1,10 +1,12 @@
 import sqlite3
+from types import SimpleNamespace
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
 from app.main import create_app
 from app.security import COOKIE_NAME
-from engine import mock, model_data
+from engine import core, mock, model_data
 
 
 def register(client, email="patient@example.test", role="patient", lang="sk"):
@@ -81,6 +83,39 @@ def test_synthetic_red_flag_stops_questions_and_hides_routine_result(tmp_path):
         assert result["refine_by"] == []
         assert result["confidence_level"] is None and result["no_confident_match"] is None
         assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409
+
+
+def test_opening_description_seeds_questions_once_and_bypasses_them_when_urgent(tmp_path, monkeypatch):
+    monkeypatch.setattr(model_data, "DATA_DIR", tmp_path / "missing-model")
+    monkeypatch.setattr(core, "_get_llm", lambda: SimpleNamespace(mock=True))
+    app = create_app(tmp_path / "demo.db")
+    with TestClient(app) as patient, TestClient(app) as doctor:
+        register(patient)
+        register(doctor, "doctor@example.test", role="doctor")
+        assert patient.post("/api/sessions", json={"description": "   "}).status_code == 422
+        assert patient.get("/api/history").json() == []
+
+        payload = {"age": 32, "description": "  Mám horúčku a kašeľ.  ", "request_id": str(uuid4())}
+        started = patient.post("/api/sessions", json=payload)
+        assert started.status_code == 201, started.text
+        case = started.json()
+        assert case["progress"] == {"answered": 2, "done": False}
+        assert case["question"]["id"] not in {"fever", "cough"}
+        assert patient.post("/api/sessions", json=payload).json() == case
+        path = f"/api/sessions/{case['session_id']}"
+        code = patient.post(path + "/share").json()["code"]
+        report = doctor.get(f"/api/doctor/case/{code}").json()
+        assert report["profile"] == {"age": 32}
+        assert len(report["timeline"]) == 1
+        assert report["timeline"][0]["text"] == "Mám horúčku a kašeľ."
+        assert len(patient.get("/api/history").json()) == 1
+
+        urgent = patient.post("/api/sessions?lang=en", json={"description": "Chest pain and short of breath."})
+        assert urgent.status_code == 201, urgent.text
+        case = urgent.json()
+        assert case["question"] is None and case["progress"]["done"]
+        result = patient.get(f"/api/sessions/{case['session_id']}/result?lang=en").json()
+        assert result["triage"] == "112" and result["red_flag"]
 
 
 def test_additive_engine_fields_pass_through_until_an_urgent_result(tmp_path, monkeypatch):

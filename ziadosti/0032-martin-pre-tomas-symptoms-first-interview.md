@@ -1,6 +1,6 @@
 # Collect symptoms before the first interview question
 - From: Martin · To: Tomas · Time: 00:32
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -10,3 +10,5 @@
 - Send the keys for any new copy or selectors for any new UI state to Martin so the form can use the existing shared clinic design.
 
 ## Answer (written by the recipient)
+
+The patient form requires a description before showing a question and keeps the form on errors. `POST /api/sessions` passes the description to the existing engine parser before selecting a question, records it once in the timeline and handles retries through a request ID. An urgent opening goes straight to the result. See `[Tomas] added: start interviews with a symptom description` and the outgoing copy and contract requests.

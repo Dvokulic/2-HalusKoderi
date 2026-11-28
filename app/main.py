@@ -10,11 +10,12 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from engine import core as core_engine
 
@@ -45,6 +46,11 @@ class ProfileLanguage(BaseModel):
 class PatientProfile(BaseModel):
     age: int | None = Field(default=None, ge=0, le=120)
     sex: Literal["F", "M"] | None = None
+
+
+class SessionStart(PatientProfile):
+    description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] | None = None
+    request_id: UUID | None = None
 
 
 class Finding(BaseModel):
@@ -210,14 +216,31 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         return {**public_user(user), "lang": language}
 
     @app.post("/api/sessions", status_code=201)
-    def start_session(profile: PatientProfile | None = None, user=Depends(current_user), lang: LanguageOverride = None):
+    def start_session(body: SessionStart | None = None, user=Depends(current_user), lang: LanguageOverride = None):
         require_role(user, "patient")
-        state = engine.new_session(profile.model_dump(exclude_none=True) if profile else {}, lang or user["lang"])
-        case_id = secrets.token_urlsafe(18)
+        body = body or SessionStart()
+        case_id = hash_token(f"case:{user['id']}:{body.request_id}") if body.request_id else secrets.token_urlsafe(18)
+        if body.request_id:
+            with storage.connection() as db:
+                existing = db.execute("SELECT state FROM sessions WHERE id = ? AND patient_id = ?",
+                                      (case_id, user["id"])).fetchone()
+            if existing:
+                return {"session_id": case_id, **interview_status(localized_state(existing, lang))}
+
+        profile = body.model_dump(include={"age", "sex"}, exclude_none=True)
+        state = engine.new_session(profile, lang or user["lang"])
+        if body.description:
+            state = engine.free_text(state, body.description)
+        status = interview_status(state)
         with storage.connection() as db:
-            db.execute("INSERT INTO sessions (id, patient_id, state) VALUES (?, ?, ?)",
-                       (case_id, user["id"], json.dumps(state)))
-        return {"session_id": case_id, **interview_status(state)}
+            saved = db.execute("INSERT INTO sessions (id, patient_id, state) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING",
+                               (case_id, user["id"], json.dumps(state)))
+            if not saved.rowcount:
+                state = localized_state(owned_session(db, case_id, user), lang)
+            elif body.description:
+                db.execute("INSERT INTO messages (session_id, kind, payload) VALUES (?, ?, ?)",
+                           (case_id, "answer", json.dumps({"text": body.description})))
+        return {"session_id": case_id, **(status if saved.rowcount else interview_status(state))}
 
     @app.post("/api/sessions/{case_id}/answer")
     def answer(case_id: str, body: Finding, user=Depends(current_user), lang: LanguageOverride = None):

@@ -13,6 +13,7 @@ let history;
 let shareCode;
 let view = "auth";
 let pending = false;
+let openingRequest;
 const t = (key, values) => translate(sharedCopy, lang, key, values);
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]
@@ -76,7 +77,8 @@ function render() {
   const content = {
     auth: renderAuth, home: renderHome, interview: renderInterview, result: renderResult, history: renderHistory,
   }[view]();
-  app.innerHTML = `<section class="card">${content}</section>`;
+  const mild = view === "result" && result.likely_nothing_serious === true && !isUrgent(result);
+  app.innerHTML = `<section class="card"${mild ? ' data-mild-result="true"' : ""}>${content}</section>`;
 }
 
 function renderAuth() {
@@ -104,6 +106,7 @@ function renderHome() {
           <option value="M">${escape(t("sexMale"))}</option>
         </select></label>
       </fieldset>
+      <label>${escape(t("openingDescription"))}<textarea name="description" aria-required="true" maxlength="2000"></textarea></label>
       <div class="actions"><button type="submit">${escape(t("newCase"))}</button></div>
     </form>
     <div class="actions">${button("history", "history", true)}
@@ -164,8 +167,12 @@ function renderUncertainty() {
   </section>`;
 }
 
+function isUrgent(currentResult) {
+  return currentResult.red_flag || currentResult.triage === "112" || currentResult.triage === "emergency";
+}
+
 function renderResult() {
-  const urgent = result.red_flag || result.triage === "112" || result.triage === "emergency";
+  const urgent = isUrgent(result);
   const [top, ...others] = result.top ?? [];
   const rareWatch = result.rare_watch ?? [];
   const refinement = (result.refine_by ?? []).filter((item) => item.question?.trim());
@@ -247,6 +254,12 @@ app.addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.target;
   const values = new FormData(form);
+  const description = form.dataset.form === "new-case" ? values.get("description").trim() : null;
+  if (description === "") {
+    showError("openingRequired");
+    form.elements.description.focus();
+    return;
+  }
   run(async () => {
     switch (form.dataset.form) {
       case "auth": {
@@ -263,13 +276,16 @@ app.addEventListener("submit", (event) => {
       case "new-case": {
         const age = values.get("age");
         const sex = values.get("sex");
-        const profile = {};
+        const profile = { description };
         if (age !== "") profile.age = Number(age);
         if (sex) profile.sex = sex;
-        interview = await request("/api/sessions", "POST", profile);
+        const payload = JSON.stringify(profile);
+        if (openingRequest?.payload !== payload) openingRequest = { payload, id: crypto.randomUUID() };
+        interview = await request("/api/sessions", "POST", { ...profile, request_id: openingRequest.id });
         shareCode = null;
         if (interview.question) view = "interview";
         else await openResult();
+        openingRequest = null;
         break;
       }
       case "free-text":
@@ -308,6 +324,7 @@ app.addEventListener("click", (event) => {
     } else if (action === "logout") {
       await request("/api/logout", "POST");
       user = interview = result = history = shareCode = null;
+      openingRequest = null;
       view = "auth";
     } else if (action === "home") {
       view = "home";
