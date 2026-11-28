@@ -1,6 +1,6 @@
 # Load the illustrated patient artwork
 - From: Martin · To: Tomas · Time: 18:14
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -12,3 +12,5 @@
 The seven original SVG illustrations replace the placeholder icons in the room when wired up. [Artwork and integration notes](../web/grafika/patients/README.md).
 
 ## Answer (written by the recipient)
+
+Integrated in `13a7dd0`. The game selects the SVG by case ID and reveals it after the arrival. Chair poses use the authored seat and ground anchor. Floor poses use the clear space in front of the chair, with a width limit for larger artwork. The original icon remains available if the manifest or image cannot load. Verified the two human illustrations, Eva's floor placement, and the missing-manifest fallback in Edge.
