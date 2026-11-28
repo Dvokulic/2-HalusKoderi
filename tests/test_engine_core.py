@@ -1,0 +1,134 @@
+"""The real engine must keep the mock's API (PLAN.md 5.2) and respect the non-negotiables
+from CLAUDE.md: red flags before any diagnosis guess, and it must work with llm.mock == True
+(no LLM_API_KEY in the test environment)."""
+
+import json
+
+import pytest
+
+from engine import core as engine
+from engine.model_data import ModelData, load_model
+
+
+def test_fallback_model_is_used_without_patrik_data_files():
+    assert load_model().source == "fallback"
+
+
+@pytest.mark.parametrize("lang", ["sk", "en"])
+def test_full_session_in_both_languages(lang):
+    s = engine.new_session({"age": 30, "sex": "F"}, lang)
+    asked = 0
+    while (q := engine.next_question(s)) is not None:
+        assert {"id", "type", "text", "options"} <= q.keys() and q["text"]
+        value = q["options"][0]["value"] if q["options"] else True
+        s = engine.answer(s, q["id"], value)
+        asked += 1
+        assert asked <= engine.MAX_QUESTIONS
+    r = engine.result(s)
+    assert {"triage", "red_flag", "top", "rare_watch", "confidence", "missing",
+            "checkback_days", "advice", "summary"} <= r.keys()
+    assert r["triage"] in ("112", "emergency", "doctor", "home")
+    assert 1 <= r["checkback_days"] <= 7
+    for d in r["top"] + r["rare_watch"]:
+        assert {"id", "name", "probability", "match", "why", "source_url"} <= d.keys()
+    for d in r["rare_watch"]:
+        assert d["rule_out_by"]
+    json.dumps(s), json.dumps(r)  # must be storable in SQLite as JSON
+
+
+def test_languages_differ():
+    sk = engine.new_session({}, "sk")
+    en = engine.new_session({}, "en")
+    assert engine.next_question(sk)["text"] != engine.next_question(en)["text"]
+
+
+def test_red_flag_stops_questions_before_any_diagnosis_guess():
+    s = engine.new_session({}, "en")
+    s = engine.answer(s, "chest_pain", True)
+    s = engine.answer(s, "shortness_of_breath", True)
+    assert engine.next_question(s) is None  # red flag already fired - no more questions
+    r = engine.result(s)
+    assert r["triage"] == "112"
+    assert r["red_flag"]
+
+
+def test_red_flag_overrides_the_top_disease_default_triage():
+    s = engine.new_session({}, "en")
+    s = engine.answer(s, "chest_pain", True)
+    s = engine.answer(s, "onset", "sudden")
+    r = engine.result(s)
+    assert r["triage"] == "112"  # even though no disease here defaults to "112"
+
+
+def test_free_text_fallback_maps_known_keywords_without_mutating_input():
+    s = engine.new_session({}, "en")
+    s2 = engine.free_text(s, "I have a fever and I keep coughing")
+    assert s2["answers"]["fever"] is True
+    assert s2["answers"]["cough"] is True
+    assert s["answers"] == {}  # original state untouched
+
+
+def test_update_with_doctor_finding_sets_the_answer_directly():
+    s = engine.new_session({}, "en")
+    s2 = engine.update(s, {"evidence_id": "fever", "value": True})
+    assert s2["answers"]["fever"] is True
+    assert s["answers"] == {}
+
+
+def test_update_with_checkback_text_runs_free_text_parsing():
+    s = engine.new_session({}, "en")
+    s2 = engine.update(s, {"text": "I still have this cough"})
+    assert s2["answers"]["cough"] is True
+    assert s2["updates"] and s["updates"] == []
+
+
+def test_summary_never_claims_100_percent(monkeypatch):
+    # An extremely discriminative model (CLAUDE.md: "Never say 100 %") - the summary must still cap at 99 %.
+    extreme = ModelData(
+        diseases=[{"id": "x", "name_en": "X", "name_sk": "X", "prior": 0.999, "severity": 1,
+                   "triage_default": "home", "checkback_days": 3, "advice_en": [], "advice_sk": [],
+                   "source_url": "https://example.com"},
+                  {"id": "y", "name_en": "Y", "name_sk": "Y", "prior": 0.001, "severity": 1,
+                   "triage_default": "home", "checkback_days": 3, "advice_en": [], "advice_sk": [],
+                   "source_url": "https://example.com"}],
+        evidences=[{"id": "e", "type": "binary", "options": []}],
+        likelihoods={"x": {"e": 0.999999}, "y": {"e": 0.000001}},
+        red_flags=[],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: extreme)
+    s = engine.new_session({}, "en")
+    s = engine.answer(s, "e", True)
+    r = engine.result(s)
+    assert r["confidence"] > 0.999
+    assert "100%" not in r["summary"] and "100 %" not in r["summary"]
+    assert "99%" in r["summary"]
+
+
+@pytest.mark.parametrize(
+    "etype, options, raw, expected",
+    [
+        ("binary", [], True, True),
+        ("binary", [], "yes", True),
+        ("binary", [], "nie", False),
+        ("binary", [], "maybe", None),
+        ("categorical", [{"value": "sudden"}, {"value": "gradual"}], "sudden", "sudden"),
+        ("categorical", [{"value": "sudden"}, {"value": "gradual"}], "unknown", None),
+        ("multi", [{"value": "a"}, {"value": "b"}], ["a", "z"], ["a"]),
+        ("multi", [{"value": "a"}, {"value": "b"}], "a", ["a"]),
+    ],
+)
+def test_coerce_value_rejects_untrustworthy_llm_output(etype, options, raw, expected):
+    evidence = {"id": "ev", "type": etype, "options": options}
+    assert engine._coerce_value(evidence, raw) == expected
+
+
+def test_more_answers_increase_confidence_towards_stopping():
+    s = engine.new_session({}, "en")
+    r0 = engine.result(s)
+    s = engine.answer(s, "fever", True)
+    s = engine.answer(s, "cough", True)
+    s = engine.answer(s, "onset", "sudden")
+    s = engine.answer(s, "duration", "short")
+    r1 = engine.result(s)
+    assert r1["confidence"] >= r0["confidence"]

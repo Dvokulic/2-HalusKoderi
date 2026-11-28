@@ -1,0 +1,258 @@
+"""The real diagnostic engine. Same API as engine/mock.py (PLAN.md section 5.2), so the
+app only has to change one import line (`from engine import core as engine`) to switch over.
+
+PLAN.md principle 2: the algorithm computes (engine/bayes.py), the LLM only talks
+(free text -> evidence ids, phrasing). Red flags (engine/model_data.py's red_flags) are
+always checked before any diagnosis guess.
+"""
+
+from __future__ import annotations
+
+import copy
+
+from engine import bayes
+from engine.llm import LLM
+from engine.model_data import load_model
+
+LANGS = ("sk", "en")
+MAX_QUESTIONS = 20
+CONFIDENCE_STOP = 0.8
+DEFAULT_CHECKBACK_DAYS = 3
+
+_llm = None
+
+
+def _get_llm() -> LLM:
+    global _llm
+    if _llm is None:
+        _llm = LLM()
+    return _llm
+
+
+def _t(item: dict, field: str, lang: str) -> str:
+    return item.get(f"{field}_{lang}") or item.get(f"{field}_en", "")
+
+
+def new_session(profile: dict, lang: str = "sk") -> dict:
+    return {"profile": dict(profile or {}), "lang": lang if lang in LANGS else "sk",
+            "answers": {}, "free_text": [], "updates": []}
+
+
+def _triggered_red_flags(answers: dict, red_flags: list) -> list:
+    triggered = []
+    for rule in red_flags:
+        ok = True
+        for cond in rule["if_all"]:
+            if "=" in cond:
+                eid, value = cond.split("=", 1)
+                ok = ok and str(answers.get(eid)) == value
+            else:
+                ok = ok and answers.get(cond) is True
+            if not ok:
+                break
+        if ok:
+            triggered.append(rule)
+    return triggered
+
+
+_TRIAGE_SEVERITY = {"112": 0, "emergency": 1, "doctor": 2, "home": 3}
+
+
+def _worst_triage(triggered: list) -> str | None:
+    if not triggered:
+        return None
+    return min((r["then"] for r in triggered), key=lambda t: _TRIAGE_SEVERITY.get(t, 9))
+
+
+def next_question(state: dict) -> dict | None:
+    model = load_model()
+    answers = state["answers"]
+    if _triggered_red_flags(answers, model.red_flags):
+        return None  # a red flag already fired - stop asking, go straight to the result
+    post = bayes.posterior(answers, model.diseases, model.evidences_by_id, model.likelihoods)
+    if (max(post.values(), default=0.0) >= CONFIDENCE_STOP) or (len(answers) >= MAX_QUESTIONS):
+        return None
+    unanswered = [e for e in model.evidences if e["id"] not in answers]
+    if not unanswered:
+        return None
+    best = max(
+        unanswered,
+        key=lambda e: (bayes.expected_info_gain(answers, model.diseases, model.evidences_by_id,
+                                                  model.likelihoods, e), e["id"]),
+    )
+    lang = state["lang"]
+    return {"id": best["id"], "type": best.get("type", "binary"), "text": _t(best, "question", lang),
+            "options": [{"value": o["value"], "label": _t(o, "label", lang)} for o in best.get("options", [])]}
+
+
+def answer(state: dict, evidence_id: str, value) -> dict:
+    s = copy.deepcopy(state)
+    s["answers"][evidence_id] = value
+    return s
+
+
+_FREE_TEXT_FALLBACK = {
+    "fever": (True, ["fever", "horúčk", "horucka"]),
+    "cough": (True, ["cough", "kaš", "kas"]),
+    "chest_pain": (True, ["chest pain", "bolest na hrudi", "bolesť na hrudi", "bolí na hrudi"]),
+    "shortness_of_breath": (True, ["short of breath", "dýchavic", "dychavic", "ťažko dých", "tazko dych"]),
+}
+
+
+def _free_text_fallback(text: str, model) -> dict:
+    """Deterministic keyword mapping used while llm.mock is True, so the app still works
+    without an API key (CLAUDE.md: "without LLM_API_KEY everything must still work")."""
+    low = text.lower()
+    found = {}
+    for eid, (value, keywords) in _FREE_TEXT_FALLBACK.items():
+        if eid in model.evidences_by_id and any(k in low for k in keywords):
+            found[eid] = value
+    return found
+
+
+_TRUTHY = {"true", "yes", "áno", "ano", "1"}
+_FALSY = {"false", "no", "nie", "0"}
+
+
+def _coerce_value(evidence: dict, value):
+    """Normalizes a raw LLM value against the evidence's declared type/options.
+    Returns None when the value cannot be trusted, so the caller drops it instead of
+    silently storing a wrong (e.g. inverted binary) answer."""
+    etype = evidence.get("type", "binary")
+    if etype == "binary":
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            low = value.strip().lower()
+            if low in _TRUTHY:
+                return True
+            if low in _FALSY:
+                return False
+        return None
+    options = {o["value"] for o in evidence.get("options", [])}
+    if etype == "categorical":
+        return value if value in options else None
+    # multi
+    values = [value] if isinstance(value, str) else list(value or [])
+    valid = [v for v in values if v in options]
+    return valid or None
+
+
+def _free_text_llm(text: str, model) -> dict:
+    known = [{"id": e["id"], "type": e.get("type", "binary"),
+              "options": [o["value"] for o in e.get("options", [])]} for e in model.evidences]
+    system = (
+        "You map a patient's free-text message to known medical evidence ids. "
+        "Known evidences (id, type, allowed option values for categorical/multi): "
+        f"{known}. Reply with JSON {{\"updates\": [{{\"evidence_id\": str, \"value\": bool|str|[str]}}]}}. "
+        "Only use evidence ids from the list above. If nothing matches, return an empty list."
+    )
+    try:
+        reply = _get_llm().json("parser", system, text)
+    except RuntimeError:
+        return {}
+    out = {}
+    for item in reply.get("updates", []):
+        eid = item.get("evidence_id")
+        evidence = model.evidences_by_id.get(eid)
+        if evidence is None:
+            continue
+        value = _coerce_value(evidence, item.get("value"))
+        if value is not None:
+            out[eid] = value
+    return out
+
+
+def free_text(state: dict, text: str) -> dict:
+    s = copy.deepcopy(state)
+    s["free_text"].append(text)
+    model = load_model()
+    llm = _get_llm()
+    found = _free_text_fallback(text, model) if llm.mock else _free_text_llm(text, model)
+    s["answers"].update(found)
+    return s
+
+
+def update(state: dict, change) -> dict:
+    """Check-back ("something changed") text, or doctor findings {"evidence_id", "value"}."""
+    s = copy.deepcopy(state)
+    s["updates"].append(change)
+    if isinstance(change, dict) and "evidence_id" in change:
+        model = load_model()
+        if change["evidence_id"] in model.evidences_by_id:
+            s["answers"][change["evidence_id"]] = change["value"]
+    else:
+        text = change.get("text") if isinstance(change, dict) else change
+        if text:
+            s = free_text(s, text)
+    return s
+
+
+_GENERIC_RULE_OUT = {"sk": "ďalšie vyšetrenie u lekára", "en": "further evaluation by a doctor"}
+
+
+def result(state: dict) -> dict:
+    model = load_model()
+    lang = state["lang"]
+    answers = state["answers"]
+    diseases, evidences_by_id, likelihoods = model.diseases, model.evidences_by_id, model.likelihoods
+
+    triggered = _triggered_red_flags(answers, model.red_flags)
+    red_flag_msg = None
+    if triggered:
+        worst = _worst_triage(triggered)
+        rule = next(r for r in triggered if r["then"] == worst)
+        red_flag_msg = _t(rule, "message", lang)
+
+    probability = bayes.posterior(answers, diseases, evidences_by_id, likelihoods, use_prior=True)
+    match = bayes.posterior(answers, diseases, evidences_by_id, likelihoods, use_prior=False)
+    ranked = sorted(diseases, key=lambda d: probability[d["id"]], reverse=True)
+    top_ids = {d["id"] for d in ranked[:3]}
+
+    def entry(disease: dict) -> dict:
+        did = disease["id"]
+        why = bayes.why_contributions(did, answers, diseases, evidences_by_id, likelihoods)
+        return {"id": did, "name": _t(disease, "name", lang), "probability": round(probability[did], 4),
+                "match": round(match[did], 4), "why": why, "source_url": disease["source_url"]}
+
+    top = [entry(d) for d in ranked[:3]]
+    rare_candidates = [d for d in ranked if d["id"] not in top_ids and match[d["id"]] >= 0.2]
+    rare_candidates.sort(key=lambda d: match[d["id"]], reverse=True)
+    rare_watch = [
+        {**entry(d), "rule_out_by": d.get(f"rule_out_{lang}") or d.get("rule_out_en") or _GENERIC_RULE_OUT[lang]}
+        for d in rare_candidates[:2]
+    ]
+
+    top_disease = ranked[0]
+    triage = _worst_triage(triggered) or top_disease.get("triage_default", "home")
+
+    unanswered = [e for e in model.evidences if e["id"] not in answers]
+    missing = sorted(
+        unanswered,
+        key=lambda e: bayes.expected_info_gain(answers, diseases, evidences_by_id, likelihoods, e),
+        reverse=True,
+    )[:3]
+
+    checkback_days = max(1, min(7, top_disease.get("checkback_days", DEFAULT_CHECKBACK_DAYS)))
+    advice = top_disease.get(f"advice_{lang}") or top_disease.get("advice_en", [])
+    confidence = round(probability[top_disease["id"]], 4)
+    confidence_pct = min(99, round(confidence * 100))  # CLAUDE.md: never say "100 %"
+
+    summary_templates = {
+        "sk": f"Najpravdepodobnejšie ide o {_t(top_disease, 'name', 'sk')} ({confidence_pct} % istota). "
+              f"Ak sa stav do {checkback_days} dní nezlepší alebo sa zhorší, ozvite sa.",
+        "en": f"Most likely this is {_t(top_disease, 'name', 'en')} ({confidence_pct}% confidence). "
+              f"If you are not better within {checkback_days} days or you get worse, check back.",
+    }
+
+    return {
+        "triage": triage,
+        "red_flag": red_flag_msg,
+        "top": top,
+        "rare_watch": rare_watch,
+        "confidence": confidence,
+        "missing": [e["id"] for e in missing],
+        "checkback_days": checkback_days,
+        "advice": list(advice),
+        "summary": summary_templates[lang],
+    }
