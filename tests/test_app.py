@@ -1,0 +1,80 @@
+import sqlite3
+
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+from app.security import COOKIE_NAME
+
+
+def register(client, email="patient@example.test", role="patient", lang="sk"):
+    response = client.post("/api/register", json={
+        "email": email, "password": "fictional-demo-password", "role": role, "lang": lang,
+    })
+    assert response.status_code == 201
+    return response
+
+
+def test_authenticated_interview_history_and_share(tmp_path):
+    db_path = tmp_path / "demo.db"
+    app = create_app(db_path)
+    with TestClient(app) as patient, TestClient(app) as doctor:
+        assert patient.post("/api/sessions").status_code == 401
+        registration = register(patient)
+        cookie = registration.headers["set-cookie"].lower()
+        assert "httponly" in cookie and "samesite=lax" in cookie
+        register(doctor, "doctor@example.test", role="doctor", lang="en")
+        assert doctor.post("/api/sessions").status_code == 403
+
+        session = patient.post("/api/sessions", json={"age": 32, "sex": "F"}).json()
+        case_id = session["session_id"]
+        assert "horúčku" in session["question"]["text"]
+        for evidence, value in (("fever", True), ("cough", None), ("chest_pain", False), ("onset", "gradual")):
+            response = patient.post(f"/api/sessions/{case_id}/answer?lang=en",
+                                    json={"evidence_id": evidence, "value": value})
+            assert response.status_code == 200, response.text
+        assert response.json()["progress"] == {"answered": 4, "done": True}
+        assert patient.get(f"/api/sessions/{case_id}/result").json()["mock"] is True
+        assert len(patient.get("/api/history").json()[0]["timeline"]) == 4
+
+        code = patient.post(f"/api/sessions/{case_id}/share").json()["code"]
+        assert patient.post(f"/api/sessions/{case_id}/share").json()["code"] == code
+        assert patient.get(f"/api/doctor/case/{code}").status_code == 403
+        report = doctor.get(f"/api/doctor/case/{code}").json()
+        assert report["profile"] == {"age": 32, "sex": "F"}
+        assert report["top"][0]["name"] == "Influenza"
+        assert doctor.post(f"/api/doctor/case/{code}/findings",
+                           json={"evidence_id": "demo_exam", "value": True}).status_code == 200
+        assert patient.get("/api/history").json()[0]["timeline"][-1]["kind"] == "finding"
+        assert patient.post(f"/api/sessions/{case_id}/change",
+                            json={"text": "A new synthetic symptom"}).status_code == 200
+
+        with sqlite3.connect(db_path) as db:
+            stored = db.execute("SELECT password_hash FROM users WHERE email = 'patient@example.test'").fetchone()[0]
+            token_hashes = db.execute("SELECT token_hash FROM login_sessions").fetchall()
+        assert "fictional-demo-password" not in stored and ":" in stored
+        assert (patient.cookies[COOKIE_NAME],) not in token_hashes
+        assert patient.post("/api/logout").status_code == 204
+        assert patient.get("/api/me").status_code == 401
+        assert patient.post("/api/login", json={
+            "email": "patient@example.test", "password": "fictional-demo-password",
+        }).status_code == 200
+
+
+def test_synthetic_red_flag_stops_questions_and_hides_routine_result(tmp_path):
+    app = create_app(tmp_path / "demo.db")
+    with TestClient(app) as patient, TestClient(app) as stranger:
+        register(patient, lang="en")
+        register(stranger, "stranger@example.test")
+        case_id = patient.post("/api/sessions").json()["session_id"]
+        path = f"/api/sessions/{case_id}"
+        assert stranger.get(path + "/result").status_code == 404
+        assert stranger.post(path + "/share").status_code == 404
+        assert patient.post(path + "/answer", json={"evidence_id": "onset", "value": "sudden"}).status_code == 409
+        for evidence, value in (("fever", False), ("cough", False), ("chest_pain", True), ("onset", "sudden")):
+            response = patient.post(path + "/answer", json={"evidence_id": evidence, "value": value})
+            assert response.status_code == 200
+        assert response.json()["question"] is None
+        result = patient.get(path + "/result").json()
+        assert result["triage"] == "112" and result["red_flag"]
+        assert not result["top"] and not result["advice"] and result["checkback_days"] is None
+        assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409

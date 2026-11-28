@@ -1,0 +1,270 @@
+import { loadSharedCopy, translate } from "./patient-copy.js";
+
+const app = document.querySelector("#app");
+const notice = document.querySelector("#notice");
+const sharedCopy = await loadSharedCopy();
+let lang = "sk";
+let user;
+let interview;
+let result;
+let history;
+let shareCode;
+let view = "auth";
+let pending = false;
+const t = (key, values) => translate(sharedCopy, lang, key, values);
+const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => (
+  { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]
+));
+
+async function request(path, method = "GET", body) {
+  const response = await fetch(`${path}?lang=${lang}`, {
+    method,
+    ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+  });
+  if (!response.ok) throw Object.assign(new Error("API request failed"), { status: response.status });
+  return response.status === 204 ? null : response.json();
+}
+
+function showError(key) {
+  notice.textContent = t(key);
+  notice.hidden = false;
+}
+
+async function run(action, credentials = false) {
+  if (pending) return;
+  pending = true;
+  app.setAttribute("aria-busy", "true");
+  notice.hidden = true;
+  try {
+    await action();
+    render();
+    app.focus();
+  } catch (error) {
+    if (error.status === 401 && !credentials) {
+      user = null;
+      view = "auth";
+      render();
+    }
+    showError(error.status === 403 ? "role"
+      : error.status === 401 ? (credentials ? "credentials" : "unauthorized")
+        : error.status === 409 && credentials ? "duplicate" : "error");
+  } finally {
+    pending = false;
+    app.removeAttribute("aria-busy");
+  }
+}
+
+function button(action, key, secondary = false) {
+  return `<button type="button" data-action="${action}" ${secondary ? 'class="secondary"' : ""}>${escape(t(key))}</button>`;
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  document.querySelector("#disclaimer").textContent = t("disclaimer");
+  document.querySelectorAll("[data-language]").forEach((option) => {
+    option.setAttribute("aria-pressed", String(option.dataset.language === lang));
+  });
+  const content = {
+    auth: renderAuth, home: renderHome, interview: renderInterview, result: renderResult, history: renderHistory,
+  }[view]();
+  app.innerHTML = `<section class="card">${content}</section>`;
+}
+
+function renderAuth() {
+  return `<h1>${escape(t("title"))}</h1>
+    <p class="muted">${escape(t("demoAccount"))}</p>
+    <form data-form="auth">
+      <label>${escape(t("email"))}<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+      <label>${escape(t("password"))}<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+      <div class="actions">
+        <button type="submit" value="login">${escape(t("signIn"))}</button>
+        <button type="submit" value="register" class="secondary">${escape(t("register"))}</button>
+      </div>
+    </form>`;
+}
+
+function renderHome() {
+  return `<h1>${escape(t("welcome"))}</h1><p class="muted">${escape(user.email)}</p>
+    <div class="actions">${button("new", "newCase")}${button("history", "history", true)}
+    ${button("logout", "logout", true)}</div>`;
+}
+
+function renderInterview() {
+  const question = interview.question;
+  let answers;
+  if (question.type === "binary") {
+    answers = ["yes", "no"].map((value) =>
+      `<button type="button" data-answer="${value}">${escape(t(value))}</button>`).join("");
+  } else if (question.type === "multi") {
+    answers = `<form data-form="multi">${question.options.map((option, index) => `
+      <label class="choice"><input type="checkbox" name="choice" value="${index}">${escape(option.label)}</label>`).join("")}
+      <button type="submit">${escape(t("answer"))}</button></form>`;
+  } else {
+    answers = question.options.map((option, index) =>
+      `<button type="button" data-option="${index}">${escape(option.label)}</button>`).join("");
+  }
+  return `<h1>${escape(t("title"))}</h1>
+    <p class="muted">${escape(t("answered"))}: ${interview.progress.answered}</p>
+    <p class="question" aria-live="polite">${escape(question.text)}</p>
+    <div class="action-list">${answers}<button type="button" class="secondary" data-answer="unknown">${escape(t("noAnswer"))}</button></div>
+    <form data-form="free-text">
+      <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000"></textarea></label>
+      <button type="submit">${escape(t("answer"))}</button>
+    </form><div class="actions">${button("home", "back", true)}</div>`;
+}
+
+function sourceLink(value) {
+  if (!value) return `<small>${escape(t("missingSource"))}</small>`;
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return `<a href="${escape(url.href)}" rel="noopener noreferrer" target="_blank">${escape(t("source"))}</a>`;
+    }
+  } catch { /* Invalid URL: do not render a link. */ }
+  return `<small>${escape(t("missingSource"))}</small>`;
+}
+
+function disease(item) {
+  const why = Array.isArray(item.why) ? item.why : [];
+  return `<article class="result-entry"><h3>${escape(item.name)}</h3>${sourceLink(item.source_url)}
+    ${why.length ? `<details><summary>${escape(t("why"))}</summary><ul>${why.map((entry) => (
+      `<li>${escape(entry.evidence)}</li>`
+    )).join("")}</ul></details>` : ""}</article>`;
+}
+
+function renderResult() {
+  const urgent = result.red_flag || result.triage === "112" || result.triage === "emergency";
+  const [top, ...others] = result.top ?? [];
+  return `<h1>${escape(t("result"))}</h1>
+    ${result.mock ? `<p class="muted">${escape(t("mock"))}</p>` : ""}
+    <section class="question ${urgent ? "urgent" : ""}" ${urgent ? 'role="status"' : ""}>
+      <h2>${escape(t("nextStep"))}</h2><strong>${escape(t(`triage_${result.triage}`))}</strong>
+      <p>${escape(result.red_flag ?? result.summary)}</p>${sourceLink(result.source_url ?? top?.source_url)}
+    </section>
+    ${!urgent && top ? `<section><h2>${escape(t("likely"))}</h2>${disease(top)}</section>` : ""}
+    ${!urgent && others.length ? `<section><h2>${escape(t("ruleOut"))}</h2>${others.map(disease).join("")}</section>` : ""}
+    ${!urgent && result.checkback_days ? `<p>${escape(t("checkBack", { days: result.checkback_days }))}</p>` : ""}
+    <div class="actions">${button("share", "share")}${button("home", "back", true)}</div>
+    ${shareCode ? `<p class="question" aria-live="polite">${escape(t("shareCode"))}: <strong>${escape(shareCode)}</strong></p>` : ""}
+    ${!urgent ? `<details><summary>${escape(t("changed"))}</summary><form data-form="change">
+      <label>${escape(t("describeChange"))}<textarea name="text" required maxlength="2000"></textarea></label>
+      <button type="submit">${escape(t("save"))}</button>
+    </form></details>` : ""}`;
+}
+
+function renderHistory() {
+  return `<h1>${escape(t("history"))}</h1>
+    ${history.length ? history.map((entry, index) => `<article class="history-entry">
+      <p>${escape(t(entry.progress.done ? "result" : "incomplete"))} · ${escape(t("date"))}:
+      ${escape(new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" })
+        .format(new Date(entry.updated_at.replace(" ", "T") + "Z")))}</p>
+      <button type="button" data-case="${index}">${escape(t("openCase"))}</button></article>`).join("")
+    : `<p>${escape(t("noHistory"))}</p>`}
+    ${button("home", "back", true)}`;
+}
+
+async function updateInterview(payload) {
+  const status = await request(`/api/sessions/${interview.session_id}/answer`, "POST", payload);
+  interview = { ...interview, ...status };
+  if (!interview.question) await openResult();
+}
+
+async function openResult() {
+  result = await request(`/api/sessions/${interview.session_id}/result`);
+  view = "result";
+}
+
+app.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const values = new FormData(form);
+  run(async () => {
+    switch (form.dataset.form) {
+      case "auth": {
+        const mode = event.submitter?.value === "register" ? "register" : "login";
+        user = await request(`/api/${mode}`, "POST", { ...Object.fromEntries(values), role: "patient", lang });
+        if (user.role !== "patient") {
+          await request("/api/logout", "POST");
+          user = null;
+          throw Object.assign(new Error("Patient account required"), { status: 403 });
+        }
+        view = "home";
+        break;
+      }
+      case "free-text":
+        await updateInterview({ text: values.get("text") });
+        break;
+      case "multi":
+        await updateInterview({ evidence_id: interview.question.id,
+          value: values.getAll("choice").map((index) => interview.question.options[Number(index)].value) });
+        break;
+      case "change":
+        result = await request(`/api/sessions/${interview.session_id}/change`, "POST", { text: values.get("text") });
+        break;
+    }
+  }, form.dataset.form === "auth");
+});
+
+app.addEventListener("click", (event) => {
+  const target = event.target.closest("button");
+  if (!target || target.type === "submit") return;
+  const { action, answer, option, case: caseIndex } = target.dataset;
+  run(async () => {
+    if (answer !== undefined || option !== undefined) {
+      const value = option !== undefined ? interview.question.options[Number(option)].value
+        : answer === "unknown" ? null : answer === "yes";
+      await updateInterview({ evidence_id: interview.question.id, value });
+    } else if (caseIndex !== undefined) {
+      interview = history[Number(caseIndex)];
+      shareCode = null;
+      if (interview.question) view = "interview";
+      else await openResult();
+    } else if (action === "new") {
+      interview = await request("/api/sessions", "POST");
+      shareCode = null;
+      if (interview.question) view = "interview";
+      else await openResult();
+    } else if (action === "history") {
+      history = await request("/api/history");
+      view = "history";
+    } else if (action === "share") {
+      ({ code: shareCode } = await request(`/api/sessions/${interview.session_id}/share`, "POST"));
+    } else if (action === "logout") {
+      await request("/api/logout", "POST");
+      user = interview = result = history = shareCode = null;
+      view = "auth";
+    } else if (action === "home") {
+      view = "home";
+    }
+  });
+});
+
+document.querySelectorAll("[data-language]").forEach((button) => {
+  button.addEventListener("click", () => run(async () => {
+    lang = button.dataset.language;
+    sharedCopy?.setLanguage?.(lang);
+    if (!user) return;
+    user = await request("/api/me", "PATCH", { lang });
+    if (view === "result") await openResult();
+    if (view === "interview" || view === "history") {
+      history = await request("/api/history");
+      if (view === "interview") interview = history.find((entry) => entry.session_id === interview.session_id) ?? interview;
+    }
+  }));
+});
+
+try {
+  const response = await fetch("/api/me");
+  if (response.ok) {
+    const account = await response.json();
+    lang = account.lang;
+    if (account.role === "patient") {
+      user = account;
+      view = "home";
+    }
+  }
+} catch {
+  showError("error");
+}
+sharedCopy?.setLanguage?.(lang);
+render();

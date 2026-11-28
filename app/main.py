@@ -1,0 +1,328 @@
+"""HTTP API and static entry points for the educational prototype."""
+
+from __future__ import annotations
+
+import json
+import os
+import secrets
+import sqlite3
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from engine import mock as engine
+
+from .security import COOKIE_NAME, SESSION_SECONDS, hash_password, hash_token, verify_password
+from .storage import Storage
+
+ROOT = Path(__file__).resolve().parents[1]
+Language = Literal["sk", "en"]
+Role = Literal["patient", "doctor"]
+LanguageOverride = Annotated[Language | None, Query()]
+
+
+class Credentials(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class Registration(Credentials):
+    password: str = Field(min_length=8, max_length=128)
+    role: Role = "patient"
+    lang: Language = "sk"
+
+
+class ProfileLanguage(BaseModel):
+    lang: Language
+
+
+class PatientProfile(BaseModel):
+    age: int | None = Field(default=None, ge=0, le=120)
+    sex: Literal["F", "M"] | None = None
+
+
+class Finding(BaseModel):
+    evidence_id: str | None = Field(default=None, min_length=1, max_length=160)
+    text: str | None = Field(default=None, min_length=1, max_length=2000)
+    value: bool | int | float | str | list[str] | None = None
+
+    def record(self) -> dict:
+        if self.text is not None and self.evidence_id is None and self.text.strip():
+            return {"text": self.text.strip()}
+        if self.evidence_id is not None and self.text is None:
+            return {"evidence_id": self.evidence_id, "value": self.value}
+        raise HTTPException(422, "Provide either text or an evidence ID")
+
+
+class Change(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+def public_user(user):
+    return {key: user[key] for key in ("email", "role", "lang")}
+
+
+def localized_state(row, language: Language | None):
+    state = json.loads(row["state"])
+    if language:
+        state["lang"] = language
+    return state
+
+
+def engine_result(state):
+    result = engine.result(state)
+    if result["red_flag"]:
+        # Stop the interview and suppress differential and routine follow-up in urgent cases.
+        return {**result, "top": [], "rare_watch": [], "missing": [], "confidence": None,
+                "checkback_days": None, "advice": [], "summary": result["red_flag"]}
+    return result
+
+
+def interview_status(state):
+    result = engine_result(state)
+    question = None if result["red_flag"] else engine.next_question(state)
+    return {"question": question, "progress": {"answered": len(state.get("answers", {})),
+                                                "done": question is None}}
+
+
+def create_app(db_path: Path | str | None = None) -> FastAPI:
+    storage = Storage(Path(db_path or os.getenv("HOSPITAL_DB_PATH") or ROOT / "app" / "app.db"))
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        storage.initialize()
+        yield
+
+    app = FastAPI(title="HalušKóderi Virtual Doctor", lifespan=lifespan)
+
+    def current_user(request: Request):
+        token = request.cookies.get(COOKIE_NAME)
+        if token:
+            with storage.connection() as db:
+                user = db.execute("""
+                    SELECT users.* FROM users JOIN login_sessions ON login_sessions.user_id = users.id
+                    WHERE login_sessions.token_hash = ? AND login_sessions.expires_at > ?
+                """, (hash_token(token), int(time.time()))).fetchone()
+                if user:
+                    return user
+        raise HTTPException(401, "Sign in required")
+
+    def require_role(user, role):
+        if user["role"] != role:
+            raise HTTPException(403, "This account cannot access that resource")
+
+    def start_login(db, request, response, user_id):
+        token = secrets.token_urlsafe(32)
+        previous = request.cookies.get(COOKIE_NAME)
+        if previous:
+            db.execute("DELETE FROM login_sessions WHERE token_hash = ?", (hash_token(previous),))
+        db.execute("DELETE FROM login_sessions WHERE expires_at <= ?", (int(time.time()),))
+        db.execute("INSERT INTO login_sessions VALUES (?, ?, ?)",
+                   (hash_token(token), user_id, int(time.time()) + SESSION_SECONDS))
+        response.set_cookie(COOKIE_NAME, token, max_age=SESSION_SECONDS, httponly=True,
+                            secure=request.url.scheme == "https", samesite="lax")
+
+    def owned_session(db, case_id, user):
+        require_role(user, "patient")
+        row = db.execute("SELECT * FROM sessions WHERE id = ? AND patient_id = ?",
+                         (case_id, user["id"])).fetchone()
+        if not row:
+            raise HTTPException(404, "Session not found")
+        return row
+
+    def shared_session(db, code, user):
+        require_role(user, "doctor")
+        row = db.execute("""
+            SELECT sessions.* FROM shares JOIN sessions ON shares.session_id = sessions.id
+            WHERE shares.code = ?
+        """, (code.strip().upper(),)).fetchone()
+        if not row:
+            raise HTTPException(404, "Shared case not found")
+        return row
+
+    def timeline(db, case_id):
+        rows = db.execute("""
+            SELECT kind, payload, created_at FROM messages WHERE session_id = ? ORDER BY id
+        """, (case_id,))
+        return [{"kind": row["kind"], "created_at": row["created_at"],
+                 **json.loads(row["payload"])} for row in rows]
+
+    def save_update(db, row, state, kind, payload):
+        saved = db.execute("""
+            UPDATE sessions SET state = ?, version = version + 1, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND version = ?
+        """, (json.dumps(state), row["id"], row["version"]))
+        if not saved.rowcount:
+            raise HTTPException(409, "The session changed. Please try again.")
+        db.execute("INSERT INTO messages (session_id, kind, payload) VALUES (?, ?, ?)",
+                   (row["id"], kind, json.dumps(payload)))
+
+    @app.post("/api/register", status_code=201)
+    def register(body: Registration, request: Request, response: Response, lang: LanguageOverride = None):
+        email = body.email.strip().casefold()
+        local, separator, domain = email.partition("@")
+        if not local or not separator or not domain or "@" in domain or any(c.isspace() for c in email):
+            raise HTTPException(422, "Enter a valid email")
+        language = lang or body.lang
+        password = hash_password(body.password)
+        with storage.connection() as db:
+            try:
+                cursor = db.execute("INSERT INTO users (email, password_hash, role, lang) VALUES (?, ?, ?, ?)",
+                                    (email, password, body.role, language))
+            except sqlite3.IntegrityError as exc:
+                raise HTTPException(409, "Email is already registered") from exc
+            start_login(db, request, response, cursor.lastrowid)
+        return {"email": email, "role": body.role, "lang": language}
+
+    @app.post("/api/login")
+    def login(body: Credentials, request: Request, response: Response, lang: LanguageOverride = None):
+        with storage.connection() as db:
+            user = db.execute("SELECT * FROM users WHERE email = ?", (body.email.strip().casefold(),)).fetchone()
+            stored = user["password_hash"] if user else "00" * 16 + ":" + "00" * 32
+            if not verify_password(body.password, stored) or not user:
+                raise HTTPException(401, "Invalid email or password")
+            start_login(db, request, response, user["id"])
+            return {**public_user(user), "lang": lang or user["lang"]}
+
+    @app.post("/api/logout", status_code=204)
+    def logout(request: Request, response: Response, lang: LanguageOverride = None):
+        token = request.cookies.get(COOKIE_NAME)
+        if token:
+            with storage.connection() as db:
+                db.execute("DELETE FROM login_sessions WHERE token_hash = ?", (hash_token(token),))
+        response.delete_cookie(COOKIE_NAME)
+
+    @app.get("/api/me")
+    def me(user=Depends(current_user), lang: LanguageOverride = None):
+        return {**public_user(user), "lang": lang or user["lang"]}
+
+    @app.patch("/api/me")
+    def change_language(body: ProfileLanguage, user=Depends(current_user), lang: LanguageOverride = None):
+        language = lang or body.lang
+        with storage.connection() as db:
+            db.execute("UPDATE users SET lang = ? WHERE id = ?", (language, user["id"]))
+        return {**public_user(user), "lang": language}
+
+    @app.post("/api/sessions", status_code=201)
+    def start_session(profile: PatientProfile | None = None, user=Depends(current_user), lang: LanguageOverride = None):
+        require_role(user, "patient")
+        state = engine.new_session(profile.model_dump(exclude_none=True) if profile else {}, lang or user["lang"])
+        case_id = secrets.token_urlsafe(18)
+        with storage.connection() as db:
+            db.execute("INSERT INTO sessions (id, patient_id, state) VALUES (?, ?, ?)",
+                       (case_id, user["id"], json.dumps(state)))
+        return {"session_id": case_id, **interview_status(state)}
+
+    @app.post("/api/sessions/{case_id}/answer")
+    def answer(case_id: str, body: Finding, user=Depends(current_user), lang: LanguageOverride = None):
+        payload = body.record()
+        with storage.connection() as db:
+            row = owned_session(db, case_id, user)
+            state = localized_state(row, lang)
+            question = interview_status(state)["question"]
+            if not question:
+                raise HTTPException(409, "The interview has ended")
+            if "text" in payload:
+                state = engine.free_text(state, payload["text"])
+            else:
+                if payload["evidence_id"] != question["id"]:
+                    raise HTTPException(409, "This question is no longer active")
+                value = payload["value"]
+                valid_options = [option["value"] for option in question["options"]]
+                valid = (
+                    (question["type"] == "binary" and type(value) is bool)
+                    or (question["type"] == "categorical" and value in valid_options)
+                    or (question["type"] == "multi" and isinstance(value, list)
+                        and all(item in valid_options for item in value))
+                )
+                if value is not None and not valid:
+                    raise HTTPException(422, "Answer does not match the question options")
+                state = engine.answer(state, question["id"], value)
+            save_update(db, row, state, "answer", {**payload, "question": question})
+        return interview_status(state)
+
+    @app.get("/api/sessions/{case_id}/result")
+    def result(case_id: str, user=Depends(current_user), lang: LanguageOverride = None):
+        with storage.connection() as db:
+            state = localized_state(owned_session(db, case_id, user), lang)
+        return engine_result(state)
+
+    @app.post("/api/sessions/{case_id}/change")
+    def record_change(case_id: str, body: Change, user=Depends(current_user), lang: LanguageOverride = None):
+        text = body.text.strip()
+        if not text:
+            raise HTTPException(422, "Describe what changed")
+        with storage.connection() as db:
+            row = owned_session(db, case_id, user)
+            state = engine.update(localized_state(row, lang), text)
+            save_update(db, row, state, "change", {"text": text})
+        return engine_result(state)
+
+    @app.get("/api/history")
+    def history(user=Depends(current_user), lang: LanguageOverride = None):
+        require_role(user, "patient")
+        with storage.connection() as db:
+            rows = db.execute("""
+                SELECT * FROM sessions WHERE patient_id = ? ORDER BY updated_at DESC, rowid DESC
+            """, (user["id"],)).fetchall()
+            return [{"session_id": row["id"], "updated_at": row["updated_at"],
+                     "timeline": timeline(db, row["id"]), **interview_status(localized_state(row, lang))}
+                    for row in rows]
+
+    @app.post("/api/sessions/{case_id}/share")
+    def share(case_id: str, user=Depends(current_user), lang: LanguageOverride = None):
+        with storage.connection() as db:
+            owned_session(db, case_id, user)
+            code = secrets.token_hex(8).upper()
+            db.execute("INSERT OR IGNORE INTO shares VALUES (?, ?)", (code, case_id))
+            row = db.execute("SELECT code FROM shares WHERE session_id = ?", (case_id,)).fetchone()
+            if not row:
+                raise HTTPException(503, "Could not generate a share code. Please try again.")
+            return {"code": row["code"]}
+
+    @app.get("/api/doctor/case/{code}")
+    def doctor_case(code: str, user=Depends(current_user), lang: LanguageOverride = None):
+        with storage.connection() as db:
+            row = shared_session(db, code, user)
+            state = localized_state(row, lang or user["lang"])
+            return {"session_id": row["id"], "profile": state["profile"],
+                    "timeline": timeline(db, row["id"]), **engine_result(state)}
+
+    @app.post("/api/doctor/case/{code}/findings")
+    def add_finding(code: str, body: Finding, user=Depends(current_user), lang: LanguageOverride = None):
+        payload = body.record()
+        with storage.connection() as db:
+            row = shared_session(db, code, user)
+            state = engine.update(localized_state(row, None), payload)
+            save_update(db, row, state, "finding", payload)
+            db.execute("INSERT INTO findings (session_id, doctor_id, payload) VALUES (?, ?, ?)",
+                       (row["id"], user["id"], json.dumps(payload)))
+        return engine_result({**state, "lang": lang or user["lang"]})
+
+    @app.get("/", include_in_schema=False)
+    def index():
+        if (ROOT / "web" / "index.html").is_file():
+            return FileResponse(ROOT / "web" / "index.html")
+        return RedirectResponse("/patient/")
+
+    @app.get("/shared/i18n.js", include_in_schema=False)
+    def shared_copy():
+        path = ROOT / "web" / "shared" / "i18n.js"
+        if path.is_file():
+            return FileResponse(path, media_type="text/javascript")
+        return Response("export {};", media_type="text/javascript", headers={"Cache-Control": "no-store"})
+
+    for area in ("patient", "doctor", "shared"):
+        directory = ROOT / "web" / area
+        if directory.is_dir():
+            app.mount(f"/{area}", StaticFiles(directory=directory, html=True))
+    return app
+
+
+app = create_app()
