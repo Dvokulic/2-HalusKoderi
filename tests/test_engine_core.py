@@ -412,6 +412,36 @@ def test_red_flag_followup_does_not_fire_when_the_other_condition_is_contradicte
     assert engine.next_question(s) is None  # confidence stop applies normally - no followup to chase
 
 
+def test_free_text_before_any_structured_answer_seeds_targeted_questions(monkeypatch):
+    # Martin's "symptoms-first" request (ziadosti/0032): free_text works as the very first turn,
+    # before the patient has answered any structured question at all.
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    s = engine.free_text(engine.new_session({}, "en"), "I have a fever and I keep coughing")
+    assert s["answers"]["fever"] is True and s["answers"]["cough"] is True
+    q = engine.next_question(s)
+    assert q is not None and q["id"] not in ("fever", "cough")  # already known - don't re-ask
+
+
+def test_unmapped_free_text_falls_through_to_a_normal_clarifying_question(monkeypatch):
+    # Nothing understood from the text -> no silent failure, just ask the usual first question,
+    # same as if the patient had typed nothing at all (the "clarification path").
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    baseline = engine.next_question(engine.new_session({}, "en"))
+    s = engine.free_text(engine.new_session({}, "en"), "xyz not a real symptom description")
+    assert s["answers"] == {}
+    assert engine.next_question(s) == baseline
+
+
+def test_free_text_mapped_urgent_evidence_bypasses_ordinary_questions(monkeypatch):
+    # The initial description alone can be enough to trip a red flag - next_question must stop
+    # immediately, exactly like it would from structured answers (ziadosti/0032).
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    s = engine.free_text(engine.new_session({}, "en"), "sudden chest pain and I'm short of breath")
+    assert s["answers"].get("chest_pain") is True and s["answers"].get("shortness_of_breath") is True
+    assert engine.next_question(s) is None
+    assert engine.result(s)["triage"] == "112"
+
+
 def test_more_answers_increase_confidence_towards_stopping():
     s = engine.new_session({}, "en")
     r0 = engine.result(s)

@@ -27,6 +27,7 @@ class HpoData:
     associations: dict = field(default_factory=dict)
     ddxplus_to_hp: dict = field(default_factory=dict)
     acknowledgement: str | None = None
+    summaries_by_id: dict = field(default_factory=dict)  # layer 3 (section 10) - optional, independent of the rest
 
 
 def _files():
@@ -39,9 +40,13 @@ def _files():
     }
 
 
+def _summaries_file() -> Path:
+    return DATA_DIR / "summaries.json"
+
+
 def _mtime_key() -> float:
     total = 0.0
-    for path in _files().values():
+    for path in [*_files().values(), _summaries_file()]:
         if path.exists():
             total += path.stat().st_mtime
     return total
@@ -64,12 +69,20 @@ def _load_cached(_cache_key: float) -> HpoData:
         meta = json.load(f)
 
     diseases = [{**d, "prior": d.get("prevalence_estimate") or _DEFAULT_PRIOR} for d in raw_diseases]
+
+    summaries_path = _summaries_file()
+    summaries_by_id = {}
+    if summaries_path.exists():
+        with open(summaries_path, encoding="utf-8") as f:
+            summaries_by_id = {k: v for k, v in json.load(f).items() if k != "_meta"}
+
     return HpoData(
         diseases=diseases,
         phenotypes_by_id={p["id"]: p for p in phenotypes},
         associations=associations,
         ddxplus_to_hp=mapping,
         acknowledgement=meta.get("acknowledgement"),
+        summaries_by_id=summaries_by_id,
     )
 
 

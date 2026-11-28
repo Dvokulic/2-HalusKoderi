@@ -10,13 +10,53 @@ engine still runs on the fallback model (whose evidence ids like "fever" aren't 
 
 from __future__ import annotations
 
+import re
+from functools import lru_cache
+
 from engine import bayes
 from engine.hpo_data import load_hpo
+from engine.llm import LLM
 
 MATCH_THRESHOLD = 0.2  # keep in sync with engine/core.py's RARE_WATCH_MATCH_THRESHOLD (same bar)
 MAX_ENTRIES = 2
 
 _GENERIC_RULE_OUT = {"sk": "ďalšie vyšetrenie u lekára", "en": "further evaluation by a doctor"}
+
+_llm = None
+
+
+def _get_llm() -> LLM:
+    global _llm
+    if _llm is None:
+        _llm = LLM()
+    return _llm
+
+
+def _first_sentence(text: str) -> str:
+    match = re.match(r"(.+?[.!?])(\s|$)", text.strip())
+    return (match.group(1) if match else text).strip()
+
+
+@lru_cache(maxsize=256)
+def _ai_summary(disease_id: str, definition_en: str, lang: str, source_url: str) -> dict:
+    """Layer 3 (PLAN.md section 10): summarizes ONLY the given Orphanet definition - never adds
+    outside facts - so every sentence traces back to source_url. Cached per (disease, lang): the
+    definition never changes, so there's no reason to re-summarize or re-call the LLM for it.
+    Mock/no key -> just the definition's first sentence (CLAUDE.md: must work without an API key)."""
+    llm = _get_llm()
+    if not llm.mock:
+        system = (
+            "Summarize the following medical definition in 1-2 short, plain sentences, written in "
+            f"the language '{lang}' ('sk' = Slovak, 'en' = English). Use ONLY the facts stated in "
+            "the text given - add nothing else, and give no medical advice, just what the condition is."
+        )
+        try:
+            text = llm.chat("hpo_summary", system, definition_en).strip()
+        except RuntimeError:
+            text = ""
+        if text:
+            return {"text": text, "source_url": source_url}
+    return {"text": _first_sentence(definition_en), "source_url": source_url}
 
 
 def hpo_rare_watch(answers: dict, lang: str) -> list[dict]:
@@ -43,11 +83,14 @@ def hpo_rare_watch(answers: dict, lang: str) -> list[dict]:
     for disease in candidates[:MAX_ENTRIES]:
         did = disease["id"]
         why = bayes.why_contributions(did, mapped, hpo.diseases, evidences_by_id, hpo.associations)
+        summary_source = hpo.summaries_by_id.get(did) or {}
+        definition_en, summary_url = summary_source.get("definition_en"), summary_source.get("source_url")
+        ai_summary = _ai_summary(did, definition_en, lang, summary_url) if definition_en and summary_url else None
         out.append({
             "id": did, "name": disease.get("name_sk") or disease["name_en"],  # English-only for now (4 355 names)
             "probability": round(probability[did], 6), "match": round(match[did], 4),
             "why": why, "source_url": disease["source_url"],
             "rule_out_by": _GENERIC_RULE_OUT[lang],
-            "source": "hpo", "ai_summary": None,  # layer 3 (cited AI summary) not built yet
+            "source": "hpo", "ai_summary": ai_summary,
         })
     return out
