@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 
 from engine import bayes
+from engine import hpo
 from engine.llm import LLM
 from engine.model_data import load_model
 
@@ -19,6 +20,7 @@ MAX_QUESTIONS = 20
 CONFIDENCE_STOP = 0.8
 DEFAULT_CHECKBACK_DAYS = 3
 NO_MATCH_THRESHOLD = 0.3  # best disease's match (symptom fit alone) below this -> "nothing fits well" (principle 5)
+RARE_WATCH_MATCH_THRESHOLD = 0.2  # match bar to enter rare_watch - keep in sync with engine/hpo.py's MATCH_THRESHOLD
 MILD_SEVERITY_THRESHOLD = 2  # disease["severity"] (1=mild...5=most severe, DDXPlus-sourced) at or below this is "mild"
 
 _llm = None
@@ -246,12 +248,17 @@ def result(state: dict) -> dict:
                 "match": round(match[did], 4), "why": why, "source_url": disease["source_url"]}
 
     top = [entry(d) for d in ranked[:3]]
-    rare_candidates = [d for d in ranked if d["id"] not in top_ids and match[d["id"]] >= 0.2]
+    rare_candidates = [d for d in ranked if d["id"] not in top_ids and match[d["id"]] >= RARE_WATCH_MATCH_THRESHOLD]
     rare_candidates.sort(key=lambda d: match[d["id"]], reverse=True)
     rare_watch = [
-        {**entry(d), "rule_out_by": d.get(f"rule_out_{lang}") or d.get("rule_out_en") or _GENERIC_RULE_OUT[lang]}
+        {**entry(d), "rule_out_by": d.get(f"rule_out_{lang}") or d.get("rule_out_en") or _GENERIC_RULE_OUT[lang],
+         "source": "ddxplus", "ai_summary": None}
         for d in rare_candidates[:2]
     ]
+    # Layer 2 (PLAN.md section 10): diseases beyond the 49, from Patrik's HPO data. Only ever adds
+    # entries - never touches triage/confidence/no_confident_match/likely_nothing_serious, all of
+    # which stay driven by the DDXPlus/fallback core alone.
+    rare_watch += hpo.hpo_rare_watch(answers, lang)
 
     top_disease = ranked[0]
     triage = _worst_triage(triggered) or top_disease.get("triage_default", "home")
@@ -276,7 +283,9 @@ def result(state: dict) -> dict:
         not red_flag_msg and triage == "home"
         and all(_is_non_serious(d) for d in ranked[:3])
         and all(_is_non_serious(d) for d in rare_candidates[:2])
-    )
+        and not any(w["source"] == "hpo" for w in rare_watch)  # HPO diseases have no severity/triage
+    )                                                            # to check - an untested rare disease
+                                                                   # showing up at all blocks the flag
 
     reassurance = {
         "sk": "Vyzerá to na nič vážne, malo by to odznieť samo. ",

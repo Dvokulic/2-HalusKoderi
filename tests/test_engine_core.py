@@ -278,6 +278,30 @@ def test_likely_nothing_serious_only_when_every_shown_disease_is_mild(monkeypatc
     assert r2["top"][0]["name"] in r2["summary"]  # the specific disease name is still named, never hidden
 
 
+def test_rare_watch_entries_are_tagged_ddxplus_source():
+    s = engine.answer(engine.new_session({}, "en"), "cough", True)
+    r = engine.result(s)
+    for entry in r["rare_watch"]:
+        assert entry["source"] == "ddxplus"
+        assert entry["ai_summary"] is None
+
+
+def test_hpo_entries_merge_into_rare_watch_and_block_likely_nothing_serious(monkeypatch):
+    from engine import hpo as hpo_module
+
+    def fake_hpo_rare_watch(answers, lang):
+        return [{"id": "ORPHA:1", "name": "Rare One", "probability": 1e-5, "match": 0.9, "why": [],
+                 "source_url": "https://orpha.net/1", "rule_out_by": "see a specialist",
+                 "source": "hpo", "ai_summary": None}]
+
+    monkeypatch.setattr(hpo_module, "hpo_rare_watch", fake_hpo_rare_watch)
+    s = engine.new_session({}, "en")
+    r = engine.result(s)
+    assert any(w["source"] == "hpo" and w["id"] == "ORPHA:1" for w in r["rare_watch"])
+    assert r["likely_nothing_serious"] is False  # an HPO entry showing up at all blocks it
+    assert r["triage"] == "home"  # HPO layer never touches triage (section 10)
+
+
 def test_more_answers_increase_confidence_towards_stopping():
     s = engine.new_session({}, "en")
     r0 = engine.result(s)
