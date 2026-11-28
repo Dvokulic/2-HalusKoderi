@@ -1,35 +1,25 @@
 ---
 name: demo-ui
-description: Herný engine 2D hry vo web/ (Phaser 3) – pohyb WASD/šípky, kolízie, kamera, Tiled mapa, interakcie [E], príchod pacienta dverami, HTML okná (dialóg, inventár, HUD, porada, diagnóza, výsledok) a napojenie na API. Použi pri každej zmene hrateľnosti alebo UI. Rola C (Tomáš).
+description: Develop the Phaser 3 game engine in web/ including keyboard movement, collisions, Tiled rooms, E interactions, character animation, HTML dialogs, and API integration. Use for gameplay or UI changes. Role C (Tomas).
 ---
 
-# Herný engine (Phaser 3)
+# Game engine (Phaser 3)
 
-Hra je to, čo porota uvidí a zahrá si. Plynulý pohyb a jasné interakcie rozhodujú.
+- `web/lib/phaser.min.js` contains the bundled Phaser 3 runtime. The game does not load Phaser from a CDN.
+- `web/hra/rooms.js` renders one room at a time, handles movement and animation, and reads the map and assets supplied by Martin.
+- `web/hra/controls.js` connects the room game to the HTML dialogs and game actions. `web/hra/copy.js` reads `web/texty/hlasky.json` for text supplied by Patrik. Keep user-facing text in English.
+- See `web/mapa/PRECHODY.md` for room, door, and walk animation data and `web/mapa/AMBULANCIA.md` for the consulting room entrance and chair.
+- Run `uvicorn hra.server:app --reload --port 8000` and open http://localhost:8000. See `TIM.md` for the API. Ask David through `ziadosti/` if the frontend needs a backend change. Use the existing game state, time, scoring, and API calls in `web/hra.js`.
 
-## Ako to je postavené
-- `web/lib/phaser.min.js`: Phaser 3 uložený v repozitári (nie z CDN). Stiahni ho cez `npm i phaser` → `node_modules/phaser/dist/phaser.min.js`.
-- `web/hra/*.js`: scéna sveta (mapa, hráč, NPC, interakcie) + UI v HTML nad canvasom.
-- Mapa: `web/mapa/nemocnica.json` z Tiled od Martina. Formát (vrstvy, objekty `interakcie`, `start`, `pacient_vchod`, `pacient_miesto`) je v `HRA-2D.md`.
-  **Kým nie je, použi vlastnú testovaciu mapu z farebných obdĺžnikov.**
-- Backend: `uvicorn hra.server:app --reload --port 8000` → http://localhost:8000. API v `TIM.md`. **Backend ani API nemeň.**
-  Ak potrebuješ iné dáta, povedz to Dávidovi.
-- Logiku hry (stav, kroky, čas, rady, súper, diagnóza, výsledok) prevezmi z terajšieho `web/hra.js`.
+## Controls and presentation
 
-## Ovládanie (rozhodnuté)
-- Len klávesnica: WASD / šípky = chôdza, E = interakcia, I alebo Tab = inventár, Esc = zavrieť. Bez myši na pohyb, bez zvukov.
-- Pri objekte z `interakcie` sa nad ním ukáže výzva „[E] {nazov}“.
-- Na začiatku pacient vojde dverami (`pacient_vchod`) a dôjde na `pacient_miesto`. Až potom sa s ním dá hovoriť.
-- Kým je otvorené HTML okno, postava sa nehýbe.
+- WASD or arrow keys move the doctor. E interacts. I or Tab opens the notebook. Esc closes a dialog.
+- Show a prompt near each usable interaction. Pause player movement while a dialog is open.
+- Use the authored waypoints and foot anchors during scripted walks. Patient consultation becomes available after the patient is seated.
+- At a door, show only other rooms as destinations. Open the door, animate the doctor walking through it, and switch the room while the screen is dark.
+- Match examination stations to the current patient's `prop` values. Use the notebook for findings and the results screen for the comparison with the rival and the optimal approach.
 
-## Priority
-1. Pohyb + kolízie + kamera na testovacej mape.
-2. [E] pacient → dialóg (otázky + voľná otázka) a zápisník.
-3. Prístroje a skrine → vyšetrenie a archív (len tie s `prop` aktuálneho pacienta svietia).
-4. Zasadačka (3 doktori × 3 úrovne), primár → diagnóza → výsledok.
-5. HUD (krok, €, čas) a TV na chodbe so súperovými ťahmi.
-6. Príchod pacienta dverami, stavy pacienta podľa času.
+## Verification
 
-## Overenie
-- Prejdi celú hru klávesnicou od príchodu pacienta po výsledok. Konzola prehliadača bez chýb.
-- `python -m pytest` musí prejsť.
+- Play a full case with the keyboard and check the browser console for errors.
+- Run `python -m pytest` before committing.
