@@ -63,7 +63,7 @@ Každý mení **len svoje súbory**. Spoločné (`HRA*.md`, `PLAN.md`, `TIM.md`,
 | Endpoint | Vstup | Výstup |
 |---|---|---|
 | `GET /api/pacienti` | | `[{id, nazov, domena, typ, meno}]` |
-| `GET /api/pacient/{id}` | | verejný pohľad (bez odpovedí, výsledkov a pravdy) + `super` (popis, istota) + `cas_limit`, `urovne_rady` |
+| `GET /api/pacient/{id}` | | verejný pohľad (bez odpovedí, výsledkov a pravdy) + `super` (popis, istota) + `cas_limit`, `urovne_rady`; vyšetrenia obsahujú aj voliteľné `prop` (názov prístroja na mape) |
 | `POST /api/akcia` | `{pacient, id}` | `{typ, id, nazov, text, cena, cas}` |
 | `POST /api/otazka` | `{pacient, text}` | `{odpoved, otazka_id}` |
 | `POST /api/tim` | `{pacient, doktor, videne, hypoteza, uroven 1-3, nalez?}` – `nalez` = voliteľné id akcie z inventára (musí byť vo `videne`, inak 400; neexistujúce 404), doktor komentuje práve ten výsledok | `{doktor, rada, uroven, nalez, cas, trest}` (`nalez` = id alebo `null`) |
@@ -80,8 +80,9 @@ Konflikt vznikne **len vtedy, keď dvaja zmenia ten istý súbor**. Preto:
 5. **Vždy najprv Commit, potom Sync.** VS Code je v tomto projekte nastavený tak, že pri Sync najprv stiahne cudzie zmeny
    a tvoje dá navrch (rebase), takže história ostane čistá.
 6. **Nikdy `git push --force`** a nemaž cudzie súbory.
-7. **Pacienti (`data/pacienti/`):** Patrik ich píše a Dávidov `python -m hra.autopilot` do nich dopisuje súperove cesty.
-   Dávid spúšťa autopilot **až keď Patrik pushne** a hneď potom pushne sám. Dajte si vedieť v chate.
+7. **Pacienti (`data/pacienti/`):** píše ich len Patrik. Dávidov `python -m hra.autopilot` do nich už NEZAPISUJE –
+   súperove cesty a optimálny postup ukladá do `data/ai/<id>.json` (má pri hre prednosť, ak existuje).
+   Patrik môže pushovať svoje súbory kedykoľvek, bez čakania na Dávida.
 8. **Tomáš a Martin** sú obaja vo `web/`, ale v iných priečinkoch: Tomáš `web/hra/`, `index.html`, `styl.css`, `web/lib/`,
    Martin `web/grafika/` a `web/mapa/`. `index.html` mení len Tomáš.
 9. Výsledky hier (`vysledky/hraci.jsonl`) sa do gitu **neukladajú**, každý ich má len u seba.
@@ -96,6 +97,9 @@ Ak je to v cudzom súbore, zavolaj jeho majiteľa.
 - **Krížová kontrola každé 2 hodiny:** Dávid a Patrik (Claude) nechajú svoje AI pozrieť zmeny Tomáša a Martina (Codex) a naopak.
 - **16:30** všetci pushnú, čo majú. **17:00** Dávid odovzdá Devpost.
 - Zaseknutý viac ako 20 minút? Povedz to nahlas.
+
+## 📨 Žiadosti
+Potrebuješ zmenu v cudzom súbore? Nerob ju sám – vytvor žiadosť podľa `ziadosti/README.md`.
 
 ## Skilly
 Originály sú v `.agents/skills/` (Codex). Po úprave spusti `python scripts/sync_skills.py`, ktorý ich skopíruje do `.claude/skills/` (Claude).

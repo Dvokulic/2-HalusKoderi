@@ -3,8 +3,10 @@
     python -m hra.autopilot              # prepočíta súperove cesty aj optimálne postupy
     python -m hra.autopilot --len-super  # len súperove cesty
 
-Výsledok sa uloží priamo do data/pacienti/*.json (superova_cesta, optimalny_postup),
-takže v hre sa už na AI nečaká. Bez API kľúča sa nič neprepíše.
+Výsledok sa uloží do data/ai/<id>.json (superova_cesta, optimalny_postup), nie do data/pacienti/ –
+Patrikove súbory tak zostávajú nedotknuté a bez konfliktov. hra/pripady.py pri načítaní pacienta
+tieto hodnoty použije, ak pre neho data/ai/<id>.json existuje, inak použije to, čo je v pacientovi.
+Bez API kľúča sa nič neprepíše.
 
 - SÚPER nepozná pravdu: postupuje krok po kroku ako hráč (otázka / vyšetrenie / archív)
   a sám rozhodne, kedy stanoviť diagnózu. Toto je meranie presnosti systému (35 %).
@@ -20,7 +22,7 @@ import json
 
 from .ai import _zistene, posud_diagnozu
 from .llm import LLM
-from .pripady import PRIECINOK, akcia, vsetky
+from .pripady import PRIECINOK_AI, akcia, vsetky
 
 MAX_KROKOV = 8
 
@@ -112,18 +114,21 @@ def main():
     if llm.mock:
         print("⚠️  MOCK režim (chýba LLM_API_KEY). Súbory nemením, v hre ostávajú ručne zadané cesty.")
         return
+    PRIECINOK_AI.mkdir(parents=True, exist_ok=True)
     for pid, p in vsetky().items():
         print(f"\n=== {pid} ===")
+        ai_subor = PRIECINOK_AI / f"{pid}.json"
+        vysledok = json.loads(ai_subor.read_text(encoding="utf-8")) if ai_subor.exists() else {}
         if not a.len_super:
             opt = navrhni_optimum(p, llm)
             print(f"optimum: {opt['postup']} | overené: {'✅' if opt['overene'] else '❌'} | {opt['zdovodnenie']}")
             if opt["overene"] and opt["postup"]:
-                p["optimalny_postup"] = opt["postup"]
+                vysledok["optimalny_postup"] = opt["postup"]
         cesta = zahraj_supera(p, llm)
         print(f"súper: {[c.get('id', 'DIAGNÓZA') for c in cesta]} | správne: {'✅' if cesta[-1]['spravne'] else '❌'}")
-        p["superova_cesta"] = cesta
-        (PRIECINOK / f"{pid}.json").write_text(json.dumps(p, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("\nUložené do data/pacienti/. Commitni zmeny.")
+        vysledok["superova_cesta"] = cesta
+        ai_subor.write_text(json.dumps(vysledok, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("\nUložené do data/ai/. Commitni zmeny.")
 
 
 if __name__ == "__main__":

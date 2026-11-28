@@ -26,7 +26,8 @@ zrejmá diagnóza je zlá a skutočnú príčinu odhalí až spojenie 2+ inform�
 6. `optimalny_postup`: najmenej krokov a najlacnejšie, čo stačí. Typicky 2–4 akcie. Celkový čas musí byť pod `cas_limit` (120).
 7. `superova_cesta`: realistický postup AI súpera, ktorý najprv chvíľu blúdi po falošnej stope.
    Na konci `{"akcia":"diagnoza","text":...,"spravne":true,"istota":1.0}`. `istota` rastie, ako sa blíži k pravde.
-   Keď je Perun v `.env`, prepočíta ju naozajstné AI: `python -m hra.autopilot`.
+   Toto je len ručný odhad do pacienta – keď je Perun v `.env`, Dávidov `python -m hra.autopilot` prepočíta
+   presnejšiu cestu a uloží ju do `data/ai/<id>.json` (nezasahuje do tvojho súboru, pushuj kedykoľvek).
 8. Ulož ako `data/pacienti/<id>.json` (UTF-8). Formát je v `TIM.md` (Rozhrania). Pridaj riadok do tabuľky v `HRA.md`.
 
 ## Overenie (povinné)

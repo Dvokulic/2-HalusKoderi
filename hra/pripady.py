@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 PRIECINOK = Path(__file__).resolve().parent.parent / "data" / "pacienti"
+PRIECINOK_AI = Path(__file__).resolve().parent.parent / "data" / "ai"
 TYPY_AKCII = ("otazka", "vysetrenie", "archiv")
 CAS_OTAZKA = 3  # minúty na jednu otázku pacientovi
 
@@ -23,14 +24,23 @@ def nacitaj(cesta: str | Path) -> dict:
     return json.loads(Path(cesta).read_text(encoding="utf-8"))
 
 
+def _ai_subory() -> list[Path]:
+    return sorted(PRIECINOK_AI.glob("*.json")) if PRIECINOK_AI.is_dir() else []
+
+
 @lru_cache(maxsize=1)
 def _vsetky_cache(mtime_sum: float) -> dict[str, dict]:
-    return {p["id"]: p for p in (nacitaj(c) for c in sorted(PRIECINOK.glob("*.json")))}
+    pacienti = {p["id"]: p for p in (nacitaj(c) for c in sorted(PRIECINOK.glob("*.json")))}
+    for c in _ai_subory():
+        if c.stem in pacienti:
+            pacienti[c.stem].update(nacitaj(c))  # data/ai/<id>.json má prednosť (superova_cesta, optimalny_postup)
+    return pacienti
 
 
 def vsetky() -> dict[str, dict]:
     """Všetci pacienti podľa id. Znovu načíta, keď sa súbor zmení."""
-    return _vsetky_cache(sum(c.stat().st_mtime for c in PRIECINOK.glob("*.json")))
+    mtime_sum = sum(c.stat().st_mtime for c in PRIECINOK.glob("*.json")) + sum(c.stat().st_mtime for c in _ai_subory())
+    return _vsetky_cache(mtime_sum)
 
 
 def pacient(pid: str) -> dict:
@@ -81,7 +91,9 @@ def verejny_pohlad(p: dict) -> dict:
         "pacient": p["pacient"],
         "otazky": [{"id": o["id"], "otazka": o["otazka"]} for o in p["otazky"]],
         "vysetrenia": [
-            {**{k: v[k] for k in ("id", "nazov", "miestnost", "cena", "popis")}, "cas": v.get("cas", 5)} for v in p["vysetrenia"]
+            {**{k: v[k] for k in ("id", "nazov", "miestnost", "cena", "popis")},
+             "cas": v.get("cas", 5), **({"prop": v["prop"]} if "prop" in v else {})}
+            for v in p["vysetrenia"]
         ],
         # súper: len čo robí a ako blízko je, nie jeho diagnóza
         "super": [

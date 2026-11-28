@@ -1,9 +1,11 @@
 """Testy hry. Bežia v MOCK režime (bez API kľúča):  python -m pytest"""
 
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
-from hra import ai, autopilot
+from hra import ai, autopilot, pripady
 from hra.pripady import akcia, cena_postupu, verejny_pohlad, vsetky
 from hra.skore import vypocitaj
 
@@ -57,6 +59,50 @@ def test_verejny_pohlad_neprezradi_nic():
 def test_pravda_sa_nedostane_k_pacientovi_ani_timu():
     for p in vsetky().values():
         assert ai.prompt_neobsahuje_pravdu(p)
+
+
+def _pacient_zaklad(**vysetrenia_extra) -> dict:
+    vysetrenie = {"id": "v1", "nazov": "Test", "miestnost": "vysetrovna", "cena": 10,
+                  "cas": 5, "popis": "p", "vysledok": "r", **vysetrenia_extra}
+    return {
+        "id": "p1", "nazov": "P", "domena": "test",
+        "pacient": {"meno": "A", "typ": "clovek", "uvod": "", "karta": []},
+        "otazky": [], "vysetrenia": [vysetrenie],
+        "optimalny_postup": [], "superova_cesta": [],
+        "pravda": {"pricina": "", "falosna_stopa": "", "kluc_slova": []},
+    }
+
+
+def test_prop_sa_dostane_do_verejneho_pohladu():
+    vp = verejny_pohlad(_pacient_zaklad(prop="termokamera"))
+    assert vp["vysetrenia"][0]["prop"] == "termokamera"
+
+
+def test_prop_je_volitelne():
+    vp = verejny_pohlad(_pacient_zaklad())
+    assert "prop" not in vp["vysetrenia"][0]
+
+
+def test_data_ai_ma_prednost_pred_pacientom(tmp_path, monkeypatch):
+    pac_dir, ai_dir = tmp_path / "pacienti", tmp_path / "ai"
+    pac_dir.mkdir()
+    ai_dir.mkdir()
+    (pac_dir / "p1.json").write_text(json.dumps({
+        **_pacient_zaklad(),
+        "optimalny_postup": ["stary"],
+        "superova_cesta": [{"akcia": "diagnoza", "text": "stare", "spravne": False, "istota": 0.3}],
+    }), encoding="utf-8")
+    (ai_dir / "p1.json").write_text(json.dumps({
+        "optimalny_postup": ["novy"],
+        "superova_cesta": [{"akcia": "diagnoza", "text": "nove", "spravne": True, "istota": 1.0}],
+    }), encoding="utf-8")
+    monkeypatch.setattr(pripady, "PRIECINOK", pac_dir)
+    monkeypatch.setattr(pripady, "PRIECINOK_AI", ai_dir)
+    pripady._vsetky_cache.cache_clear()
+    p = pripady.vsetky()["p1"]
+    assert p["optimalny_postup"] == ["novy"]
+    assert p["superova_cesta"][0]["text"] == "nove"
+    pripady._vsetky_cache.cache_clear()  # neovplyvniť ďalšie testy
 
 
 # ---------------------------------------------------------------- skóre
