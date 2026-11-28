@@ -1,0 +1,33 @@
+{
+  "optimalny_postup": [
+    "kvapky",
+    "ocna_sprava"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "otazka",
+      "id": "kvapky",
+      "popis": "Rival: Question: Is there anything you use that you wouldn't call a medicine?",
+      "istota": 0.62
+    },
+    {
+      "akcia": "archiv",
+      "id": "lekaren",
+      "popis": "Rival: Archive: Pharmacy record",
+      "istota": 0.72
+    },
+    {
+      "akcia": "archiv",
+      "id": "ocna_sprava",
+      "popis": "Rival: Archive: Specialist reports",
+      "istota": 0.65
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Predpokladaná diagnóza: systémová anticholinergná toxicita spôsobená atropínom 1 % v očných kvapkách. Pacient po predpise na predný uveitída pravého oka aplikoval kvapky „do oboch očí“ a medzi tým podľa potreby, pričom novú fľaštičku minul predčasne. Atropín sa vstrebal cez slzný kanálik a spôsobil palpitácie/tachykardiu, návaly tepla, suchosť v ústach a cykloplégiu s neschopnosťou čítať. Flu ani primárne srdcové ochorenie nie sú najpravdepodobnejšie.",
+      "spravne": true,
+      "istota": 1.0,
+      "popis": "The rival is making a diagnosis"
+    }
+  ]
+}

@@ -1,38 +1,45 @@
 {
   "optimalny_postup": [
-    "harmonicke"
+    "zmeny",
+    "termovizia"
   ],
   "superova_cesta": [
     {
       "akcia": "vysetrenie",
       "id": "odbery",
-      "popis": "Súper: Vyšetrenie: Meranie odberov (elektromer)",
+      "popis": "Rival: Exam: Load measurement (meter)",
       "istota": 0.15
     },
     {
       "akcia": "vysetrenie",
-      "id": "harmonicke",
-      "popis": "Súper: Vyšetrenie: Celodenný záznam siete",
-      "istota": 0.6
-    },
-    {
-      "akcia": "otazka",
-      "id": "kde_bolest",
-      "popis": "Súper: Otázka: Kde presne ťa to pečie?",
-      "istota": 0.65
+      "id": "termovizia",
+      "popis": "Rival: Exam: Thermal imaging",
+      "istota": 0.5
     },
     {
       "akcia": "vysetrenie",
-      "id": "termovizia",
-      "popis": "Súper: Vyšetrenie: Termovízia",
-      "istota": 0.68
+      "id": "harmonicke",
+      "popis": "Rival: Exam: All-day network recording",
+      "istota": 0.55
+    },
+    {
+      "akcia": "archiv",
+      "id": "dennik_zmien",
+      "popis": "Rival: Archive: Building change log",
+      "istota": 0.72
+    },
+    {
+      "akcia": "archiv",
+      "id": "revizia",
+      "popis": "Rival: Archive: Last inspection report",
+      "istota": 0.7
     },
     {
       "akcia": "diagnoza",
-      "text": "Konkrétny mechanizmus: nelineárne jednofázové záťaže (spínané zdroje, LED, PC) generujú vysoký podiel 3. harmonickej (150 Hz). Tieto triplen harmonické sa v nulovom vodiči nesčítavajú s rušením, ale naopak sa sčítajú, čím vzniká vysoký prúd v N. Fázové prúdy sú pod 63 A, ale N prípojnica je preťažená harmonickým prúdom, prehrieva sa na 78 °C, degraduje izoláciu a spôsobuje zápach spálenej izolácie. Hlavný istič vypína v dôsledku zvýšenej teploty/tepelného namáhania v rozvádzači, nie preťažením fáz. Riešením nie je výmena ističa na 80 A, ale meranie prúdu v N, kontrola a dotiahnutie N, dimenzovanie N na harmonické, filtre alebo rozdelenie nelineárnych záťaží.",
+      "text": "Neutral conductor overload due to additive triplen harmonic currents from non-PFC LED drivers and PC switch-mode supplies. The reduced neutral cross-section from 1998 causes excessive heating of the N busbar, insulation degradation and burnt smell; the main breaker trips intermittently from thermal effects, not from a true 63 A phase overload.",
       "spravne": true,
       "istota": 1.0,
-      "popis": "Súper stanovuje diagnózu"
+      "popis": "The rival is making a diagnosis"
     }
   ]
 }

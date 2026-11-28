@@ -1,32 +1,41 @@
 {
   "optimalny_postup": [
+    "mimo_domu",
+    "ostatni",
+    "byt",
     "cohb"
   ],
   "superova_cesta": [
     {
       "akcia": "otazka",
+      "id": "mimo_domu",
+      "popis": "Rival: Question: Have you been away from home lately? How did you feel there?",
+      "istota": 0.35
+    },
+    {
+      "akcia": "otazka",
       "id": "ostatni",
-      "popis": "Súper: Otázka: Má doma niekto podobné ťažkosti?",
-      "istota": 0.45
+      "popis": "Rival: Question: Does anyone at home have similar problems?",
+      "istota": 0.55
     },
     {
       "akcia": "vysetrenie",
       "id": "cohb",
-      "popis": "Súper: Vyšetrenie: Krvné plyny",
-      "istota": 0.78
+      "popis": "Rival: Exam: Blood gases",
+      "istota": 0.62
     },
     {
-      "akcia": "otazka",
-      "id": "technika",
-      "popis": "Súper: Otázka: Je u vás doma všetko technicky v poriadku?",
-      "istota": 0.9
+      "akcia": "archiv",
+      "id": "dotaznik_byt",
+      "popis": "Rival: Archive: Household questionnaire",
+      "istota": 0.82
     },
     {
       "akcia": "diagnoza",
-      "text": "Otrava oxidom uhoľnatým (CO) z nedokonalého spaľovania v domácnosti – pravdepodobne plynový kotol/ohrievač vody alebo upchatý odvod spalín. Svedčí pre to COHb 14 % u nefajčiarky, bolesti hlavy u priateľa a apatia mačky; stres v práci je pravdepodobne skresľujúca stopa.",
+      "text": "Chronic carbon monoxide intoxication due to incomplete combustion from an unserviced gas boiler in the bathroom, with inadequate ventilation after installation of airtight plastic windows. Supported by COHb 14%, headache, fatigue, dizziness, nausea, improvement away from home, and similar symptoms in boyfriend/cat.",
       "spravne": true,
       "istota": 1.0,
-      "popis": "Súper stanovuje diagnózu"
+      "popis": "The rival is making a diagnosis"
     }
   ]
 }
