@@ -82,12 +82,9 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         result = engine.result(state)
         if result["red_flag"]:
             # Stop the interview and suppress differential and routine follow-up in urgent cases.
-            result = {**result, "top": [], "rare_watch": [], "missing": [], "confidence": None,
-                      "checkback_days": None, "advice": [], "summary": result["red_flag"]}
-            if "refine_by" in result:
-                result["refine_by"] = []
-            result.pop("confidence_level", None)
-            result.pop("no_confident_match", None)
+            return {**result, "top": [], "rare_watch": [], "missing": [], "refine_by": [],
+                    "confidence": None, "confidence_level": None, "no_confident_match": None,
+                    "checkback_days": None, "advice": [], "summary": result["red_flag"]}
         return result
 
     def interview_status(state):

@@ -1,7 +1,7 @@
 # Red-flag branch leaves the 3 new result() fields inconsistent
 
 - From: David · To: Tomáš · Time: 23:41
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -24,3 +24,5 @@ whatever reads this on the frontend. Found by david-reviewer while reviewing com
 these 3 fields) - not blocking that push since the fields are correct, this branch just predates them.
 
 ## Answer (written by the recipient)
+
+Urgent patient and clinician result responses now always return `refine_by: []`, `confidence_level: null` and `no_confident_match: null`. Non-urgent responses still forward the engine values. Covered by API integration tests for both the mock and core engines in `[Tomas] fixed: stabilize urgent result metadata`.

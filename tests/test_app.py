@@ -78,6 +78,8 @@ def test_synthetic_red_flag_stops_questions_and_hides_routine_result(tmp_path):
         result = patient.get(path + "/result").json()
         assert result["triage"] == "112" and result["red_flag"]
         assert not result["top"] and not result["advice"] and result["checkback_days"] is None
+        assert result["refine_by"] == []
+        assert result["confidence_level"] is None and result["no_confident_match"] is None
         assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409
 
 
@@ -120,7 +122,9 @@ def test_additive_engine_fields_pass_through_until_an_urgent_result(tmp_path, mo
         result = patient.get(path + "/result").json()
         assert result["triage"] == "112"
         assert result["refine_by"] == result["missing"] == result["rare_watch"] == []
-        assert "confidence_level" not in result and "no_confident_match" not in result
+        assert result["confidence_level"] is None and result["no_confident_match"] is None
+        urgent_report = doctor.get(report_path).json()
+        assert {key: urgent_report[key] for key in result} == result
 
 
 def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp_path, monkeypatch):
@@ -152,8 +156,9 @@ def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp
             assert response.status_code == 200, response.text
         urgent = response.json()
         assert urgent["triage"] == "112" and urgent["red_flag"]
-        assert urgent["top"] == urgent["rare_watch"] == urgent["missing"] == urgent["advice"] == []
+        assert urgent["top"] == urgent["rare_watch"] == urgent["missing"] == urgent["refine_by"] == urgent["advice"] == []
         assert urgent["confidence"] is None and urgent["checkback_days"] is None
+        assert urgent["confidence_level"] is None and urgent["no_confident_match"] is None
         assert patient.get(path + "/result").json() == urgent
         assert patient.get("/api/history").json()[0]["question"] is None
         assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409
