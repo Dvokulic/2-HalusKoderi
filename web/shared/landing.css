@@ -6,9 +6,18 @@ body { background: radial-gradient(ellipse at 88% 7%, #d4ebe3, transparent 56%),
 .hero h1 { margin: .64rem 0 1rem; max-width: 14ch; font: 600 clamp(2.65rem, 5.7vw, 5rem)/1 Georgia, serif; letter-spacing: -.055em; }
 .hero > div > .muted { max-width: 42ch; font-size: clamp(1rem, 1.7vw, 1.18rem); }
 .hero-art {
-  display: block; width: min(100%, 24rem, 44vh); height: auto; justify-self: center;
+  position: relative; width: min(100%, 24rem, 46vh); aspect-ratio: 356 / 488; justify-self: center;
   border: 1px solid #b4cec2; border-radius: 24px; box-shadow: 0 17px 38px #18463e21;
+  overflow: hidden; background: #d9eae0;
 }
+.hero-art object { width: 100%; height: 100%; display: block; pointer-events: none; }
+.doctor-replay {
+  position: absolute; inset: auto .65rem .65rem auto; width: 42px; height: 42px; display: grid; place-items: center;
+  border: 1px solid #a6c4b8; border-radius: 10px; color: #173f3b; background: #f2f8f0;
+}
+.doctor-replay:hover { background: #dfeee6; }
+.doctor-replay svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .doctor-replay { display: none; } }
 .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: clamp(1rem, 3vw, 2rem); }
 .portal-card {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .9rem;

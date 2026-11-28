@@ -10,6 +10,9 @@
     <linearGradient id="skin" x2=".8" y2="1">
       <stop stop-color="#e6ae8c"/><stop offset="1" stop-color="#b47963"/>
     </linearGradient>
+    <linearGradient id="arch" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#e7edcd"/><stop offset=".48" stop-color="#c7e3d4"/><stop offset="1" stop-color="#9ecbbd"/>
+    </linearGradient>
   </defs>
   <style>
     .head { transform-origin: 178px 149px; animation: nod 4.8s ease-in-out; }
@@ -44,9 +47,11 @@
     }
   </style>
   <rect width="356" height="488" rx="19" fill="#d9eae0"/>
-  <path d="M37 448V169a141 141 0 0 1 282 0v279Z" fill="#c2dfd1"/>
+  <path d="M37 448V169a141 141 0 0 1 282 0v279Z" fill="url(#arch)"/>
   <path d="M37 448V169a141 141 0 0 1 282 0v279Z" fill="url(#grid)" stroke="#a5c9b9"/>
+  <path d="M47 437V169a131 131 0 0 1 262 0v268" fill="none" stroke="#eff5e2" stroke-width="1.5"/>
   <path d="M26 244h42l9-15 12 30 10-15h19m124 0h9l12-24 15 40 10-16h43" stroke="#6fa99c" stroke-width="2" fill="none"/>
+  <path d="M57 347h36m-18-18v36m208-214h18m-9-9v18M64 270h13m207 40h17" stroke="#edf4df" stroke-width="2.4" fill="none" stroke-linecap="round"/>
   <circle cx="53" cy="116" r="4" fill="#a86b4e"/><circle cx="312" cy="136" r="5" fill="#edf6e9"/>
   <ellipse cx="179" cy="445" rx="92" ry="11" fill="#a6c6b6"/>
   <g stroke="#254843" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -58,17 +63,22 @@
     <path d="m148 148-20 10q-13 8-17 27l-5 50 13 5 7-23-8 105 46 8 13-45 14 45 47-9-10-109 8 21 12-8-10-54q-5-12-18-18l-23-7-18 32Z" fill="url(#coat)"/>
     <path d="m147 149-13 23 13 10-6 8 32 72-3-73m28-40 14 24-14 10 9 8-29 70 3-72" fill="#d2e4d3"/>
     <path d="m138 254 23 3-2 19-23-3Zm63 3 24-3 2 19-24 3Z" fill="#e8ecda"/>
+    <path d="M137 267l22 3m44-2 22-3m-86 28 12 8-2 18m68-24-9 11 3 21m12-39 4 12m-71-10 5 12m31-17v-16" fill="none" stroke="#91ab9a" stroke-width="1.2"/>
+    <path d="M122 165c-9 9-12 37-13 64l15 6 8-29 4-25Z" fill="url(#coat)"/>
     <path d="m214 187 8-1 2 14-9 2m3-15-1-10m-89 64-7-26m108 80-4-17" fill="none" stroke="#6c9184" stroke-width="1.4"/>
     <path d="M150 156c-14 9-14 27-10 34 5 9 17 7 19-3l2-16m42-14c17 9 12 33 5 46" stroke="#33746a" stroke-width="3.7" fill="none"/>
     <circle cx="207" cy="208" r="6" fill="#e0b387"/>
+    <path d="M206 205h2m15-21 3 1-1 12m-33 44h1m1 19h1m0 17h1" stroke="#8b7559" stroke-width="1.7" fill="none"/>
     <g class="head">
       <path d="M149 119c-10-8-11-22-6-36 4-14 21-24 39-25 21-1 35 12 38 26 3 15-12 27-11 37Z" fill="#34413b"/>
       <path d="M149 108c-11-5-13 8 3 16m53-16c11-5 13 8-3 16" fill="#cc9274"/>
       <path d="M150 94c13 1 25-5 31-14 10 11 19 12 28 14l-2 24c-4 17-13 28-28 30-17-2-26-13-29-29Z" fill="url(#skin)"/>
       <path d="M145 99c17-1 32-11 38-21 6 10 17 16 28 17l8-17-11-13-28-7-23 8-12 16Z" fill="#34413b"/>
       <path d="M149 86q11-19 28-19m-16 17q12-7 17-14m10 0q12 2 17 10" fill="none" stroke="#687266" stroke-width="1.2"/>
+      <path d="M151 85c7-11 14-16 23-19m14-4q17 0 23 12m-13-3 8 8m-58 8-5 10" fill="none" stroke="#75847a" stroke-width="1.15"/>
       <path d="M152 103h20q4 0 3 7-1 7-6 8h-10q-7-1-7-9Zm31 0h21v7q-1 7-7 8h-8q-5-1-6-8Zm-7 4h7" fill="#e2f4de" fill-opacity=".48" stroke-width="1.6"/>
       <path d="m180 108-3 12 5 1m-12 8q10 5 18-1" fill="none" stroke="#825646" stroke-width="1.7"/>
+      <path d="M156 100q7-4 13-1m17 0q7-3 14 1m-42 24 4 1m34-1 4-2m-23 17h8" fill="none" stroke="#a36652" stroke-width="1"/>
       <g fill="#254843" stroke="none"><circle cx="164" cy="109" r="2"/><circle cx="193" cy="109" r="2"/></g>
     </g>
     <g class="pose think">
@@ -96,6 +106,7 @@
         <path d="m267 180 11-18 22-8c6-2 9 3 4 6l-13 7 9-1c5 0 6 6 1 7l-8 3q9 0 6 5l-14 9-6 1Z" fill="url(#skin)"/>
       </g>
     </g>
-    <path d="m109 230 15 3-3 15-7 11-7-4Z" fill="url(#skin)"/>
+    <path d="m109 230 15 3-3 12-4 10-3-2-2 5-5-3Z" fill="url(#skin)"/>
+    <path d="m110 234-1 10m4-8-1 11" fill="none" stroke="#9c6656" stroke-width="1"/>
   </g>
 </svg>

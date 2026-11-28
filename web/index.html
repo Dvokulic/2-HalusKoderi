@@ -10,6 +10,7 @@
   <link rel="preload" href="./shared/page-hand.svg" as="image">
   <script type="module" src="./shared/i18n.js"></script>
   <script type="module" src="./shared/page-pull.js"></script>
+  <script type="module" src="./shared/landing-motion.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -29,7 +30,12 @@
         <h1 data-i18n="landingTitle">Od prvého príznaku k lepším otázkam.</h1>
         <p class="muted" data-i18n="landingIntro">Prejdite rozhovorom o príznakoch a zdieľajte prehľad s lekárom cez kód.</p>
       </div>
-      <img class="hero-art" src="./shared/doctor-portrait.jpg" alt="" width="840" height="1120">
+      <div class="hero-art">
+        <object id="hero-doctor" type="image/svg+xml" data="./shared/doctor-motion.svg" aria-hidden="true" tabindex="-1"></object>
+        <button id="replay-doctor" class="doctor-replay" type="button" data-i18n-label="replayDoctor" aria-label="Prehrať animáciu doktora" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 0 5m0-10v5h5"/></svg>
+        </button>
+      </div>
     </section>
     <nav class="portal-grid" data-i18n-label="portalNavigation">
       <a class="portal-card portal-patient" href="./patient/" data-page-pull="left">
