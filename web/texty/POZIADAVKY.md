@@ -7,7 +7,7 @@ Nové polia v `data/pacienti/*.json` (všetky tri pacienti ich už majú):
 
 | Pole | Kde | Čo to je |
 |---|---|---|
-| `prop` | v každom vyšetrení | ktorý prístroj alebo skriňa na mape robí vyšetrenie (`termokamera`, `skrina_a`…) |
+| `prop` | v každom vyšetrení | ktorý objekt na mape robí vyšetrenie = `ciel` objektu: `laboratorium`, `ct`, `termokamera`, `smart_sken`, `logy`, `analyzator`, `archiv` |
 | `povaha` | hore, hneď za `pacient` | 1–2 vety, ako pacient rozpráva (pre prompt AI pacienta) |
 | `nevie` | hore, za `povaha` | zoznam vecí, ktoré pacient nevie (pre prompt AI pacienta) |
 | `sprievod_reakcie` | hore, za `nevie` | `{ "id otázky alebo vyšetrenia": "hláška sprievodu" }`, povie sa hneď po tej akcii |
@@ -28,11 +28,16 @@ TV správy, `pacient_nevie` podľa typu pacienta.
       náhodná hláška z `web/texty/hlasky.json` → `pacient_nevie[typ]` (inak `pacient_nevie["iny"]`).
 - [ ] **`TIM.md` – Rozhrania, Pacient:** doplniť nové polia `povaha`, `nevie`, `sprievod_reakcie`
       a pole `prop` vo vyšetreniach (pravidlo z `CLAUDE.md`: zmena formátu pacienta = úprava `TIM.md`; `TIM.md` mení Dávid).
+- [ ] Voliteľne **test:** každý `prop` v pacientoch existuje ako `ciel` v `web/mapa/nemocnica.json`
+      a ako kľúč v `web/texty/hlasky.json → pristroje` (aby sa mapa a pacienti znova nerozišli).
 - [ ] **Autopilot:** keď Patrik pushne, spustiť `python -m hra.autopilot` (Jana má novú otázku `technika`).
 
 ## Tomáš (C – herný engine)
-- [ ] **Aktívne prístroje:** na mape zasvietiť a sprístupniť len objekty, ktorých `ciel` sa rovná `prop`
-      niektorého vyšetrenia aktuálneho pacienta. Ostatné: hláška `vyzvy.neaktivny_pristroj`.
+- [ ] **Aktívne prístroje:** na mape zasvietiť a sprístupniť len objekty (`typ: pristroj` alebo `archiv`),
+      ktorých `ciel` sa rovná `prop` niektorého vyšetrenia aktuálneho pacienta. Ostatné: hláška `vyzvy.neaktivny_pristroj`.
+- [ ] **Výber vyšetrenia na prístroji:** na jednom prístroji môže byť viac vyšetrení (napr. Jana má v laboratóriu
+      krvný obraz aj COHb, server má v `logy` tri). Po [E] ukáž menu vyšetrení s `prop == ciel`
+      (podobne ako `mriezkaVysetreni` v starom `web/hra.js`, len filter podľa `prop` namiesto `miestnost`).
 - [ ] **Výzvy [E]:** texty z `hlasky.json` → `vyzvy` (zástupné znaky `{nazov}` atď.), názov prístroja z `pristroje[prop]`.
 - [ ] **Reakcia sprievodu:** keď odpoveď z API obsahuje `sprievod` (nie `null`), zobraziť ju po odpovedi
       žltou kurzívou ako doteraz hlášku sprievodu.
@@ -40,8 +45,7 @@ TV správy, `pacient_nevie` podľa typu pacienta.
       hodiny, stav pacienta – vybrať náhodnú hlášku zo zoznamu.
 
 ## Martin (D – grafika a mapa)
-- [ ] **Prístroje na mape:** objekty vo vrstve `interakcie` s `typ: pristroj` (alebo `archiv`) a `ciel` = presne tieto hodnoty:
-  - vyšetrovňa: `laboratorium`, `co_oxymeter`, `ct`, `ekg`, `elektromer`, `termokamera`, `analyzator`,
-    `merac_izolacie`, `monitoring`, `diskovy_monitor`, `smart_sken`, `profiler`
-  - archív: `skrina_a`, `skrina_b`, `skrina_c`
-- [ ] Ak je prístrojov priveľa, povedz Patrikovi – vie ich zlúčiť (napr. viac monitorov ako jeden sprite).
+- [x] **Prístroje na mape:** hotové, nič nepridávaj. Patrik prispôsobil pacientov tvojej mape
+      (`laboratorium`, `ct`, `termokamera`, `smart_sken`, `logy`, `analyzator`, `archiv`). Všetky sa používajú.
+- [ ] Voliteľne: `nazov` objektu `analyzator` na „Pozrieť: Merací pult“ (alebo nech Tomáš berie názov z `hlasky.json → pristroje`).
+- [ ] Ak budeš meniť `ciel` niektorého prístroja, povedz Patrikovi – musí upraviť `prop` v pacientoch.

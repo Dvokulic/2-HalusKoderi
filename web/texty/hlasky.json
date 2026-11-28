@@ -18,21 +18,14 @@
   },
 
   "pristroje": {
+    "_info": "Kľúč = prop vyšetrenia = ciel objektu na mape (web/mapa/nemocnica.json). Na jednom prístroji môže byť viac vyšetrení → engine ukáže výber.",
     "laboratorium": "Laboratórium",
-    "co_oxymeter": "CO-oxymeter",
-    "ct": "CT",
-    "ekg": "EKG",
+    "ct": "CT skener",
     "termokamera": "Termokamera",
-    "elektromer": "Elektromer",
-    "analyzator": "Analyzátor kvality siete",
-    "merac_izolacie": "Merač izolačného odporu",
-    "monitoring": "Monitoring návštevnosti",
-    "diskovy_monitor": "Diskový monitor",
-    "smart_sken": "SMART skener",
-    "profiler": "SQL profiler",
-    "skrina_a": "Skriňa A",
-    "skrina_b": "Skriňa B",
-    "skrina_c": "Skriňa C"
+    "smart_sken": "Diskový skener (SMART)",
+    "logy": "Záznamy a metriky",
+    "analyzator": "Merací pult",
+    "archiv": "Archív"
   },
 
   "laborantka": {
