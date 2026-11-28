@@ -105,3 +105,30 @@ td,th{padding:6px 8px;border-bottom:1px solid #2a3a4d;text-align:left}
 .velke-cislo{font-size:2em;font-weight:800;color:var(--accent)}
 .stat-mriezka{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
 .stat{background:var(--panel);border-radius:12px;padding:12px;text-align:center}
+
+/* 2D nemocnica a okná interakcií */
+#hra.hra-2d{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  grid-template-areas:"hud" "svet"
+}
+.hra-2d .dvere{display:none}
+#svet-hry{grid-area:svet;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#svet-hry[hidden],.okno-hry [hidden]{display:none}
+#nemocnica{position:relative;min-height:0;overflow:hidden;background:#101b26}
+#nemocnica:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ovladanie{margin:0;padding:8px 12px;text-align:center;color:var(--muted);font-size:.85rem}
+.okno-hry{
+  width:min(780px,94vw);max-height:88vh;padding:0;overflow:auto;
+  border:1px solid #456779;border-radius:14px;background:var(--panel);color:var(--text)
+}
+.okno-hry::backdrop{background:#080e19b8}
+.okno-hlavicka{
+  position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:10px 16px;background:#0b121a;border-bottom:1px solid #456779
+}
+.okno-hlavicka h2{margin:0;font-size:1rem}
+.okno-hry .zapisnik{border:0;padding:16px}
+.okno-hry .zapisnik h3{display:none}
+.okno-hry #zapisnik:empty::before{content:"Zatiaľ nemáš žiadne nálezy.";color:var(--muted)}
+#chyba-hry{position:fixed;inset:auto 16px 12px;margin:0;padding:12px;background:#401e27;color:#fff}
