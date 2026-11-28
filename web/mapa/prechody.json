@@ -1644,7 +1644,7 @@
                   "y": 439
                 },
                 {
-                  "height": 74,
+                  "height": 113,
                   "id": 34,
                   "name": "trolley",
                   "opacity": 1,
@@ -1663,12 +1663,12 @@
                   "rotation": 0,
                   "type": "prekazka",
                   "visible": true,
-                  "width": 155,
-                  "x": 2712,
-                  "y": 555
+                  "width": 180,
+                  "x": 2637,
+                  "y": 571
                 },
                 {
-                  "height": 48,
+                  "height": 43,
                   "id": 35,
                   "name": "filing_cabinets",
                   "opacity": 1,
@@ -1687,9 +1687,9 @@
                   "rotation": 0,
                   "type": "prekazka",
                   "visible": true,
-                  "width": 550,
-                  "x": 3234,
-                  "y": 405
+                  "width": 657,
+                  "x": 3208,
+                  "y": 420
                 },
                 {
                   "height": 50,
@@ -1716,7 +1716,7 @@
                   "y": 573
                 },
                 {
-                  "height": 55,
+                  "height": 47,
                   "id": 37,
                   "name": "cabinet",
                   "opacity": 1,
@@ -1735,9 +1735,9 @@
                   "rotation": 0,
                   "type": "prekazka",
                   "visible": true,
-                  "width": 192,
-                  "x": 4158,
-                  "y": 560
+                  "width": 193,
+                  "x": 4156,
+                  "y": 625
                 },
                 {
                   "height": 78,
@@ -1812,7 +1812,7 @@
                   "y": 1255
                 },
                 {
-                  "height": 47,
+                  "height": 45,
                   "id": 41,
                   "name": "cabinet",
                   "opacity": 1,
@@ -1831,9 +1831,9 @@
                   "rotation": 0,
                   "type": "prekazka",
                   "visible": true,
-                  "width": 190,
-                  "x": 2693,
-                  "y": 1321
+                  "width": 187,
+                  "x": 2686,
+                  "y": 1456
                 }],
          "opacity":1,
          "type":"objectgroup",

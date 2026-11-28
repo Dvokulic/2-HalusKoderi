@@ -12,4 +12,4 @@
 
 The map's `startMiestnost` is `ambulancia`. Every room has a dedicated SVG background. The right-hand door uses the same location in all five rooms. The clinic's separate patient entrance and its frames are described in [ambulancia.json](ambulancia.json).
 
-The map's `doctorWalk` property points to the [doctor walk manifest](../grafika/postavy/doctor-walk.json). Resolve its frame paths relative to the manifest. Each of `right`, `left`, `down`, and `up` has six 128 × 192 SVG frames with the same foot anchor at (62, 170). The suggested interval is 85 ms. The existing `doktor` property remains the idle pose. The same walk cycles can be used for scripted movement through a doorway.
+The map's `doctorWalk` property points to the [doctor walk manifest](../grafika/postavy/doctor-walk.json). Resolve its frame paths relative to the manifest. Each of `right`, `left`, `down`, and `up` has six 144 × 216 SVG frames with a foot anchor at (69.75, 191.25). The suggested interval is 85 ms. The existing `doktor` property remains the idle pose, with the same normalized foot anchor as the walk frames. The same walk cycles can be used for scripted movement through a doorway.

@@ -9,7 +9,7 @@ The scene is 1,440 × 810 px. On resize, scale the background, characters, and i
 | Background | Place `pozadie` at (0, 0). |
 | Left door | Place `dvere[id=vstup]` at (282, 229). It starts closed, and `pacient_vchod` is the patient entry point. |
 | Right door | Place `dvere[id=odchod]` at (932, 229). Its `zona` is where the player can choose a destination. |
-| Characters | The points in the map are foot positions. The doctor's idle artwork uses anchor (62, 170). |
+| Characters | The points in the map are foot positions. The doctor uses anchor (69.75, 191.25) on the 144 × 216 textures, equivalent to (62, 170) in the legacy view box. |
 | Fade | Place `zatmenie.grafika` at (0, 0) above the full scene and animate its opacity. |
 
 Each door has seven 224 × 292 SVG frames. The first is closed and the last is open. `snimkyOtvorenia` runs from 0 to 6, and `snimkyZatvorenia` runs from 6 to 0. The hinge and frame stay in the same place. Start with 58 ms per frame and 220 ms for the fade.

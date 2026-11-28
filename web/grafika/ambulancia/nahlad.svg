@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-label="Clinic with closed doors and the doctor standing in the middle">
 <defs>
     <linearGradient id="omietka" x2="0" y2="1">
-      <stop stop-color="#a49b77"/><stop offset="1" stop-color="#ded0a5"/>
+      <stop stop-color="#9aaea2"/><stop offset="1" stop-color="#e2e2cc"/>
     </linearGradient>
     <linearGradient id="podlaha" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="#947050"/><stop offset=".52" stop-color="#b99160"/><stop offset="1" stop-color="#a47955"/>
@@ -25,11 +25,11 @@
 
   <!-- Walls and two dark recesses for the interchangeable door layers. -->
   <path d="M0 0H1440V810H0Z" fill="#857955"/>
-  <path d="M0 0H1440L1195 128H245Z" fill="#b6aa82"/>
+  <path d="M0 0H1440L1195 128H245Z" fill="#bcc6b5"/>
   <path d="M245 128H1195V468H245Z" fill="url(#omietka)" class="obrys"/>
-  <path d="M0 0L245 128V472L0 700Z" fill="#aca07a" class="obrys"/>
-  <path d="M1440 0L1195 128V472L1440 700Z" fill="#c3b791" class="obrys"/>
-  <path d="M245 400H1195V470H245ZM0 587L245 400V470L0 698ZM1440 592L1195 400V470L1440 698Z" fill="#829082" class="obrys"/>
+  <path d="M0 0L245 128V472L0 700Z" fill="#b1bfb0" class="obrys"/>
+  <path d="M1440 0L1195 128V472L1440 700Z" fill="#c6cdb8" class="obrys"/>
+  <path d="M245 400H1195V470H245ZM0 587L245 400V470L0 698ZM1440 592L1195 400V470L1440 698Z" fill="#7d9a8e" class="obrys"/>
   <path d="M0 597L245 409H1195L1440 602" fill="none" stroke="#b3ba9a" stroke-width="3"/>
   <path d="M245 454H1195L1440 684V810H0V684Z" fill="url(#podlaha)" class="obrys"/>
   <g clip-path="url(#hranica-podlahy)" fill="none">
@@ -62,7 +62,7 @@
   <path d="M843 191q20 8 38-1l-7 104 12 55q-21 11-44 1l8-54Z" fill="url(#zaclona)" class="obrys"/>
   <path d="M551 198l5 96-7 39m317-140-6 102 10 43" fill="none" stroke="#a1ad8e" stroke-width="2"/>
 
-  <!-- Left workstation with a CRT monitor and paperwork. -->
+  <!-- Left workstation with a flat display and paperwork. -->
   <path d="M13 603l297-64 88 34-263 97Z" fill="#513e2e" opacity=".27"/>
   <path d="M44 518l88-35 203 31-64 42-190 32Z" fill="#b79162" class="obrys"/>
   <path d="M44 518l37 70v77l-37-58Z" fill="#826347" class="obrys"/>
@@ -70,11 +70,11 @@
   <path d="M271 556l64-42v85l-64 41Z" fill="#725b43" class="obrys"/>
   <path d="M95 598l149-27v21l-149 25Zm0 28 149-24v21l-149 24Z" fill="#b18b62" class="obrys"/>
   <path d="M155 599l29-5m-29 32 29-5" fill="none" stroke="#55483a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M105 510l11-58 71-8 26 22-17 50-61 8Z" fill="#9d9a81" class="obrys"/>
-  <path d="M116 452l71-8 26 22-67 13Z" fill="#c0b99a" class="obrys"/>
-  <path d="M146 479l67-13-17 50-61 8Z" fill="#cbc3a2" class="obrys"/>
-  <path d="M151 483l51-10-11 34-49 9Z" fill="#344a41" class="obrys"/>
-  <path d="M152 501l11-2 7-9 6 12 6-7 9-2" fill="none" stroke="#b6c894" stroke-width="2"/>
+  <!-- Flat display and metal stand on the workstation. -->
+  <path d="M143 518l44-4m-22 0 4-34" fill="none" stroke="#434e49" stroke-width="6" stroke-linecap="round"/>
+  <path d="M105 451l96-15 5 48-96 16Z" fill="#586b65" class="obrys"/>
+  <path d="M110 455l87-14 3 39-85 14Z" fill="#324b47" class="obrys"/>
+  <path d="M121 474l14-2 5-6 6 11 7-7 15-2m-46 14 54-7" fill="none" stroke="#b4d2a8" stroke-width="2"/>
   <path d="M216 527l49-23 40 7-51 24Z" fill="#e5d3a6" class="obrys"/>
   <path d="M228 524l41-17m-28 20 32-13" class="tenka"/>
   <path d="M43 274l127-49v153L43 434Z" fill="#886c54" class="obrys"/>
@@ -176,7 +176,7 @@
 <ellipse cx="167.44" cy="139.00" rx="5.50" ry="6" fill="#6d5541" stroke="#483c31" stroke-width="2"/>
 <path d="M149.18 139.00L174.08 139.00" fill="none" stroke="#e5be77" stroke-width="4" stroke-linecap="round"/>
 </g></g>
-<g transform="translate(639 463) scale(1.24)"><style>.ink{stroke:#2a2926;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style><g transform="translate(62 170) scale(1.08)">
+<g transform="translate(630.35 439.30) scale(1.395)"><style>.ink{stroke:#2a2926;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style><g transform="translate(62 170) scale(1.08)">
     <ellipse cy="0" rx="29" ry="7" fill="#40332c" opacity=".34"/>
     <g id="facing">
       <g id="leg-a">
@@ -205,4 +205,5 @@
       <path d="M14-96q-8 15-17 17-5 1-4-9m21-7q-2 16 7 16" fill="none" stroke="#536862" stroke-width="1.6"/>
       <circle cx="21" cy="-78" r="3" fill="#aaa88a" stroke="#526960"/>
     </g></g></g>
+<g aria-hidden="true"><path d="M559 53h316l-26 24H586Z" fill="#657771" opacity=".32"/><path d="M565 50h304l-22 17H588Z" fill="#f3f4df" stroke="#7c9389" stroke-width="2"/><path d="M590 55h253l-8 7H599Z" fill="#ffffff" opacity=".8"/></g>
 </svg>

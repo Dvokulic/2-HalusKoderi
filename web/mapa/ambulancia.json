@@ -219,8 +219,8 @@
       },
       "seatedPose": "../grafika/postavy/doctor-seated.svg",
       "seatedAnchor": {
-        "x": 62,
-        "y": 170
+        "x": 69.75,
+        "y": 191.25
       },
       "facing": "left"
     },

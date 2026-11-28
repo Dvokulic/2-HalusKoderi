@@ -1,9 +1,9 @@
 {
-  "width": 128,
-  "height": 192,
+  "width": 144,
+  "height": 216,
   "anchor": {
-    "x": 62,
-    "y": 170
+    "x": 69.75,
+    "y": 191.25
   },
   "frameMs": 85,
   "directions": {
