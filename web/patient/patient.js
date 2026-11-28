@@ -86,7 +86,19 @@ function renderAuth() {
 
 function renderHome() {
   return `<h1>${escape(t("welcome"))}</h1><p class="muted">${escape(user.email)}</p>
-    <div class="actions">${button("new", "newCase")}${button("history", "history", true)}
+    <form data-form="new-case">
+      <fieldset class="profile-fields">
+        <legend>${escape(t("profileOptional"))}</legend>
+        <label>${escape(t("age"))}<input name="age" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
+        <label>${escape(t("sex"))}<select name="sex">
+          <option value="">${escape(t("sexUnspecified"))}</option>
+          <option value="F">${escape(t("sexFemale"))}</option>
+          <option value="M">${escape(t("sexMale"))}</option>
+        </select></label>
+      </fieldset>
+      <div class="actions"><button type="submit">${escape(t("newCase"))}</button></div>
+    </form>
+    <div class="actions">${button("history", "history", true)}
     ${button("logout", "logout", true)}</div>`;
 }
 
@@ -222,6 +234,18 @@ app.addEventListener("submit", (event) => {
         view = "home";
         break;
       }
+      case "new-case": {
+        const age = values.get("age");
+        const sex = values.get("sex");
+        const profile = {};
+        if (age !== "") profile.age = Number(age);
+        if (sex) profile.sex = sex;
+        interview = await request("/api/sessions", "POST", profile);
+        shareCode = null;
+        if (interview.question) view = "interview";
+        else await openResult();
+        break;
+      }
       case "free-text":
         await updateInterview({ text: values.get("text") });
         break;
@@ -247,11 +271,6 @@ app.addEventListener("click", (event) => {
       await updateInterview({ evidence_id: interview.question.id, value });
     } else if (caseIndex !== undefined) {
       interview = history[Number(caseIndex)];
-      shareCode = null;
-      if (interview.question) view = "interview";
-      else await openResult();
-    } else if (action === "new") {
-      interview = await request("/api/sessions", "POST");
       shareCode = null;
       if (interview.question) view = "interview";
       else await openResult();
