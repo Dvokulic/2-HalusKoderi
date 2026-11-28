@@ -1,6 +1,13 @@
 // HalušKóderi Hospital game logic. Backend: hra/server.py
 
-const AVATAR = { clovek: "🤒", server: "🖥️", rozvadzac: "⚡", ucet: "💳", auto: "🚗" };
+const AVATAR = new Map([
+  ["clovek", "🤒"], ["server", "🖥️"], ["rozvadzac", "⚡"], ["ucet", "💳"],
+  ["auto", "🚗"], ["router", "📶"],
+]);
+
+function patientAvatar(type) {
+  return AVATAR.get(type) ?? "🩺";
+}
 const S = {}; // Game state
 
 const $ = (sel) => document.querySelector(sel);
@@ -28,7 +35,7 @@ async function nacitajCakaren() {
   const pacienti = await api("/api/pacienti");
   $("#cakaren").innerHTML = pacienti.map((p) => `
     <button class="karta-pacienta" onclick="zacni('${p.id}')">
-      <div class="avatar">${AVATAR[p.typ] || "❓"}</div>
+      <div class="avatar">${patientAvatar(p.typ)}</div>
       <b>${esc(p.meno)}</b><span class="male">${esc(p.domena)}</span>
     </button>`).join("");
 }
@@ -179,7 +186,7 @@ const MIESTNOSTI = {
     const pac = S.p.pacient;
     return `<h2>🪑 Consulting Room</h2>
       <div class="pacient-miesto">
-        <div class="pacient-avatar">${AVATAR[pac.typ] || "❓"}</div>
+        <div class="pacient-avatar">${patientAvatar(pac.typ)}</div>
         <div class="bublina">${esc(pac.uvod)}</div>
       </div>
       <div class="karta"><b>PATIENT CHART: ${esc(pac.meno)}</b><br>${pac.karta.map(esc).join("<br>")}</div>

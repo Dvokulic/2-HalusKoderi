@@ -113,8 +113,7 @@ async function createFixedRoomGame({ patient, examinations, openInteraction, cho
   }
 
   function addPatient() {
-    const patientIcons = { server: "🖥️", rozvadzac: "⚡", ucet: "💳" };
-    patientSprite = scene.add.text(patientPosition.x, patientPosition.y, patientIcons[patient.typ] ?? "🤒", {
+    patientSprite = scene.add.text(patientPosition.x, patientPosition.y, patientAvatar(patient.typ), {
       fontSize: "56px",
     }).setOrigin(0.5, 1).setVisible(patientArrived || patientEntering);
     patientDoor = addImage(entrance.pozicia.x, entrance.pozicia.y,
