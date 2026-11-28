@@ -25,8 +25,8 @@ prídeš k človeku alebo k veci, zobrazí sa **„[E] Porozprávať sa“** a s
 ## Ovládanie
 | Kláves | Akcia |
 |---|---|
-| **WASD / šípky** | chôdza (kolízie so stenami a nábytkom) |
-| **E** (alebo klik) | interakcia s človekom / vecou, pri ktorej stojíš |
+| **WASD / šípky** | chôdza (kolízie so stenami a nábytkom). **Len klávesnica, myšou sa nechodí.** |
+| **E** | interakcia s človekom / vecou, pri ktorej stojíš |
 | **I** / **Tab** | inventár = zápisník nálezov |
 | **Esc** | zavrieť dialóg |
 | **H** (ladenie) | ukáže interakčné zóny |
@@ -44,6 +44,8 @@ prídeš k človeku alebo k veci, zobrazí sa **„[E] Porozprávať sa“** a s
 - **Prístroje podľa pacienta:** v dátach pacienta dostane každé vyšetrenie pole `prop` (napr. `"termokamera"`).
   Na mape je viac prístrojov, aktívne (svietia, dá sa s nimi interagovať) sú len tie, ktoré daný pacient má.
 - **Čas beží len akciami** (ako teraz). Chôdza čas neberie, aby sa nikto nestresoval z ovládania.
+- **Príchod pacienta:** na začiatku hry pacient **vojde dverami z chodby** (animácia chôdze), dôjde na svoje miesto
+  v ambulancii a sadne si. Až potom sa s ním dá hovoriť.
 - **Stav pacienta** (ok / zle / kriticky) sa mení s ubúdajúcim časom: iný sprite a bublina „😵“.
 
 ## Technika
@@ -73,7 +75,7 @@ V Tiled mape `web/mapa/nemocnica.json`:
   ciel:   napr. "termokamera" (prop), "detektiv", "laborantka"
   nazov:  text výzvy, napr. "Pozrieť termokameru"
   ```
-- objekt **`start`** = kde sa objaví hráč, objekt **`pacient_miesto`** = kde sedí pacient.
+- objekt **`start`** = kde sa objaví hráč, objekt **`pacient_vchod`** = dvere, kde pacient príde, objekt **`pacient_miesto`** = kde sedí pacient.
 - C môže začať hneď s **testovacou mapou z farebných štvorcov**. Keď D dodá hotovú mapu, len sa vymení súbor.
 
 ---
@@ -102,7 +104,8 @@ V Tiled mape `web/mapa/nemocnica.json`:
 **C (Codex):**
 > Prečítaj HRA-2D.md. Som rola C. Postav vo web/ hru v Phaser 3 (phaser.min.js ulož do web/lib):
 > top-down pohyb WASD a šípkami, kolízie, kamera za hráčom, načítanie Tiled mapy web/mapa/nemocnica.json
-> (formát v HRA-2D.md). Kým nie je mapa od D, vytvor testovaciu mapu z farebných obdĺžnikov. Pri objekte
+> (formát v HRA-2D.md). Ovládanie len klávesnicou, bez zvukov. Na začiatku pacient vojde dverami
+> (`pacient_vchod`) a dôjde na `pacient_miesto`. Kým nie je mapa od D, vytvor testovaciu mapu z farebných obdĺžnikov. Pri objekte
 > z vrstvy `interakcie` ukáž výzvu „[E] …“ a po stlačení otvor HTML okno: dialóg s pacientom, vyšetrenie,
 > poradu s tímom alebo diagnózu. Použi existujúce API a logiku z web/hra.js. Backend nemeň.
 
@@ -117,14 +120,16 @@ V Tiled mape `web/mapa/nemocnica.json`:
 |---|---|---|---|---|
 | **do 17:00** | Perun, autopilot, eval, **Devpost submit so súčasnou verziou** | `prop` + hlášky | pohyb + testovacia mapa + [E] dialóg s pacientom | grafika vybraná, prvá verzia mapy |
 | **večer** | „ukáž nález“, ladenie súpera | +3 pacienti zo zadania | všetky interakcie, inventár, HUD, TV | celá mapa, doktor, NPC |
-| **noc** | eval na všetkých pacientoch, spájanie | elektro pacienti s Dávidom | výsledková obrazovka, prechody, zvuky | pacienti server a rozvádzač, stavy, animácie |
+| **noc** | eval na všetkých pacientoch, spájanie | elektro pacienti s Dávidom | výsledková obrazovka, prechody, animácia príchodu pacienta | pacienti server a rozvádzač, stavy, animácie |
 | **ráno** | čísla do pitchu, finálny Devpost | scenár pitchu | opravy | screenshoty, video |
 
 **Pravidlo:** o 17:00 sa na Devpost odovzdá **súčasná verzia** (funguje). 2D verzia ju nahradí, až keď bude hrateľná celá,
 najneskôr v nedeľu ráno. Ak by sa nestihla, súčasná verzia je záloha.
 
-## ❓ Na dohodnutie pred štartom
-- Pohyb len klávesnicou, alebo aj klik myšou, kam ísť? (myš = viac práce, ale lepšie na notebooku pri porote)
-- Zvuky a hudba áno alebo nie? (kroky, dvere, „ding“ pri výsledku)
-- Bude pacient prichádzať dverami z chodby (animácia), alebo už sedí v ambulancii?
-- Ktorého pacienta ukážeme porote a kto bude hrať?
+## ✅ Rozhodnuté (28. 11., 14:45)
+- **Ovládanie len klávesnicou** (WASD / šípky + E). Chodenie myšou nebude.
+- **Zvuky zatiaľ nie.** Možno neskôr, ak ostane čas.
+- **Pacient prichádza dverami** z chodby a sadne si v ambulancii.
+
+## ❓ Ešte otvorené
+- Ktorého pacienta ukážeme porote a kto bude hrať? (rozhodneme neskôr)
