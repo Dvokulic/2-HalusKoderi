@@ -4,12 +4,6 @@
   ],
   "superova_cesta": [
     {
-      "akcia": "otazka",
-      "id": "kde_bolest",
-      "popis": "Súper: Otázka: Kde presne ťa to pečie?",
-      "istota": 0.15
-    },
-    {
       "akcia": "vysetrenie",
       "id": "odbery",
       "popis": "Súper: Vyšetrenie: Meranie odberov (elektromer)",
@@ -18,12 +12,24 @@
     {
       "akcia": "vysetrenie",
       "id": "harmonicke",
-      "popis": "Súper: Vyšetrenie: Analyzátor kvality siete",
-      "istota": 0.55
+      "popis": "Súper: Vyšetrenie: Celodenný záznam siete",
+      "istota": 0.6
+    },
+    {
+      "akcia": "otazka",
+      "id": "kde_bolest",
+      "popis": "Súper: Otázka: Kde presne ťa to pečie?",
+      "istota": 0.65
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "termovizia",
+      "popis": "Súper: Vyšetrenie: Termovízia",
+      "istota": 0.68
     },
     {
       "akcia": "diagnoza",
-      "text": "Hlavný istič vypadáva a rozvádzač sa prehrieva v dôsledku harmonického preťaženia nulového vodiča. Dominantná 3. harmonická (150 Hz) spôsobuje, že prúdy v N vodiči sa sčítavajú: nameraných 58 A v N pri fázach ~40 A, pričom N má iba 10 mm² oproti 16 mm² fázam. THD prúdu 48–62 % a zápach spálenej izolácie potvrdzujú tepelné namáhanie N vodiča a prívodných spojov. Nejde o bežné preťaženie fáz; výmena ističa za 80 A by problém nevyriešila a mohla by ho zhoršiť.",
+      "text": "Konkrétny mechanizmus: nelineárne jednofázové záťaže (spínané zdroje, LED, PC) generujú vysoký podiel 3. harmonickej (150 Hz). Tieto triplen harmonické sa v nulovom vodiči nesčítavajú s rušením, ale naopak sa sčítajú, čím vzniká vysoký prúd v N. Fázové prúdy sú pod 63 A, ale N prípojnica je preťažená harmonickým prúdom, prehrieva sa na 78 °C, degraduje izoláciu a spôsobuje zápach spálenej izolácie. Hlavný istič vypína v dôsledku zvýšenej teploty/tepelného namáhania v rozvádzači, nie preťažením fáz. Riešením nie je výmena ističa na 80 A, ale meranie prúdu v N, kontrola a dotiahnutie N, dimenzovanie N na harmonické, filtre alebo rozdelenie nelineárnych záťaží.",
       "spravne": true,
       "istota": 1.0,
       "popis": "Súper stanovuje diagnózu"

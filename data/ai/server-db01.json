@@ -1,7 +1,7 @@
 {
   "optimalny_postup": [
     "cron",
-    "io_metriky"
+    "smart"
   ],
   "superova_cesta": [
     {
@@ -20,17 +20,17 @@
       "akcia": "archiv",
       "id": "deploy_log",
       "popis": "Súper: Archív: Deploy log",
-      "istota": 0.15
+      "istota": 0.35
     },
     {
       "akcia": "vysetrenie",
       "id": "smart",
-      "popis": "Súper: Vyšetrenie: SMART sken diskov",
+      "popis": "Súper: Vyšetrenie: Kontrola diskového poľa",
       "istota": 0.55
     },
     {
       "akcia": "diagnoza",
-      "text": "Degradujúci disk sdc v RAID 10: rast realokovaných sektorov (0 → 1 842) a 112 čakajúcich sektorov spôsobujú opakované I/O retry a vysokú latenciu čítania (40–120 ms). Nočná pg_dump záloha sa preto predĺžila z 35 min na 4–6 h a prekrýva ranný peak, čím saturuje diskové I/O a spôsobuje 9-sekundové požiadavky až do ~8:30. RAID pole ešte hlási OPTIMAL, lebo disk zatiaľ neodpadol úplne; nová verzia 4.12 je pravdepodobne falošná stopa.",
+      "text": "Primárna príčina je zlyhávajúci disk sdc v diskovom poli RAID 10: počet realokovaných sektorov narástol z 0 na 1 842 a čakajúcich sektorov je 112. Disk síce pole hlási ako OPTIMAL, ale spôsobuje vysokú latenciu čítania (40–120 ms) a IO wait až 70 %. Nočný pg_dump sa preto naťahuje z 35 minút na 4–6 hodín a ranná záťaž naráža na spomalené I/O. Nasadenie v4.12 je časová koincidencia, nie príčina.",
       "spravne": true,
       "istota": 1.0,
       "popis": "Súper stanovuje diagnózu"

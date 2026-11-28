@@ -5,21 +5,15 @@
   "superova_cesta": [
     {
       "akcia": "otazka",
-      "id": "mimo_domu",
-      "popis": "Súper: Otázka: Bola si niekde preč z domu? Ako ti tam bolo?",
-      "istota": 0.35
-    },
-    {
-      "akcia": "otazka",
       "id": "ostatni",
       "popis": "Súper: Otázka: Má doma niekto podobné ťažkosti?",
-      "istota": 0.55
+      "istota": 0.45
     },
     {
       "akcia": "vysetrenie",
       "id": "cohb",
-      "popis": "Súper: Vyšetrenie: Karboxyhemoglobín (COHb)",
-      "istota": 0.86
+      "popis": "Súper: Vyšetrenie: Krvné plyny",
+      "istota": 0.78
     },
     {
       "akcia": "otazka",
@@ -29,7 +23,7 @@
     },
     {
       "akcia": "diagnoza",
-      "text": "Chronická otrava oxidom uhoľnatým (CO) z domáceho zdroja spalín – pravdepodobne plynový kotol/ohrievač vody alebo kachle s nedostatočným odvodom spalín; nové tesné okná zhoršujú odvetranie a môžu spôsobovať spätný ťah spalín.",
+      "text": "Otrava oxidom uhoľnatým (CO) z nedokonalého spaľovania v domácnosti – pravdepodobne plynový kotol/ohrievač vody alebo upchatý odvod spalín. Svedčí pre to COHb 14 % u nefajčiarky, bolesti hlavy u priateľa a apatia mačky; stres v práci je pravdepodobne skresľujúca stopa.",
       "spravne": true,
       "istota": 1.0,
       "popis": "Súper stanovuje diagnózu"
