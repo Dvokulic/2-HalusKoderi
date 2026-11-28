@@ -40,10 +40,10 @@ answers that can be lies, and paid tests (money + time), some of which are false
 ### Results
 | Metric | Value |
 |---|---|
-| Patients (domains) | 6 (2x human, server, switchboard, electric car, router) |
-| AI rival correct | 17/18 (94 %) *(live Perun eval, 3 runs)* |
-| Average steps AI vs. optimum | 4.2 vs. 3.0 |
-| False leads taken by AI | 1 in total (out of 18 runs) |
+| Patients (domains) | 7 (2x human, server, switchboard, electric car, router, bank account) |
+| AI rival correct | 20/21 (95 %) *(live Perun eval, 3 runs)* |
+| Average steps AI vs. optimum | 4.1 vs. 3.0 |
+| False leads taken by AI | 2 in total (out of 21 runs) |
 
 ### What's next
 More patients and domains, the full 2D hospital, and the AI rival and optimum generated live by models on Perun.
@@ -82,10 +82,10 @@ ktorý tlačí na zrejmú, no zlú diagnózu, odpovede, ktoré môžu byť klams
 ### Výsledky
 | Metrika | Hodnota |
 |---|---|
-| Pacienti (domény) | 6 (2x človek, server, rozvádzač, elektroauto, router) |
-| AI súper správne | 17/18 (94 %) *(živý eval na Perune, 3 behy)* |
-| Priemer krokov AI vs. optimum | 4,2 vs. 3,0 |
-| Falošné stopy, na ktoré AI naletela | spolu 1 (z 18 behov) |
+| Pacienti (domény) | 7 (2x človek, server, rozvádzač, elektroauto, router, bankový účet) |
+| AI súper správne | 20/21 (95 %) *(živý eval na Perune, 3 behy)* |
+| Priemer krokov AI vs. optimum | 4,1 vs. 3,0 |
+| Falošné stopy, na ktoré AI naletela | spolu 2 (z 21 behov) |
 
 ### Čo ďalej
 Viac pacientov a domén, celá 2D nemocnica a súper aj optimum generované naživo modelmi na Perune.

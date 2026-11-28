@@ -1,37 +1,36 @@
 {
   "optimalny_postup": [
-    "zmeny",
     "odbery",
     "termovizia"
   ],
   "superova_cesta": [
     {
       "akcia": "vysetrenie",
+      "id": "odbery",
+      "popis": "Rival: Exam: Load measurement (meter)",
+      "istota": 0.15
+    },
+    {
+      "akcia": "vysetrenie",
       "id": "termovizia",
       "popis": "Rival: Exam: Thermal imaging",
-      "istota": 0.15
+      "istota": 0.45
     },
     {
       "akcia": "vysetrenie",
       "id": "harmonicke",
       "popis": "Rival: Exam: All-day network recording",
-      "istota": 0.62
+      "istota": 0.65
     },
     {
       "akcia": "archiv",
       "id": "dennik_zmien",
       "popis": "Rival: Archive: Building change log",
-      "istota": 0.7
-    },
-    {
-      "akcia": "archiv",
-      "id": "revizia",
-      "popis": "Rival: Archive: Last inspection report",
       "istota": 0.78
     },
     {
       "akcia": "diagnoza",
-      "text": "Harmonické prúdy (najmä triplen) zo spínaných zdrojov LED panelov a call centra sa sčítavajú v neutráli. Neutrál má zmenšený prierez z roku 1998, prehrieva sa na 78 °C a teplo spôsobuje termické vypínanie hlavného ističa. Fázové prúdy sú pod 63 A, takže nejde o bežné preťaženie ani o ohrievače; výmena za 80 A istič by problém zhoršila.",
+      "text": "Hlavný istič vypína v dôsledku tepelného namáhania a prehrievania neutrálneho vodiča/N zbernice. Po výmene 84 žiariviek za LED panely s driverami bez PFC a po nasťahovaní call centra so 42 PC vznikli výrazne nelineárne, impulzné odbery. Ich triplen harmonické zložky sa v neutráli sčítajú, takže neutrálom tečie väčší prúd, než ukazujú fázy; N zbernica má 78 °C, kým fázy len 41–44 °C. Teplo poškodzuje izoláciu a spôsobuje zápach spáleniny a opakované tepelné vypnutie. Fázové prúdy sú pod 63 A, takže escortom navrhovaná výmena za 80 A istič by problém nevyriešila a mohla by ho zhoršiť.",
       "spravne": true,
       "istota": 1.0,
       "popis": "The rival is making a diagnosis"

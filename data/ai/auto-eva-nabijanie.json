@@ -1,8 +1,11 @@
 {
   "optimalny_postup": [
     "zmena",
+    "kedy",
+    "dojazd",
     "nabijanie_log",
-    "pocasie"
+    "pocasie",
+    "faktura"
   ],
   "superova_cesta": [
     {
@@ -12,10 +15,16 @@
       "istota": 0.15
     },
     {
+      "akcia": "otazka",
+      "id": "hlaska",
+      "popis": "Rival: Question: Do you show any error in the morning?",
+      "istota": 0.15
+    },
+    {
       "akcia": "vysetrenie",
       "id": "nabijanie_log",
       "popis": "Rival: Exam: Charging log",
-      "istota": 0.15
+      "istota": 0.55
     },
     {
       "akcia": "archiv",
@@ -27,11 +36,23 @@
       "akcia": "archiv",
       "id": "pocasie",
       "popis": "Rival: Archive: Weather record",
-      "istota": 0.68
+      "istota": 0.15
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "izolacia",
+      "popis": "Rival: Exam: Supply insulation test",
+      "istota": 0.78
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "vzorka",
+      "popis": "Rival: Exam: Sample from the installation",
+      "istota": 0.86
     },
     {
       "akcia": "diagnoza",
-      "text": "The intermittent charging failures are caused by moisture condensing in the budget outdoor junction box where the wallbox cable was joined. On humid nights, leakage or a connection fault drops the AC supply ('AC input lost'), so charging stops around 3 a.m. and does not restart. The traction battery is not the cause: there are no battery fault codes, and failures correlate with dew point rather than battery state.",
+      "text": "The fault is not traction battery degradation. The wallbox cable was joined in a budget outdoor junction box after relocation. On humid/foggy/dewy nights, condensation/moisture in that junction box intermittently reduces insulation or causes an AC-side fault, so the wallbox logs 'AC input lost' around 02:30–03:30 and does not restart. Dry sunny insulation test being normal supports an intermittent moisture-related AC supply/junction-box fault, not a battery module failure.",
       "spravne": true,
       "istota": 1.0,
       "popis": "The rival is making a diagnosis"

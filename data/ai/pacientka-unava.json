@@ -19,20 +19,20 @@
       "istota": 0.55
     },
     {
-      "akcia": "vysetrenie",
-      "id": "cohb",
-      "popis": "Rival: Exam: Blood gases",
-      "istota": 0.78
-    },
-    {
       "akcia": "archiv",
       "id": "dotaznik_byt",
       "popis": "Rival: Archive: Household questionnaire",
-      "istota": 0.86
+      "istota": 0.65
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "cohb",
+      "popis": "Rival: Exam: Blood gases",
+      "istota": 0.82
     },
     {
       "akcia": "diagnoza",
-      "text": "Chronická otrava oxidem uhelnatým (CO) z 15 let neservisovaného plynového kotle v koupelně, zhoršená novými vzduchotěsnými okny. Svědčí pro to zvýšený COHb 14 %, úleva mimo domov, bolesti hlavy u přítele i apatie kočky, únava, závratě a nevolnost. Není to stres ani anémie. Doporučuji okamžitě zajistit odbornou kontrolu kotle, větrání a měření CO v domácnosti; pacientku odeslat k lékaři pro potvrzení a případnou léčbu.",
+      "text": "Chronická otrava oxidom uhoľnatým (CO) spôsobená nedokonalým spaľovaním v 15-ročnom neudržiavanom plynovom kotle v kúpeľni, s akumuláciou CO v byte po zatesnení okien; COHb 14 % pri normálnych krvných plynoch a úľava mimo domova to potvrdzujú. Odporúča sa okamžité prerušenie expozície, kontrola a servis kotla, vetranie a liečba kyslíkom.",
       "spravne": true,
       "istota": 1.0,
       "popis": "The rival is making a diagnosis"

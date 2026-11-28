@@ -2,7 +2,6 @@
   "optimalny_postup": [
     "kto",
     "kedy",
-    "lease_log",
     "kniha"
   ],
   "superova_cesta": [
@@ -13,9 +12,9 @@
       "istota": 0.15
     },
     {
-      "akcia": "vysetrenie",
-      "id": "lease_log",
-      "popis": "Rival: Exam: Router event log",
+      "akcia": "otazka",
+      "id": "wan",
+      "popis": "Rival: Question: How is your connection to the provider?",
       "istota": 0.15
     },
     {
@@ -26,19 +25,25 @@
     },
     {
       "akcia": "vysetrenie",
-      "id": "pakety",
-      "popis": "Rival: Exam: Network capture",
-      "istota": 0.62
+      "id": "lease_log",
+      "popis": "Rival: Exam: Router event log",
+      "istota": 0.15
     },
     {
       "akcia": "archiv",
       "id": "kniha",
       "popis": "Rival: Archive: Office logbook",
-      "istota": 0.15
+      "istota": 0.35
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "pakety",
+      "popis": "Rival: Exam: Network capture",
+      "istota": 0.78
     },
     {
       "akcia": "diagnoza",
-      "text": "Unauthorized DHCP server/rogue router under desk 7 is racing the legitimate router for DHCP leases. It gives some devices an incorrect default gateway/DNS, so those devices show connected but send no traffic to Router Rut and have no internet; the affected set changes with reboots/lease renewals. Provider outage and router age are red herrings.",
+      "text": "A rogue DHCP server (the new white box with blinking lights under desk 7, plugged into the wall network socket) is giving some devices an incorrect gateway/DNS. Those devices show 'connected, no internet' and never send traffic to the router; the router only leases 17 of 34 devices. Unplug/disable the rogue device or block DHCP on that switch port, then renew DHCP leases.",
       "spravne": true,
       "istota": 1.0,
       "popis": "The rival is making a diagnosis"

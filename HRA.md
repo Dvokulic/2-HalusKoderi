@@ -87,7 +87,7 @@ only this information must get it right. (`python -m hra.autopilot`)
 | ✅ | Mr. Ondrej | 🤒 human | flu / infection or a heart problem | atropine poisoning (anticholinergic syndrome) from using eye drops too often |
 | ✅ | Eva the electric car | 🚗 electrical | battery degradation | condensation in the wallbox junction box trips the RCD |
 | ✅ | Router Rut | 📡 IT | provider outage / old router | a rogue second DHCP server from a home extender |
-| 🔲 | VIP client's bank account | 💳 finance | better rates at a competitor | a fake late-night notification about a declined payment (from the official brief) |
+| ✅ | Mr. Account | 💳 finance | bank outage / scam e-shop / no money | smishing: a fake SMS led to the card being added to the attacker's mobile wallet, the bank blocked it |
 | 🔲 | Corporate network | 🛡️ cyber | DLP false alarm | DNS tunneling from the meeting room during an external visitor's stay (from the brief) |
 | 🔲 | Data center | 🖥️ IT | backup cron job | AC compressor vibrations at 8:10 (from the brief) |
 | 🔲 | 2-3 more electrical cases from real life | ⚡ | ... | a loose connection, RCD tripping in rain, selectivity... |

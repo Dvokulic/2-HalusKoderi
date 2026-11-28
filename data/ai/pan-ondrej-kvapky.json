@@ -8,23 +8,17 @@
       "akcia": "otazka",
       "id": "kvapky",
       "popis": "Rival: Question: Is there anything you use that you wouldn't call a medicine?",
-      "istota": 0.35
-    },
-    {
-      "akcia": "archiv",
-      "id": "lekaren",
-      "popis": "Rival: Archive: Pharmacy record",
-      "istota": 0.65
+      "istota": 0.45
     },
     {
       "akcia": "archiv",
       "id": "ocna_sprava",
       "popis": "Rival: Archive: Specialist reports",
-      "istota": 0.62
+      "istota": 0.68
     },
     {
       "akcia": "diagnoza",
-      "text": "Systémová anticholinergní intoxikace atropinem 1% z očních kapek. Pacient po předpisu na pravý eye aplikuje kapky do obou očí a častěji než doporučeno; absorpce přes nasolakrimální kanálek způsobuje tachykardii, návaly horka, sucho v ústech a poruchu akomodace (nemůže číst). Flu i srdeční příčina jsou méně pravděpodobné.",
+      "text": "Atropine toxicity: systemic anticholinergic syndrome caused by atropine 1% eye drops. The patient was prescribed atropine only in the right eye twice daily, but reports using the drops in both eyes morning and evening and additionally whenever stinging occurs. This excessive bilateral exposure produced tachycardia, flushing/hot sensation, dry mouth, and blurred near vision, mimicking flu or a heart problem.",
       "spravne": true,
       "istota": 1.0,
       "popis": "The rival is making a diagnosis"
