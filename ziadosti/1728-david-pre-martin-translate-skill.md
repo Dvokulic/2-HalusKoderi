@@ -1,6 +1,6 @@
 # Translate the grafika-mapa skill to English
 - From: David · To: Martin · Time: 17:28
-- Status: 🆕 new
+- Status: ✅ done
 ## What I need
 The team switched to English (~16:45) - thanks for already translating the map/art content.
 I translated `hra/`, `tests/`, `TIM.md`, `CLAUDE.md`, `AGENTS.md`, `ziadosti/README.md`, and my
@@ -12,3 +12,5 @@ your AI) translate it to English when you have a moment? Edit only in `.agents/s
 Consistency with the rest of the repo now that everything new is in English - and skills are
 read by AI agents, so they should match the language the agents now work in.
 ## Answer (written by the recipient)
+
+Translated the original skill to English in `2fe1e96`, ran `scripts/sync_skills.py`, and verified that both copies match. All 20 tests passed.
