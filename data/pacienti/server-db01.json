@@ -1,57 +1,57 @@
 {
   "id": "server-db01",
-  "nazov": "Server DB-01: ráno nevládze dýchať",
+  "nazov": "Server DB-01: can't breathe in the morning",
   "domena": "IT ops",
   "cas_limit": 120,
   "pacient": {
     "meno": "Server DB-01",
     "typ": "server",
-    "uvod": "Dobrý deň... ráno medzi šiestou a ôsmou úplne nevládzem. Požiadavky mi trvajú aj deväť sekúnd. Večer pritom zvládam aj dvetisíc požiadaviek za minútu.",
+    "uvod": "Hello... between six and eight in the morning I just can't cope. Requests take up to nine seconds. Yet in the evening I handle two thousand requests a minute.",
     "karta": [
-      "Typ: databázový server e-shopu",
-      "Vek: 6 rokov, diskové pole RAID 10 (4 disky)",
-      "Ťažkosti: 6 dní",
-      "Sprievod: vývojár Maťo"
+      "Type: e-shop database server",
+      "Age: 6 years, RAID 10 disk array (4 disks)",
+      "Complaints: 6 days",
+      "Accompanied by: developer Maťo"
     ],
-    "sprievod": "Vývojár Maťo: „Začalo to v týždni, keď sme nasadili novú verziu 4.12. Treba ju vrátiť späť.“"
+    "sprievod": "Developer Maťo: “It started the week we deployed the new version 4.12. We need to roll it back.”"
   },
-  "povaha": "Unavený korporátny zamestnanec na nočnej zmene. Sťažuje sa na vývojárov a hovorí IT slangom.",
+  "povaha": "A tired corporate employee on the night shift. Complains about developers and talks in IT slang.",
   "nevie": [
-    "presné čísla a metriky (na to treba monitoring)",
-    "čo s ním admini robili počas sťahovania",
-    "detaily o fyzickom stave svojho hardvéru"
+    "exact numbers and metrics (that needs monitoring)",
+    "what the admins did to him during the move",
+    "details about the physical state of his hardware"
   ],
   "sprievod_reakcie": {
-    "zmeny": "Maťo: „Sťahovanie? Veď normálne nabehol. Je to verzia 4.12, vravím.“",
-    "cpu": "Maťo: „CPU v pohode, takže je to určite nejaký pomalý dopyt v novej verzii.“",
-    "alarmy": "Maťo: „Vidíte, žiadne alarmy. Hardvér je v pohode, je to softvér.“",
-    "deploy_log": "Maťo: „V pondelok nasadenie, odvtedy problém. Rollback a hotovo.“",
-    "sql_profil": "Maťo: „Nové SQL je v norme? To bude nejaká chyba merania.“",
-    "cron": "Maťo: „Záloha? Tú nikdy neriešime, to je vec adminov.“",
-    "smart": "Maťo: „Disk? Ja som vývojár, disky nevidím. …Ale tá verzia mi stále nesedí.“"
+    "zmeny": "Maťo: “The move? It booted up just fine. It's version 4.12, I'm telling you.”",
+    "cpu": "Maťo: “CPU is fine, so it must be some slow query in the new version.”",
+    "alarmy": "Maťo: “See, no alarms. The hardware is fine, it's the software.”",
+    "deploy_log": "Maťo: “Deploy on Monday, problems ever since. Roll back and we're done.”",
+    "sql_profil": "Maťo: “The new SQL is normal? Must be a measurement error.”",
+    "cron": "Maťo: “Backups? We never deal with those, that's the admins' job.”",
+    "smart": "Maťo: “A disk? I'm a developer, I don't see disks. …But that version still bugs me.”"
   },
   "otazky": [
     {
       "id": "kedy",
-      "otazka": "Kedy presne ti je zle?",
-      "odpoved": "Každé ráno od šiestej do pol deviatej. Ale divné je, že začínam byť unavený už okolo druhej v noci."
+      "otazka": "When exactly do you feel bad?",
+      "odpoved": "Every morning from six to half past eight. But the strange thing is I start getting tired already around two at night."
     },
     {
       "id": "zmeny",
-      "otazka": "Zmenilo sa niečo okolo teba?",
-      "odpoved": "Nová verzia aplikácie... a minulý týždeň ma sťahovali do inej miestnosti. Na 20 minút ma vypli. Ale potom som normálne nabehol."
+      "otazka": "Has anything changed around you?",
+      "odpoved": "A new app version... and last week they moved me to a different room. They switched me off for 20 minutes. But then I booted up normally."
     },
     {
       "id": "cpu",
-      "otazka": "Ako sa ti darí s procesorom?",
-      "odpoved": "Procesor je v pohode, maximálne 35 %."
+      "otazka": "How is your CPU doing?",
+      "odpoved": "The CPU is fine, 35 % at most."
     },
     {
       "id": "alarmy",
-      "otazka": "Hlásil tvoj monitoring nejaké alarmy?",
-      "odpoved": "Nie, žiadne alarmy som nehlásil. Všetko v poriadku!",
+      "otazka": "Did your monitoring report any alarms?",
+      "odpoved": "No, I didn't report any alarms. Everything's fine!",
       "klame": true,
-      "pravda_poznamka": "Upozornenia boli počas sťahovania stlmené."
+      "pravda_poznamka": "Alerts were muted during the move."
     }
   ],
   "vysetrenia": [
@@ -61,59 +61,59 @@
       "miestnost": "archiv",
       "prop": "archiv",
       "cena": 10,
-      "popis": "Nasadenia za 2 týždne",
-      "vysledok": "Po 9:40 v4.12.0 (nový košík, upravené SQL). Ut 14:00 v4.12.1 (texty). Odvtedy nič. Výkonnostné testy v4.12 na stagingu: p95 180 ms.",
+      "popis": "Deployments over 2 weeks",
+      "vysledok": "Mon 9:40 v4.12.0 (new cart, modified SQL). Tue 14:00 v4.12.1 (texts). Nothing since. Performance tests of v4.12 on staging: p95 180 ms.",
       "falosna_stopa": true,
       "cas": 5
     },
     {
       "id": "navstevnost",
-      "nazov": "Graf návštevnosti",
+      "nazov": "Traffic chart",
       "miestnost": "vysetrovna",
       "prop": "logy",
       "cena": 30,
-      "popis": "Požiadavky za minútu podľa hodín",
-      "vysledok": "6:00–8:00: 300–450 req/min (rovnako ako minulý mesiac). Večerná špička 2 100 req/min a latencia vtedy v norme (p95 240 ms).",
+      "popis": "Requests per minute by hour",
+      "vysledok": "6:00–8:00: 300–450 req/min (same as last month). Evening peak 2,100 req/min with normal latency (p95 240 ms).",
       "cas": 10
     },
     {
       "id": "io_metriky",
-      "nazov": "Diskové metriky (IO)",
+      "nazov": "Disk metrics (IO)",
       "miestnost": "vysetrovna",
       "prop": "logy",
       "cena": 60,
-      "popis": "IO wait a latencia disku za týždeň",
-      "vysledok": "IO wait bežne 2 %, od ~2:10 rastie, ráno až 70 %, po 8:30 klesá. Latencia čítania disku: bežne 1 ms, ráno 40–120 ms.",
+      "popis": "IO wait and disk latency over a week",
+      "vysledok": "IO wait normally 2 %, rises from ~2:10, up to 70 % in the morning, drops after 8:30. Disk read latency: normally 1 ms, 40–120 ms in the morning.",
       "cas": 15
     },
     {
       "id": "cron",
-      "nazov": "Plánované úlohy (cron)",
+      "nazov": "Scheduled jobs (cron)",
       "miestnost": "archiv",
       "prop": "archiv",
       "cena": 10,
-      "popis": "Zoznam nočných úloh",
-      "vysledok": "02:00 záloha pg_dump: predtým trvala 35 minút, posledných 6 dní trvá 4–6 hodín! 03:00 rotácia logov. 04:30 prepočet odporúčaní.",
+      "popis": "List of nightly jobs",
+      "vysledok": "02:00 pg_dump backup: used to take 35 minutes, for the last 6 days it takes 4–6 hours! 03:00 log rotation. 04:30 recommendations recalculation.",
       "cas": 5
     },
     {
       "id": "smart",
-      "nazov": "Kontrola diskového poľa",
+      "nazov": "Disk array check",
       "miestnost": "vysetrovna",
       "prop": "smart_sken",
       "cena": 120,
-      "popis": "Zdravotný stav každého disku v poli",
-      "vysledok": "Disk sdc: realokované sektory 0 → 1 842 (rast od minulej stredy), čakajúce sektory 112. Pole stále hlási OPTIMAL. Upozornenia monitoringu stlmené počas sťahovania rackov.",
+      "popis": "Health status of every disk in the array",
+      "vysledok": "Disk sdc: reallocated sectors 0 → 1,842 (growing since last Wednesday), 112 pending sectors. The array still reports OPTIMAL. Monitoring alerts were muted during the rack move.",
       "cas": 30
     },
     {
       "id": "sql_profil",
-      "nazov": "Profil SQL dopytov",
+      "nazov": "SQL query profile",
       "miestnost": "vysetrovna",
       "prop": "logy",
       "cena": 90,
-      "popis": "Najpomalšie dopyty",
-      "vysledok": "Nové SQL na zľavy: 12 ms priemer, v norme. Ráno sú pomalé VŠETKY dopyty rovnako, aj tie staré.",
+      "popis": "Slowest queries",
+      "vysledok": "New discount SQL: 12 ms average, normal. In the morning ALL queries are equally slow, including the old ones.",
       "falosna_stopa": true,
       "cas": 20
     }
@@ -127,50 +127,54 @@
     {
       "akcia": "archiv",
       "id": "deploy_log",
-      "popis": "Súper číta deploy log",
+      "popis": "The rival reads the deploy log",
       "istota": 0.1
     },
     {
       "akcia": "vysetrenie",
       "id": "sql_profil",
-      "popis": "Súper profiluje SQL dopyty",
+      "popis": "The rival profiles SQL queries",
       "istota": 0.2
     },
     {
       "akcia": "vysetrenie",
       "id": "io_metriky",
-      "popis": "Súper meria IO disku",
+      "popis": "The rival measures disk IO",
       "istota": 0.45
     },
     {
       "akcia": "archiv",
       "id": "cron",
-      "popis": "Súper kontroluje cron",
+      "popis": "The rival checks cron",
       "istota": 0.65
     },
     {
       "akcia": "vysetrenie",
       "id": "smart",
-      "popis": "Súper kontroluje diskové pole",
+      "popis": "The rival checks the disk array",
       "istota": 0.95
     },
     {
       "akcia": "diagnoza",
-      "text": "Zlyhávajúci disk sdc v RAID spomaľuje IO, záloha preto trvá do rána.",
+      "text": "Failing disk sdc in the RAID slows down IO, so the backup runs into the morning.",
       "spravne": true,
       "istota": 1.0
     }
   ],
   "pravda": {
-    "pricina": "Zlyhávajúci disk sdc v RAID poli (rastúce zlé sektory, pravdepodobne po presune rackov) spomaľuje IO. Nočná záloha preto trvá namiesto 35 minút 4–6 hodín a dusí disky aj ráno. Nová verzia aplikácie nie je príčinou.",
-    "falosna_stopa": "Nová verzia aplikácie v4.12 → rollback (nič nevyrieši)",
+    "pricina": "Failing disk sdc in the RAID array (growing bad sectors, probably after the rack move) slows down IO. The nightly backup therefore takes 4–6 hours instead of 35 minutes and chokes the disks into the morning. The new app version is not the cause.",
+    "falosna_stopa": "New app version v4.12 → rollback (fixes nothing)",
     "kluc_slova": [
       "sdc",
+      "sector",
+      "failing disk",
+      "faulty disk",
+      "bad disk",
+      "RAID",
+      "SMART",
       "sektor",
       "zlyhavajuci disk",
-      "vadny disk",
-      "RAID",
-      "SMART"
+      "vadny disk"
     ],
     "rozhodujuce": "smart"
   }

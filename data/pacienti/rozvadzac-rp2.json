@@ -1,129 +1,129 @@
 {
   "id": "rozvadzac-rp2",
-  "nazov": "Rozvádzač RP2: vypína a horí mu hlava",
-  "domena": "elektro",
+  "nazov": "Switchboard RP2: keeps tripping and has a fever",
+  "domena": "electrical",
   "cas_limit": 120,
   "pacient": {
-    "meno": "Rozvádzač RP2",
+    "meno": "Switchboard RP2",
     "typ": "rozvadzac",
-    "uvod": "Pán doktor, za tri týždne mi štyrikrát vypadol hlavný istič. Vždy cez deň, medzi desiatou a treťou. A je mi strašne teplo, raz zo mňa išiel aj smrad spálenej izolácie.",
+    "uvod": "Doctor, my main breaker has tripped four times in three weeks. Always during the day, between ten and three. And I'm terribly hot, once I even gave off a smell of burnt insulation.",
     "karta": [
-      "Typ: podružný rozvádzač, 2. poschodie kancelárskej budovy",
-      "Rok výroby: 1998",
-      "Hlavný istič: 3×63 A",
-      "Sprievod: údržbár Fero"
+      "Type: sub-distribution board, 2nd floor of an office building",
+      "Year of manufacture: 1998",
+      "Main breaker: 3×63 A",
+      "Accompanied by: caretaker Fero"
     ],
-    "sprievod": "Údržbár Fero: „Je to jasné preťaženie, ľudia si nosia ohrievače. Dajte mu istič 80 A a bude pokoj.“"
+    "sprievod": "Caretaker Fero: “It's obvious overload, people bring in heaters. Give it an 80 A breaker and that'll be the end of it.”"
   },
-  "povaha": "Starý mrzutý rozvádzač z roku 1998. Hovorí ako skúsený, trochu urazený elektrikár a rád frfle na moderné spotrebiče.",
+  "povaha": "A grumpy old switchboard from 1998. Talks like a seasoned, slightly offended electrician and loves to grumble about modern appliances.",
   "nevie": [
-    "čo presne je zapojené v zásuvkách na poschodí",
-    "presné prúdy a teploty (to treba zmerať)",
-    "moderné elektrotechnické pojmy, ktoré v roku 1998 nepoznal"
+    "what exactly is plugged into the sockets on the floor",
+    "exact currents and temperatures (those have to be measured)",
+    "modern electrical terms he didn't know back in 1998"
   ],
   "sprievod_reakcie": {
-    "kedy": "Fero: „Cez deň sú ľudia v robote a zapínajú ohrievače. Jasné ako facka.“",
-    "zmeny": "Fero: „LED-ky žerú menej ako žiarivky, to vie každý. To nebude ono.“",
-    "ohrievace": "Fero: „No vidíte! Ohrievače. Dajte mu osemdesiatku a ideme domov.“",
-    "odbery": "Fero: „Štyridsať ampér na fázu… no, tak skoro preťaženie. Skoro.“",
-    "termovizia": "Fero: „Teplo je teplo. Preťažený je, preto sa pečie.“",
-    "pocasie": "Fero: „Zima, ohrievače, istič. Hotovo.“",
-    "harmonicke": "Fero: „Harmo… čo? Za mojich čias sme také slová nepoužívali.“"
+    "kedy": "Fero: “During the day people are at work and switch on heaters. Clear as day.”",
+    "zmeny": "Fero: “LEDs use less than fluorescent tubes, everyone knows that. That won't be it.”",
+    "ohrievace": "Fero: “There you go! Heaters. Give it an eighty and let's go home.”",
+    "odbery": "Fero: “Forty amps per phase… well, that's almost overload. Almost.”",
+    "termovizia": "Fero: “Heat is heat. It's overloaded, that's why it's cooking.”",
+    "pocasie": "Fero: “Cold, heaters, breaker. Done.”",
+    "harmonicke": "Fero: “Harmo… what? In my day we didn't use words like that.”"
   },
   "otazky": [
     {
       "id": "kedy",
-      "otazka": "Kedy presne ti istič vypína?",
-      "odpoved": "Len v pracovné dni, medzi desiatou a treťou. Cez víkend mám pokoj."
+      "otazka": "When exactly does your breaker trip?",
+      "odpoved": "Only on workdays, between ten and three. At the weekend I'm fine."
     },
     {
       "id": "zmeny",
-      "otazka": "Zmenilo sa u teba niečo v poslednej dobe?",
-      "odpoved": "Hmm... v septembri mi vymenili všetky svetlá za nejaké nové LED panely. A prišlo veľa nových ľudí s počítačmi. Ale to sú drobnosti, nie?"
+      "otazka": "Has anything changed around you lately?",
+      "odpoved": "Hmm... in September they replaced all my lights with some new LED panels. And a lot of new people came in with computers. But those are details, right?"
     },
     {
       "id": "ohrievace",
-      "otazka": "Máš na sebe pripojené ohrievače?",
-      "odpoved": "Áno, určite! Je zima, všetci majú ohrievače!",
+      "otazka": "Do you have heaters connected to you?",
+      "odpoved": "Yes, definitely! It's cold, everyone has heaters!",
       "klame": true,
-      "pravda_poznamka": "Fero žiadny ohrievač nenašiel, kúrenie je ústredné."
+      "pravda_poznamka": "Fero found no heater; the building has central heating."
     },
     {
       "id": "kde_bolest",
-      "otazka": "Kde presne ťa to pečie?",
-      "odpoved": "Neviem presne... niekde vnútri. Všade je teplo."
+      "otazka": "Where exactly does it burn?",
+      "odpoved": "I don't know exactly... somewhere inside. It's hot everywhere."
     }
   ],
   "vysetrenia": [
     {
       "id": "odbery",
-      "nazov": "Meranie odberov (elektromer)",
+      "nazov": "Load measurement (meter)",
       "miestnost": "vysetrovna",
       "prop": "analyzator",
       "cena": 50,
-      "popis": "Prúdy na fázach L1–L3 za posledný mesiac",
-      "vysledok": "Istič 3×63 A. Maximá fáz v pracovné dni: L1 38 A, L2 41 A, L3 36 A. Najvyššia hodnota za mesiac: 47 A. Elektromer NEMERIA prúd v nulovom vodiči.",
+      "popis": "Currents on phases L1–L3 over the last month",
+      "vysledok": "Breaker 3×63 A. Phase peaks on workdays: L1 38 A, L2 41 A, L3 36 A. Highest value this month: 47 A. The meter does NOT measure current in the neutral conductor.",
       "falosna_stopa": true,
       "cas": 15
     },
     {
       "id": "termovizia",
-      "nazov": "Termovízia",
+      "nazov": "Thermal imaging",
       "miestnost": "vysetrovna",
       "prop": "termokamera",
       "cena": 120,
-      "popis": "Teplotná snímka rozvádzača",
-      "vysledok": "Fázové svorky 41–44 °C. Prípojnica N (nulový vodič): 78 °C! PE 27 °C, okolie 23 °C. Najteplejšie miesto je nulový vodič.",
+      "popis": "Thermal image of the switchboard",
+      "vysledok": "Phase terminals 41–44 °C. N busbar (neutral conductor): 78 °C! PE 27 °C, ambient 23 °C. The hottest spot is the neutral conductor.",
       "cas": 20
     },
     {
       "id": "harmonicke",
-      "nazov": "Celodenný záznam siete",
+      "nazov": "All-day network recording",
       "miestnost": "vysetrovna",
       "prop": "analyzator",
       "cena": 150,
-      "popis": "Napätie, prúdy a ich tvar počas celého dňa",
-      "vysledok": "THD napätia 3,1 %. THD prúdu fáz 48–62 %! Dominantná 3. harmonická (150 Hz). Fázové prúdy ~40 A, ďaleko pod 63 A ističa. Nulový vodič záznamník nemeral.",
+      "popis": "Voltage, currents and their waveform throughout the day",
+      "vysledok": "Voltage THD 3.1 %. Phase current THD 48–62 %! Dominant 3rd harmonic (150 Hz). Phase currents ~40 A, far below the 63 A breaker. The recorder did not measure the neutral conductor.",
       "cas": 45
     },
     {
       "id": "izolacia",
-      "nazov": "Meranie izolačného odporu",
+      "nazov": "Insulation resistance test",
       "miestnost": "vysetrovna",
       "prop": "analyzator",
       "cena": 80,
-      "popis": "Revízne meranie izolácie vodičov",
-      "vysledok": "Všetky izolačné odpory > 200 MΩ, v norme.",
+      "popis": "Inspection measurement of conductor insulation",
+      "vysledok": "All insulation resistances > 200 MΩ, normal.",
       "cas": 30
     },
     {
       "id": "dennik_zmien",
-      "nazov": "Denník zmien budovy",
+      "nazov": "Building change log",
       "miestnost": "archiv",
       "prop": "archiv",
       "cena": 10,
-      "popis": "Čo sa v budove menilo za 3 mesiace",
-      "vysledok": "1. 9. výmena 84 žiariviek za LED panely (zdroje bez PFC). 15. 9. nový nájomca: call centrum, 42 nových PC. 2. 10. oprava výťahu (iný rozvádzač). 20. 10. nové koberce.",
+      "popis": "What changed in the building over 3 months",
+      "vysledok": "1 Sep: 84 fluorescent tubes replaced with LED panels (drivers without PFC). 15 Sep: new tenant, a call centre with 42 new PCs. 2 Oct: lift repair (different switchboard). 20 Oct: new carpets.",
       "cas": 5
     },
     {
       "id": "revizia",
-      "nazov": "Posledná revízna správa",
+      "nazov": "Last inspection report",
       "miestnost": "archiv",
       "prop": "archiv",
       "cena": 10,
-      "popis": "Revízia z marca",
-      "vysledok": "Bez závad. RP2 dimenzovaný pre pôvodné osvetlenie a 12 PC. N vodič prívodu zmenšeného prierezu (inštalácia 1998).",
+      "popis": "Inspection from March",
+      "vysledok": "No defects. RP2 sized for the original lighting and 12 PCs. Supply neutral conductor has a reduced cross-section (1998 installation).",
       "cas": 5
     },
     {
       "id": "pocasie",
-      "nazov": "Záznam počasia",
+      "nazov": "Weather record",
       "miestnost": "archiv",
       "prop": "archiv",
       "cena": 10,
-      "popis": "Vonkajšie teploty za mesiac",
-      "vysledok": "Teplota klesla z 11 °C na 4 °C. Kúrenie v budove je ústredné (plyn), zapnuté od 5. 10.",
+      "popis": "Outdoor temperatures for the month",
+      "vysledok": "Temperature dropped from 11 °C to 4 °C. The building has central (gas) heating, on since 5 Oct.",
       "falosna_stopa": true,
       "cas": 5
     }
@@ -137,48 +137,50 @@
     {
       "akcia": "vysetrenie",
       "id": "odbery",
-      "popis": "Súper meria odbery na fázach",
+      "popis": "The rival measures the phase loads",
       "istota": 0.15
     },
     {
       "akcia": "otazka",
       "id": "ohrievace",
-      "popis": "Súper sa pýta na ohrievače",
+      "popis": "The rival asks about heaters",
       "istota": 0.1
     },
     {
       "akcia": "vysetrenie",
       "id": "termovizia",
-      "popis": "Súper robí termovíziu",
+      "popis": "The rival does thermal imaging",
       "istota": 0.45
     },
     {
       "akcia": "archiv",
       "id": "dennik_zmien",
-      "popis": "Súper číta denník zmien",
+      "popis": "The rival reads the change log",
       "istota": 0.7
     },
     {
       "akcia": "vysetrenie",
       "id": "harmonicke",
-      "popis": "Súper robí celodenný záznam siete",
+      "popis": "The rival runs an all-day network recording",
       "istota": 0.95
     },
     {
       "akcia": "diagnoza",
-      "text": "Tretie harmonické z LED zdrojov a PC prehrievajú poddimenzovaný nulový vodič.",
+      "text": "Third harmonics from LED drivers and PCs overheat the undersized neutral conductor.",
       "spravne": true,
       "istota": 1.0
     }
   ],
   "pravda": {
-    "pricina": "Tretie harmonické prúdy z nelineárnych záťaží (LED zdroje bez PFC, 42 nových PC) sa sčítavajú v nulovom vodiči. Prúd v N (58 A) prevyšuje fázové prúdy a poddimenzovaný N vodič sa prehrieva. Nejde o preťaženie fáz.",
-    "falosna_stopa": "Preťaženie ohrievačmi kvôli zime → väčší istič (nebezpečné!)",
+    "pricina": "Third-harmonic currents from non-linear loads (LED drivers without PFC, 42 new PCs) add up in the neutral conductor. The neutral current (58 A) exceeds the phase currents and the undersized neutral overheats. The phases are not overloaded.",
+    "falosna_stopa": "Overload from heaters because of the cold → bigger breaker (dangerous!)",
     "kluc_slova": [
+      "harmonic",
+      "neutral",
+      "THD",
       "harmonick",
       "nulov",
-      "N vodic",
-      "THD"
+      "N vodic"
     ],
     "rozhodujuce": "harmonicke"
   }

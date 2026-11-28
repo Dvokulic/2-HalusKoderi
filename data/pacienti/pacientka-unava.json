@@ -1,130 +1,130 @@
 {
   "id": "pacientka-unava",
-  "nazov": "Pani Jana: únava a bolesti hlavy",
-  "domena": "zdravie",
+  "nazov": "Ms. Jana: fatigue and headaches",
+  "domena": "health",
   "cas_limit": 120,
   "pacient": {
-    "meno": "Jana, 34 rokov",
+    "meno": "Jana, 34",
     "typ": "clovek",
-    "uvod": "Pán doktor, už päť týždňov som strašne unavená, bolí ma hlava a občas sa mi točí hlava aj je mi nevoľno. Asi je to z novej práce, je tam veľa stresu.",
+    "uvod": "Doctor, for five weeks now I've been terribly tired, my head hurts, and sometimes I get dizzy and nauseous. It's probably the new job, there's a lot of stress.",
     "karta": [
-      "Žena, 34 rokov, účtovníčka",
-      "Ťažkosti: 5 týždňov",
-      "Lieky: ibuprofén pri bolesti hlavy, vitamín D od minulého týždňa",
-      "Praktický lekár zvažuje: stres alebo chudokrvnosť"
+      "Female, 34, accountant",
+      "Complaints: 5 weeks",
+      "Medication: ibuprofen for headaches, vitamin D since last week",
+      "GP is considering: stress or anaemia"
     ],
-    "sprievod": "Kolegyňa z čakárne: „To je stresom, ona v tej novej práci robí aj nadčasy.“"
+    "sprievod": "Colleague from the waiting room: “It's stress. She works overtime at that new job.”"
   },
-  "povaha": "Unavená a ústretová. Všetko zľahčuje, ospravedlňuje sa a zvaľuje to na prácu. Hovorí krátko.",
+  "povaha": "Tired and accommodating. Downplays everything, apologises and blames it all on work. Speaks briefly.",
   "nevie": [
-    "ako funguje technika v dome a kto ju naposledy kontroloval",
-    "lekárske pojmy a hodnoty z vyšetrení",
-    "presné dátumy, kedy čo začalo"
+    "how the appliances in the house work and who last checked them",
+    "medical terms and test values",
+    "exact dates of when things started"
   ],
   "sprievod_reakcie": {
-    "mimo_domu": "Kolegyňa: „No jasné, u rodičov predsa nerobila nadčasy!“",
-    "byt": "Kolegyňa: „Nové okná sú pekná vec. Ale stres z práce nevyriešia.“",
-    "ostatni": "Kolegyňa: „Mačka je lenivá, lebo je zima. To vie každý.“",
-    "technika": "Kolegyňa: „Vidíte, doma majú všetko v poriadku. Je to tá práca.“",
-    "krv": "Kolegyňa: „Feritín v nižšej norme! Hovorila som: chudokrvnosť a stres.“",
-    "pracovna_karta": "Kolegyňa: „Nadčasy! Čierne na bielom!“",
-    "cohb": "Kolegyňa: „…no, ja som len hovorila, čo som počula.“"
+    "mimo_domu": "Colleague: “Well of course, she didn't do overtime at her parents'!”",
+    "byt": "Colleague: “New windows are nice. But they won't fix work stress.”",
+    "ostatni": "Colleague: “The cat is lazy because it's winter. Everyone knows that.”",
+    "technika": "Colleague: “See, everything at home is fine. It's the job.”",
+    "krv": "Colleague: “Low-normal ferritin! I told you: anaemia and stress.”",
+    "pracovna_karta": "Colleague: “Overtime! It's right there in black and white!”",
+    "cohb": "Colleague: “…well, I was only saying what I'd heard.”"
   },
   "otazky": [
     {
       "id": "kedy",
-      "otazka": "Kedy je to najhoršie?",
-      "odpoved": "Ráno po prebudení, hlava ma bolí asi do desiatej. V práci sa mi to cez deň zlepší. Cez víkend doma je to horšie."
+      "otazka": "When is it at its worst?",
+      "odpoved": "In the morning after I wake up, my head hurts until about ten. It gets better during the day at work. At the weekend at home it's worse."
     },
     {
       "id": "mimo_domu",
-      "otazka": "Bola si niekde preč z domu? Ako ti tam bolo?",
-      "odpoved": "Bola som tri dni u rodičov a vlastne... skoro nič ma nebolelo."
+      "otazka": "Have you been away from home lately? How did you feel there?",
+      "odpoved": "I spent three days at my parents' and actually... almost nothing hurt."
     },
     {
       "id": "byt",
-      "otazka": "Zmenilo sa niečo u teba doma?",
-      "odpoved": "V októbri nám vymenili okná za nové plastové, konečne netiahne. A začali sme kúriť."
+      "otazka": "Has anything changed at home?",
+      "odpoved": "In October we had the windows replaced with new plastic ones, finally no draught. And we started heating."
     },
     {
       "id": "ostatni",
-      "otazka": "Má doma niekto podobné ťažkosti?",
-      "odpoved": "Priateľ sa sťažuje na bolesti hlavy, ale vraví, že je to z počasia. A mačka je posledný mesiac nejaká lenivá."
+      "otazka": "Does anyone at home have similar problems?",
+      "odpoved": "My boyfriend complains about headaches, but he says it's the weather. And the cat has been kind of lazy this past month."
     },
     {
       "id": "stres",
-      "otazka": "Ako zvládaš stres v práci?",
-      "odpoved": "Je to náročné, ale už je to lepšie, nadčasy skončili.",
+      "otazka": "How are you coping with the stress at work?",
+      "odpoved": "It's demanding, but it's better now, the overtime is over.",
       "klame": false
     },
     {
       "id": "technika",
-      "otazka": "Je u vás doma všetko technicky v poriadku?",
-      "odpoved": "Jasné, priateľ si na tom zakladá, všetko máme skontrolované. Okná sú nové a kúrenie ide ako hodinky.",
+      "otazka": "Is everything technically in order at your home?",
+      "odpoved": "Sure, my boyfriend is very particular about it, everything's been checked. The windows are new and the heating runs like clockwork.",
       "klame": true,
-      "pravda_poznamka": "Kotol má asi 15 rokov a servis si nikto nepamätá (Dotazník o domácnosti v archíve)."
+      "pravda_poznamka": "The boiler is about 15 years old and nobody remembers a service (Household questionnaire in the archive)."
     }
   ],
   "vysetrenia": [
     {
       "id": "krv",
-      "nazov": "Krvný obraz",
+      "nazov": "Blood count",
       "miestnost": "vysetrovna",
       "prop": "laboratorium",
       "cena": 40,
-      "popis": "Základný krvný obraz a biochémia",
-      "vysledok": "Hemoglobín 128 g/l (norma). Feritín 22 µg/l (nižšia norma). Vitamín D 18 ng/ml (znížený). TSH a glykémia v norme.",
+      "popis": "Basic blood count and biochemistry",
+      "vysledok": "Haemoglobin 128 g/l (normal). Ferritin 22 µg/l (low-normal). Vitamin D 18 ng/ml (low). TSH and glucose normal.",
       "falosna_stopa": true,
       "cas": 30
     },
     {
       "id": "cohb",
-      "nazov": "Krvné plyny",
+      "nazov": "Blood gases",
       "miestnost": "vysetrovna",
       "prop": "laboratorium",
       "cena": 60,
-      "popis": "Kyslík, oxid uhličitý a frakcie hemoglobínu v krvi",
-      "vysledok": "pO2, pCO2 a saturácia kyslíkom v norme. Frakcia COHb 14 % (norma pre nefajčiarov < 3 %).",
+      "popis": "Oxygen, carbon dioxide and haemoglobin fractions in the blood",
+      "vysledok": "pO2, pCO2 and oxygen saturation normal. COHb fraction 14 % (normal for non-smokers < 3 %).",
       "cas": 20
     },
     {
       "id": "ct_hlavy",
-      "nazov": "CT hlavy",
+      "nazov": "Head CT",
       "miestnost": "vysetrovna",
       "prop": "ct",
       "cena": 300,
-      "popis": "Zobrazenie mozgu",
-      "vysledok": "Bez patologického nálezu.",
+      "popis": "Brain imaging",
+      "vysledok": "No pathological findings.",
       "cas": 45
     },
     {
       "id": "ekg",
-      "nazov": "EKG",
+      "nazov": "ECG",
       "miestnost": "vysetrovna",
       "prop": "analyzator",
       "cena": 50,
-      "popis": "Elektrická aktivita srdca",
-      "vysledok": "Sínusový rytmus, mierna tachykardia 96/min, inak v norme.",
+      "popis": "Electrical activity of the heart",
+      "vysledok": "Sinus rhythm, mild tachycardia 96/min, otherwise normal.",
       "cas": 15
     },
     {
       "id": "dotaznik_byt",
-      "nazov": "Dotazník o domácnosti",
+      "nazov": "Household questionnaire",
       "miestnost": "archiv",
       "prop": "archiv",
       "cena": 10,
-      "popis": "Bývanie, kúrenie, spotrebiče",
-      "vysledok": "Starý dom. Kúrenie: plynový kotol v kúpeľni, cca 15 rokov, servis si nepamätá. Nové tesné plastové okná od októbra. Domáce zviera: mačka.",
+      "popis": "Housing, heating, appliances",
+      "vysledok": "Old house. Heating: gas boiler in the bathroom, about 15 years old, no service anyone remembers. New airtight plastic windows since October. Pet: cat.",
       "cas": 5
     },
     {
       "id": "pracovna_karta",
-      "nazov": "Pracovná anamnéza",
+      "nazov": "Occupational history",
       "miestnost": "archiv",
       "prop": "archiv",
       "cena": 10,
-      "popis": "Záznam zo závodnej preventívky",
-      "vysledok": "Účtovníčka, prvý mesiac veľa nadčasov, teraz normálny režim. Kancelária vetraná, kolegovia bez ťažkostí.",
+      "popis": "Record from the company health check",
+      "vysledok": "Accountant, a lot of overtime in the first month, normal hours now. Office well ventilated, colleagues have no complaints.",
       "falosna_stopa": true,
       "cas": 5
     }
@@ -138,50 +138,53 @@
     {
       "akcia": "vysetrenie",
       "id": "krv",
-      "popis": "Súper robí krvný obraz",
+      "popis": "The rival orders a blood count",
       "istota": 0.1
     },
     {
       "akcia": "archiv",
       "id": "pracovna_karta",
-      "popis": "Súper číta pracovnú anamnézu",
+      "popis": "The rival reads the occupational history",
       "istota": 0.1
     },
     {
       "akcia": "otazka",
       "id": "kedy",
-      "popis": "Súper sa pýta, kedy je to najhoršie",
+      "popis": "The rival asks when it is at its worst",
       "istota": 0.35
     },
     {
       "akcia": "archiv",
       "id": "dotaznik_byt",
-      "popis": "Súper číta dotazník o domácnosti",
+      "popis": "The rival reads the household questionnaire",
       "istota": 0.7
     },
     {
       "akcia": "vysetrenie",
       "id": "cohb",
-      "popis": "Súper robí krvné plyny",
+      "popis": "The rival orders blood gases",
       "istota": 0.98
     },
     {
       "akcia": "diagnoza",
-      "text": "Chronická otrava oxidom uhoľnatým zo starého plynového kotla.",
+      "text": "Chronic carbon monoxide poisoning from an old gas boiler.",
       "spravne": true,
       "istota": 1.0
     }
   ],
   "pravda": {
-    "pricina": "Chronická otrava oxidom uhoľnatým (CO) zo starého plynového kotla v byte, zhoršená novými tesnými oknami a začiatkom vykurovacej sezóny. Doma horšie, mimo domu lepšie, partner aj mačka majú tiež ťažkosti.",
-    "falosna_stopa": "Stres z novej práce / chudokrvnosť → oddych a železo (pacientka sa ďalej otravuje)",
+    "pricina": "Chronic carbon monoxide (CO) poisoning from an old gas boiler in the flat, made worse by the new airtight windows and the start of the heating season. Worse at home, better away from home; her boyfriend and the cat have symptoms too.",
+    "falosna_stopa": "Stress from the new job / anaemia → rest and iron (the patient keeps getting poisoned)",
     "kluc_slova": [
+      "carbon monoxide",
+      "co poisoning",
+      "carboxyhemoglobin",
+      "carboxyhaemoglobin",
+      "boiler",
+      "COHb",
       "oxid uhol",
       "otrava CO",
-      "otrava oxidom",
-      "karboxyhemoglobin",
-      "kotl",
-      "COHb"
+      "kotl"
     ],
     "rozhodujuce": "cohb"
   }
