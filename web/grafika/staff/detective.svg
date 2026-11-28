@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 206" role="img" aria-label="Detective">
+<title>Detective</title>
+<ellipse cx="72" cy="190" rx="51" ry="9" fill="#33473c" opacity=".28"/>
+<path d="M42 139l28-3 5 44-12 10-28-3Zm32-2 29 1 8 49-31 4-8-12Z" fill="#52636c" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M38 178l22 1 7 11-37 2-5-5Zm46 0 23-1 13 8-2 7-37-1Z" fill="#3f4944" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M55 79 35 86 23 115l1 41 15 4 1-37-4 29q16 10 31 4l5-11 5 11q17 7 32-2l-4-32 8 34 13-3-2-36-17-31-17-8Z" fill="#adc1b3" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 96l7 19-4 29 10 12-8 4-13-6-2-31Zm80-3 10 23 2 37-10 4-11-33 5-7Z" fill="#718c81" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M53 79q18 13 37-1l-9 48-9 23-10-23Z" fill="#8c6450" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M54 75 61 66h23l7 17-16 10-16-3Z" fill="#e5b08b" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 38q8-17 23-17 23 1 29 22l-2 21q-6 16-20 20-19-2-27-19-8 0-9-8 0-8 7-8Z" fill="#e5b08b" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 61q-14-28 6-38 23-12 47 6l-4 20-9-14q-17 11-34 10l-2 17z" fill="#724934" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="62" cy="55" rx="2.8" ry="3.1" fill="#3a342f"/><ellipse cx="84" cy="55" rx="2.8" ry="3.1" fill="#3a342f"/>
+<path d="M75 54l-2 10 5 1m-14 7q8 4 16 0" fill="none" stroke="#745340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 84l-8 15 9 6-5 8 15 18m30-46 10 15-10 6 4 7-15 18" fill="none" stroke="#667c6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="41" cy="150" rx="6" ry="8" fill="#e5b08b"/><ellipse cx="115" cy="151" rx="6" ry="8" fill="#e5b08b"/>
+<path d="M51 51h19l-1 12H54zm23 0h20l-1 12H77zm-4 4h5" fill="none" stroke="#405b56" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 126l42 3-2 15-42-2-8-10Z" fill="#789186" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M73 129q10-7 17 0l-5 12-12 3Z" fill="#e5b08b" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M95 116l7 5-18 24-7-4Z" fill="#647670" stroke="#3e453f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="111" r="13" fill="#a4c0b1" fill-opacity=".74" stroke="#4c665e" stroke-width="4"/><path d="M102 110q1-5 7-6" fill="none" stroke="#d1dbc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

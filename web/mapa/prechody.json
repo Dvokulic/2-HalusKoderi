@@ -1620,7 +1620,7 @@
                   "y": 465
                 },
                 {
-                  "height": 37,
+                  "height": 36,
                   "id": 33,
                   "name": "lab_counter",
                   "opacity": 1,
@@ -1639,12 +1639,12 @@
                   "rotation": 0,
                   "type": "prekazka",
                   "visible": true,
-                  "width": 257,
-                  "x": 2002,
-                  "y": 439
+                  "width": 241,
+                  "x": 2000,
+                  "y": 434
                 },
                 {
-                  "height": 113,
+                  "height": 82,
                   "id": 34,
                   "name": "trolley",
                   "opacity": 1,
@@ -1663,9 +1663,9 @@
                   "rotation": 0,
                   "type": "prekazka",
                   "visible": true,
-                  "width": 180,
-                  "x": 2637,
-                  "y": 571
+                  "width": 143,
+                  "x": 2664,
+                  "y": 594
                 },
                 {
                   "height": 43,
@@ -1716,7 +1716,7 @@
                   "y": 573
                 },
                 {
-                  "height": 47,
+                  "height": 59,
                   "id": 37,
                   "name": "cabinet",
                   "opacity": 1,
@@ -1735,9 +1735,9 @@
                   "rotation": 0,
                   "type": "prekazka",
                   "visible": true,
-                  "width": 193,
+                  "width": 126,
                   "x": 4156,
-                  "y": 625
+                  "y": 656
                 },
                 {
                   "height": 78,
@@ -1812,7 +1812,7 @@
                   "y": 1255
                 },
                 {
-                  "height": 45,
+                  "height": 59,
                   "id": 41,
                   "name": "cabinet",
                   "opacity": 1,
@@ -1831,9 +1831,9 @@
                   "rotation": 0,
                   "type": "prekazka",
                   "visible": true,
-                  "width": 187,
+                  "width": 126,
                   "x": 2686,
-                  "y": 1456
+                  "y": 1466
                 }],
          "opacity":1,
          "type":"objectgroup",

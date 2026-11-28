@@ -1,0 +1,41 @@
+{
+  "width": 1440,
+  "height": 810,
+  "rooms": {
+    "vysetrovna": {
+      "background": "../grafika/rooms/exam-room.svg",
+      "stations": [
+        { "id": "ct-scanner", "props": ["ct"], "label": "CT scanner", "marker": [390, 504], "approach": [390, 553] },
+        { "id": "laboratory", "props": ["laboratorium"], "label": "Laboratory", "marker": [655, 433], "approach": [655, 513] },
+        { "id": "measuring-console", "props": ["analyzator", "logy", "smart_sken"], "label": "Measuring console", "marker": [858, 454], "approach": [858, 520] },
+        { "id": "thermal-camera", "props": ["termokamera"], "label": "Thermal camera", "marker": [1246, 577], "approach": [1141, 614] }
+      ]
+    },
+    "archiv": {
+      "background": "../grafika/rooms/records.svg",
+      "stations": [
+        { "id": "patient-records", "props": ["archiv"], "label": "Archive records", "marker": [613, 436], "approach": [613, 497] }
+      ]
+    },
+    "zasadacka": {
+      "background": "../grafika/rooms/consultation-room.svg",
+      "staff": [
+        { "id": "diagnostician", "label": "Diagnostician", "art": "../grafika/staff/diagnostician.svg", "feet": [475, 585], "height": 176 },
+        { "id": "detective", "label": "Detective", "art": "../grafika/staff/detective.svg", "feet": [621, 603], "height": 182 },
+        { "id": "skeptic", "label": "Skeptic", "art": "../grafika/staff/skeptic.svg", "feet": [767, 585], "height": 172 }
+      ],
+      "stations": [
+        { "id": "medical-team", "label": "Consult the team", "marker": [621, 610], "approach": [621, 657] }
+      ]
+    },
+    "primar": {
+      "background": "../grafika/rooms/chief-office.svg",
+      "staff": [
+        { "id": "chief", "label": "Chief physician", "art": "../grafika/staff/chief.svg", "feet": [709, 570], "height": 188 }
+      ],
+      "stations": [
+        { "id": "diagnosis", "label": "Submit a diagnosis", "marker": [709, 582], "approach": [709, 629] }
+      ]
+    }
+  }
+}

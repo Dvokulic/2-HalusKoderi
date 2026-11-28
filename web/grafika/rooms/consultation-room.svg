@@ -33,5 +33,19 @@
 <path d="M34 102l22 14 153-23v13L55 130l-22-15Z" fill="#637c72" stroke="#493f37" stroke-width="3"/>
 <path d="M86 74l21 32m24-36 22 29" fill="none" stroke="#7b9083" stroke-width="2"/>
 </g>
-<g aria-hidden="true"><path d="M559 53h316l-26 24H586Z" fill="#657771" opacity=".32"/><path d="M565 50h304l-22 17H588Z" fill="#f3f4df" stroke="#7c9389" stroke-width="2"/><path d="M590 55h253l-8 7H599Z" fill="#ffffff" opacity=".8"/></g>
+<g aria-hidden="true"><path d="M559 53h316l-26 24H586Z" fill="#657771" opacity=".32"/><path d="M565 50h304l-22 17H588Z" fill="#f3f4df" stroke="#7c9389" stroke-width="2"/><path d="M590 55h253l-8 7H599Z" fill="#e6e9d6" opacity=".8"/></g>
+<g id="supply-trolley" transform="translate(1150 402)">
+<ellipse cx="57" cy="111" rx="57" ry="14" fill="#354d45" opacity=".23"/>
+<path d="M13 32v70m78-28v46m11-63v48M13 92l78 25 11-12" fill="none" stroke="#59776e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="13" cy="103" r="6" fill="#485d56"/><circle cx="91" cy="121" r="6" fill="#485d56"/>
+<path d="M0 27 26 15l86 31-24 14ZM0 27l88 33v14L0 41Z" fill="#a8bfb0" stroke="#43534e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M88 60l24-14v12L88 74Z" fill="#78968a" stroke="#43534e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 24l15-7 37 13-17 8Z" fill="#ded7b9" stroke="#43534e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M29 25l25 8" fill="none" stroke="#9a947b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="whiteboard-tray" transform="translate(464 311)">
+<rect x="0" y="0" width="118" height="8" rx="2" fill="#859789" stroke="#43534e" stroke-width="2"/>
+<rect x="9" y="-4" width="26" height="5" rx="2" fill="#9d7e6c" stroke="#43534e" stroke-width="2"/>
+<rect x="39" y="-4" width="24" height="5" rx="2" fill="#668f88" stroke="#43534e" stroke-width="2"/>
+</g>
 </svg>

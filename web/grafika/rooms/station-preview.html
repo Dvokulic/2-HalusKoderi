@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hospital room artwork</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #263c36; color: #e7e6d3; font: 16px system-ui, sans-serif; }
+    main { max-width: 1480px; margin: auto; padding: clamp(10px, 3vw, 36px); }
+    h1, h2 { font-family: Georgia, serif; }
+    section { min-width: 0; }
+    #rooms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+    .room { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #8da897; border-radius: 6px; background: #465950; }
+    img { position: absolute; display: block; }
+    .background { inset: 0; width: 100%; height: 100%; }
+    .actor { transform: translate(-50%, calc(-100% * 190 / 206)); }
+    .marker { position: absolute; transform: translate(-50%, -50%); background: #2b4940; color: #eceddb; border: 1px solid #afc8af; border-radius: 4px; padding: 2px 5px; font-size: clamp(8px, 1vw, 12px); white-space: nowrap; }
+    .staff-list { margin: 6px 0 0; color: #cbd7c2; font-size: .84rem; }
+    @media (max-width: 850px) { #rooms { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hospital room artwork</h1>
+    <div id="rooms"></div>
+  </main>
+  <script type="module">
+    const manifest = new URL("../../mapa/room-stations.json", location.href);
+    const response = await fetch(manifest);
+    if (!response.ok) throw new Error("Could not load the room artwork manifest");
+    const { width, height, rooms } = await response.json();
+    const titles = {
+      vysetrovna: "Examination room",
+      archiv: "Records archive",
+      zasadacka: "Consultation room",
+      primar: "Chief physician’s office",
+    };
+
+    function image(path, className, alt) {
+      const element = document.createElement("img");
+      element.className = className;
+      element.src = new URL(path, manifest);
+      element.alt = alt;
+      return element;
+    }
+
+    function place(element, [x, y]) {
+      element.style.left = (100 * x / width) + "%";
+      element.style.top = (100 * y / height) + "%";
+    }
+
+    for (const [id, data] of Object.entries(rooms)) {
+      const section = document.createElement("section");
+      const heading = document.createElement("h2");
+      heading.textContent = titles[id];
+      const room = document.createElement("div");
+      room.className = "room";
+      room.append(
+        image(data.background, "background", titles[id]),
+        image("../grafika/ambulancia/odchod/0.svg", "door", "Closed door"),
+      );
+      const door = room.querySelector(".door");
+      place(door, [932, 229]);
+      door.style.width = (100 * 224 / width) + "%";
+      const staff = data.staff ?? [];
+      for (const actor of staff) {
+        const sprite = image(actor.art, "actor", actor.label);
+        place(sprite, actor.feet);
+        sprite.style.height = (100 * actor.height / height) + "%";
+        room.append(sprite);
+      }
+      for (const station of data.stations) {
+        const marker = document.createElement("span");
+        marker.className = "marker";
+        marker.textContent = "E · " + station.label;
+        place(marker, station.marker);
+        room.append(marker);
+      }
+      section.append(heading, room);
+      if (staff.length) {
+        const names = document.createElement("p");
+        names.className = "staff-list";
+        names.textContent = staff.map(({ label }) => label).join(" · ");
+        section.append(names);
+      }
+      document.querySelector("#rooms").append(section);
+    }
+  </script>
+</body>
+</html>

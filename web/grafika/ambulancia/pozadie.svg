@@ -63,7 +63,7 @@
   <path d="M551 198l5 96-7 39m317-140-6 102 10 43" fill="none" stroke="#a1ad8e" stroke-width="2"/>
 
   <!-- Left workstation with a flat display and paperwork. -->
-  <path d="M13 603l297-64 88 34-263 97Z" fill="#513e2e" opacity=".27"/>
+  <path d="M39 615l290-24 40 23-278 71Z" fill="#513e2e" opacity=".27"/>
   <path d="M44 518l88-35 203 31-64 42-190 32Z" fill="#b79162" class="obrys"/>
   <path d="M44 518l37 70v77l-37-58Z" fill="#826347" class="obrys"/>
   <path d="M81 588l190-32v84l-190 26Z" fill="#9b7555" class="obrys"/>
@@ -71,7 +71,7 @@
   <path d="M95 598l149-27v21l-149 25Zm0 28 149-24v21l-149 24Z" fill="#b18b62" class="obrys"/>
   <path d="M155 599l29-5m-29 32 29-5" fill="none" stroke="#55483a" stroke-width="4" stroke-linecap="round"/>
   <!-- Flat display and metal stand on the workstation. -->
-  <path d="M143 518l44-4m-22 0 4-34" fill="none" stroke="#434e49" stroke-width="6" stroke-linecap="round"/>
+  <path d="M144 525l42-7m-22 1 4-30" fill="none" stroke="#434e49" stroke-width="6" stroke-linecap="round"/>
   <path d="M105 451l96-15 5 48-96 16Z" fill="#586b65" class="obrys"/>
   <path d="M110 455l87-14 3 39-85 14Z" fill="#324b47" class="obrys"/>
   <path d="M121 474l14-2 5-6 6 11 7-7 15-2m-46 14 54-7" fill="none" stroke="#b4d2a8" stroke-width="2"/>
@@ -124,15 +124,15 @@
   <path d="M1264 490l135 77v128l-135-82Z" fill="#ab8767" class="obrys"/>
   <path d="M1277 510l52 30v89l-52-31Zm63 36 46 27v93l-46-27Z" fill="#b99673" class="obrys"/>
   <path d="M1317 571v17m39 7v17" stroke="#5c5245" stroke-width="4" stroke-linecap="round"/>
-  <path d="M1323 154l82 56v97l-82-47Z" fill="#826e56" class="obrys"/>
-  <path d="M1329 168l70 46v81l-70-41Z" fill="#d5c69f"/>
-  <path d="M1360 206v43m-13-30 30 19" fill="none" stroke="#9a5348" stroke-width="7"/>
-  <path d="M1281 453l-14-39 35 18 32-2-12 43Z" fill="#a57054" class="obrys"/>
-  <path d="M1294 433q-40-16-39-46 26 2 39 32-12-42 5-54 24 18 4 55 17-32 39-20-2 23-39 35Z" fill="#758666" class="obrys"/>
-  <path d="M1299 427l1-47m2 45 29-19m-34 21-32-33" class="tenka"/>
+  <path d="M1323 171l67 46v72l-67-44Z" fill="#826e56" class="obrys"/>
+  <path d="M1329 184l54 37v56l-54-35Z" fill="#d5c69f"/>
+  <path d="M1356 210v39m-14-29 27 18" fill="none" stroke="#9a5348" stroke-width="7"/>
+  <path d="M1281 460l-14-39 35 18 32-2-12 43Z" fill="#a57054" class="obrys"/>
+  <path d="M1294 440q-40-16-39-46 26 2 39 32-12-42 5-54 24 18 4 55 17-32 39-20-2 23-39 35Z" fill="#758666" class="obrys"/>
+  <path d="M1299 434l1-47m2 45 29-19m-34 21-32-33" class="tenka"/>
   <rect x="290" y="201" width="210" height="28" rx="4" fill="#565746" class="obrys"/>
   <text x="395" y="221" class="stitok">PATIENT ENTRANCE</text>
   <rect x="937" y="201" width="215" height="28" rx="4" fill="#3d5b54" class="obrys"/>
   <text x="1044" y="221" class="stitok">OTHER ROOMS</text>
-<g aria-hidden="true"><path d="M559 53h316l-26 24H586Z" fill="#657771" opacity=".32"/><path d="M565 50h304l-22 17H588Z" fill="#f3f4df" stroke="#7c9389" stroke-width="2"/><path d="M590 55h253l-8 7H599Z" fill="#ffffff" opacity=".8"/></g>
+<g aria-hidden="true"><path d="M559 53h316l-26 24H586Z" fill="#657771" opacity=".32"/><path d="M565 50h304l-22 17H588Z" fill="#f3f4df" stroke="#7c9389" stroke-width="2"/><path d="M590 55h253l-8 7H599Z" fill="#e6e9d6" opacity=".8"/></g>
 </svg>
