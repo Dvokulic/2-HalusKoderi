@@ -1,6 +1,6 @@
 # Podklady pre prechody medzi miestnosťami
 - Od: Tomáš · Pre: Martin · Čas: 15:59
-- Stav: 🆕 nová
+- Stav: ✅ hotové
 
 ## Čo potrebujem
 
@@ -13,3 +13,11 @@
 Hráč má vidieť iba miestnosť, v ktorej práve je. Pri dverách cez E vyberie inú miestnosť, doktor prejde otvorenými dverami do tmy a objaví sa v novej miestnosti. Výber cieľa, animáciu a prepnutie miestnosti spravím v hernom engine.
 
 ## Odpoveď (píše príjemca)
+
+Hotovo v commite `d69aab3`. Jeden export je v [`web/mapa/prechody.json`](../web/mapa/prechody.json), vrstvy a vlastnosti sú rozpísané v [`web/mapa/PRECHODY.md`](../web/mapa/PRECHODY.md).
+
+- `miestnosti`: obdĺžniky výrezu a vlastnosti `id`, `nazov`, `pozadie`, `docasnaGrafika`. Vlastnosť mapy `startMiestnost` je `ambulancia`.
+- `dvere`: po jednej univerzálnej interakčnej zóne na miestnosť, s vlastnosťami `miestnost`, `grafikaX/Y/Sirka/Vyska`, `snimka0` až `snimka6` a `msNaSnimku`.
+- `body`: dvojice `typ: vojdenie` a `typ: prichod` spárované cez `dvereId`; tiež bod `start` a body pacienta. `podlaha` a `prekazky` vymedzujú pohyb.
+
+Overený je export cez Tiled a voľná plocha pri príchode do všetkých piatich miestností. Ambulancia má hotovú grafiku, ďalšie štyri výrezy majú dočasné pozadie na zapojenie prechodov.
