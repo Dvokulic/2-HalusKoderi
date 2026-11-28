@@ -1,3 +1,5 @@
+import i18n, { t } from "../shared/i18n.js";
+
 (() => {
   const $ = (id) => document.getElementById(id);
   const caseForm = $("case-form");
@@ -33,7 +35,10 @@
     const id = typeof item === "string" ? item : item?.id ?? item?.evidence_id ?? item?.evidence;
     const label = localized(item, "label") ?? localized(item, "name") ?? localized(item, "text")
       ?? translated("evidence_" + id, id);
-    const englishName = item?.label_en ?? item?.name_en ?? item?.text_en ?? state.report?.evidence_en?.[id];
+    const englishKey = "evidence_" + id;
+    const english = t(englishKey, "en");
+    const englishName = item?.label_en ?? item?.name_en ?? item?.text_en ?? state.report?.evidence_en?.[id]
+      ?? (english !== englishKey ? english : undefined);
     return label && englishName && englishName !== label ? label + " (" + englishName + ")" : label ?? englishName ?? t("noData");
   }
 
@@ -205,18 +210,24 @@
       renderRare(result.rare_watch ?? []);
     }
 
-    const symptoms = report.symptoms ?? report.answers ?? {};
+    const timeline = [...(report.timeline ?? []), ...(state.demo ? state.demoFindings : [])];
+    const recordedAnswers = new Map();
+    for (const item of timeline) {
+      if (item.kind === "answer" && item.evidence_id) recordedAnswers.set(item.evidence_id, item);
+    }
+    const symptoms = report.symptoms ?? report.answers ?? [...recordedAnswers.values()];
     const rows = Array.isArray(symptoms)
       ? symptoms.map((item) => answerRow(evidenceLabel(item), valueLabel(item.value)))
       : Object.entries(symptoms).map(([id, value]) => answerRow(evidenceLabel(id), valueLabel(value)));
     $("symptoms").replaceChildren(...(rows.length ? rows : [node("div", t("noData"), "muted")]));
-    const timeline = [...(report.timeline ?? []), ...(state.demo ? state.demoFindings : [])];
     list("timeline", timeline, (item) => {
       if (typeof item === "string") return node("li", item);
       const message = localized(item, "text") ?? localized(item, "label")
         ?? (item.evidence_id ? evidenceLabel(item) + " · " + valueLabel(item.value) : valueLabel(item.value));
       const line = node("li", message);
-      const timestamp = item.at ?? item.created_at ?? item.timestamp;
+      const rawTimestamp = item.at ?? item.created_at ?? item.timestamp;
+      const timestamp = typeof rawTimestamp === "string" && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(rawTimestamp)
+        ? rawTimestamp.replace(" ", "T") + "Z" : rawTimestamp;
       if (timestamp && Number.isFinite(Date.parse(timestamp))) {
         const time = node("time", new Intl.DateTimeFormat(i18n.lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp)));
         time.dateTime = timestamp;
@@ -309,7 +320,10 @@
     const values = new FormData(authForm);
     let signedIn = false;
     try {
-      await request("/api/login", { email: values.get("email"), password: values.get("password") });
+      const register = event.submitter?.value === "register";
+      const credentials = { email: values.get("email"), password: values.get("password") };
+      if (register) await request("/api/register", { ...credentials, role: "doctor", lang: i18n.lang });
+      else await request("/api/login", credentials);
       signedIn = true;
       authForm.reset();
     } catch { status("case-status", "signInFailed", true); }
@@ -328,7 +342,7 @@
       if (state.demo) {
         state.demoFindings.push({ text, at: new Date().toISOString() });
       } else {
-        const updated = await request(casePath() + "/findings", { text, value: text });
+        const updated = await request(casePath() + "/findings", { text });
         state.report = updated.result
           ? { ...state.report, ...updated }
           : { ...state.report, result: updated };

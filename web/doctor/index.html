@@ -7,8 +7,7 @@
   <link rel="icon" href="../shared/logo.svg">
   <link rel="stylesheet" href="../shared/styles.css">
   <link rel="stylesheet" href="./styles.css">
-  <script defer src="../shared/i18n.js"></script>
-  <script defer src="./report.js"></script>
+  <script type="module" src="./report.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -39,8 +38,12 @@
     <form class="card auth" id="auth-form" hidden>
       <h2 data-i18n="signIn">Prihlásiť sa</h2>
       <label><span data-i18n="email">E-mail</span><input name="email" type="email" autocomplete="username" required></label>
-      <label><span data-i18n="password">Heslo</span><input name="password" type="password" autocomplete="current-password" required></label>
-      <button class="button" data-i18n="signIn">Prihlásiť sa</button>
+      <label><span data-i18n="password">Heslo</span><input name="password" type="password" maxlength="128" autocomplete="current-password" required></label>
+      <p class="muted section-note" data-i18n="patient.demoAccount"></p>
+      <div class="auth-actions">
+        <button class="button" value="login" data-i18n="signIn">Prihlásiť sa</button>
+        <button class="button button-secondary" value="register" data-i18n="register">Vytvoriť účet</button>
+      </div>
     </form>
     <article id="report" hidden>
       <p class="notice" id="demo-notice" hidden></p>

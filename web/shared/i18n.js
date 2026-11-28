@@ -1,4 +1,4 @@
-(function () {
+const i18n = (function () {
   const dictionary = {
     sk: {
       brand: "HalušKóderi", product: "Virtuálna ambulancia", language: "Jazyk",
@@ -82,6 +82,53 @@
     },
   };
 
+  const patientCopy = {
+    sk: {
+      title: "Virtuálny doktor", signIn: "Prihlásiť sa", register: "Vytvoriť účet",
+      email: "E-mail", password: "Heslo", demoAccount: "Použi iba fiktívny účet a vymyslené údaje.",
+      disclaimer: "Edukačný prototyp, nie zdravotnícka pomôcka. Rozhoduje lekár.",
+      welcome: "Pacientsky portál", newCase: "Začať rozhovor", history: "História",
+      logout: "Odhlásiť sa", noHistory: "Zatiaľ nemáš žiadne rozhovory.",
+      openCase: "Otvoriť", back: "Späť", answered: "Zodpovedané otázky", noAnswer: "Neviem",
+      yes: "Áno", no: "Nie", answer: "Odoslať odpoveď", freeText: "Odpovedať vlastnými slovami",
+      result: "Výsledok rozhovoru", nextStep: "Odporúčaný ďalší krok", mock: "Skúšobný režim: ukážkový výsledok pre vymyslený prípad.",
+      triage_home: "Domáca starostlivosť", triage_doctor: "Kontaktovať lekára",
+      triage_emergency: "Pohotovosť", triage_112: "Volajte 112",
+      likely: "Najpravdepodobnejšia možnosť", ruleOut: "Možnosti na vylúčenie", source: "Zdroj",
+      why: "Prečo?", checkBack: "Ozvi sa do {days} dní alebo hneď, ak sa stav zmení.",
+      changed: "Niečo sa zmenilo", describeChange: "Čo sa zmenilo?", share: "Zdieľať s lekárom",
+      shareCode: "Kód pre lekára", save: "Uložiť", loading: "Načítava sa…",
+      error: "Akciu sa nepodarilo dokončiť. Skús znova.", credentials: "Skontroluj e-mail a heslo.",
+      duplicate: "Tento e-mail sa už používa.", role: "Tento účet nemá prístup k pacientskemu portálu.",
+      unauthorized: "Prihlás sa znova.", date: "Aktualizované", incomplete: "Rozpracovaný rozhovor",
+      more: "Ďalšie možnosti", missingSource: "Pre túto položku nie je dostupný zdroj.",
+    },
+    en: {
+      title: "Virtual doctor", signIn: "Sign in", register: "Create an account",
+      email: "Email", password: "Password", demoAccount: "Use a fictional account and made-up information only.",
+      disclaimer: "Educational prototype, not a medical device. A doctor decides.",
+      welcome: "Patient portal", newCase: "Start an interview", history: "History",
+      logout: "Sign out", noHistory: "You have no interviews yet.",
+      openCase: "Open", back: "Back", answered: "Questions answered", noAnswer: "I don’t know",
+      yes: "Yes", no: "No", answer: "Submit answer", freeText: "Answer in your own words",
+      result: "Interview result", nextStep: "Suggested next step", mock: "Demo mode: an example result for a fictional case.",
+      triage_home: "Home care", triage_doctor: "Contact a doctor",
+      triage_emergency: "Emergency department", triage_112: "Call 112",
+      likely: "Most likely possibility", ruleOut: "Possibilities to rule out", source: "Source",
+      why: "Why?", checkBack: "Check back within {days} days or immediately if anything changes.",
+      changed: "Something changed", describeChange: "What changed?", share: "Share with my doctor",
+      shareCode: "Code for your doctor", save: "Save", loading: "Loading…",
+      error: "Could not complete the action. Try again.", credentials: "Check your email and password.",
+      duplicate: "That email is already registered.", role: "This account cannot access the patient portal.",
+      unauthorized: "Please sign in again.", date: "Updated", incomplete: "Interview in progress",
+      more: "Other possibilities", missingSource: "No source is available for this item.",
+    },
+  };
+
+  for (const [language, strings] of Object.entries(patientCopy)) {
+    for (const [key, value] of Object.entries(strings)) dictionary[language]["patient." + key] = value;
+  }
+
   function storedLanguage() {
     try { return localStorage.getItem("haluskoderi-language"); }
     catch { return null; }
@@ -90,8 +137,11 @@
   const requested = new URLSearchParams(location.search).get("lang");
   let lang = [requested, storedLanguage()].find((key) => Object.hasOwn(dictionary, key)) ?? "sk";
 
-  function t(key, values = {}) {
-    const text = dictionary[lang][key] ?? dictionary.en[key] ?? key;
+  function t(key, languageOrValues = {}, explicitValues = {}) {
+    const selected = typeof languageOrValues === "string" && Object.hasOwn(dictionary, languageOrValues)
+      ? languageOrValues : lang;
+    const values = typeof languageOrValues === "string" ? explicitValues : languageOrValues;
+    const text = dictionary[selected][key] ?? dictionary.en[key] ?? key;
     return text.replace(/\{(\w+)\}/g, (token, name) => Object.hasOwn(values, name) ? values[name] : token);
   }
 
@@ -132,12 +182,14 @@
   }
 
   document.documentElement.lang = lang;
-  window.t = t;
-  window.i18n = { t, translate, setLanguage, mountLanguageSwitch, get lang() { return lang; } };
   function initialize() {
     for (const node of document.querySelectorAll("[data-language-switch]")) mountLanguageSwitch(node);
     translate();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize, { once: true });
   else initialize();
+  return { t, translate, setLanguage, mountLanguageSwitch, get lang() { return lang; } };
 })();
+
+export const { t, translate, setLanguage, mountLanguageSwitch } = i18n;
+export default i18n;

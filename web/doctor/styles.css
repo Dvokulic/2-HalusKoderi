@@ -10,6 +10,7 @@
 .auth, #report { margin-top: 1rem; }
 .auth { display: grid; gap: .75rem; max-width: 28rem; }
 .auth input { display: block; margin-top: .25rem; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .report-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1rem; }
 .report-main, .report-aside { display: grid; align-content: start; gap: 1rem; min-width: 0; }
 #report > .notice { margin-bottom: .75rem; }
