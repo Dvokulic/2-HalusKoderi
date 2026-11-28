@@ -1,0 +1,185 @@
+{
+  "id": "ucet-zamietnuta-platba",
+  "nazov": "Mr. Account: a declined payment and a blocked card",
+  "domena": "finance",
+  "cas_limit": 120,
+  "pacient": {
+    "meno": "Mr. Account",
+    "typ": "ucet",
+    "uvod": "Doctor, one of my payments was declined yesterday and since this morning I'm completely blocked. I must have run out of money. Or the bank simply hates me.",
+    "karta": [
+      "Type: personal current account with a debit card",
+      "Owner: Ms. Gizka, 61",
+      "Complaints: since this morning, card blocked",
+      "Accompanied by: the owner herself"
+    ],
+    "sprievod": "Ms. Gizka: “It's the bank's system, it's always broken. Or that e-shop was a scam – I paid and still got nothing.”"
+  },
+  "povaha": "An anxious accountant. Speaks in percentages and paragraphs and quotes 'article 4' of everything. Very proud of his security.",
+  "nevie": [
+    "what Ms. Gizka typed into her phone",
+    "who exactly sent the messages",
+    "how the bank's fraud monitoring works"
+  ],
+  "sprievod_reakcie": {
+    "status_banky": "Ms. Gizka: “See! Their system was down. I told you.”",
+    "eshop": "Ms. Gizka: “Late deliveries! I knew that shop was a scam.”",
+    "zostatok": "Ms. Gizka: “The money is there… so it IS the bank's fault.”",
+    "transakcie": "Ms. Gizka: “Abroad? I haven't left town since spring!”",
+    "sms": "Ms. Gizka: “…but it looked exactly like a message from my bank.”"
+  },
+  "otazky": [
+    {
+      "id": "kedy",
+      "otazka": "When exactly did it start?",
+      "odpoved": "Yesterday at 20:58 Ms. Gizka bought tea online for €34.90. A minute later she was told it had been declined. This morning – card blocked. That's a 100 % failure rate, Doctor."
+    },
+    {
+      "id": "udaje",
+      "otazka": "Who else handles your card?",
+      "odpoved": "Nobody. Only Ms. Gizka, and she is very careful. According to article 4, my details never leave the vault.",
+      "klame": true,
+      "pravda_poznamka": "Yesterday evening Ms. Gizka typed the card details and a code into a page she opened from a text message."
+    },
+    {
+      "id": "spravy",
+      "otazka": "Did you get any messages yesterday?",
+      "odpoved": "A few. Banks send messages all the time. I'm an account, I don't read, I count."
+    },
+    {
+      "id": "blokacia",
+      "otazka": "Who blocked you, and did they say why?",
+      "odpoved": "The bank, of course. At night, without a word. Typical."
+    },
+    {
+      "id": "nakup",
+      "otazka": "Did the tea arrive?",
+      "odpoved": "Not yet. Ms. Gizka says that proves the shop is a scam. I have no opinion, I'm only 61 % sure of anything."
+    }
+  ],
+  "vysetrenia": [
+    {
+      "id": "status_banky",
+      "nazov": "Bank system status",
+      "miestnost": "vysetrovna",
+      "prop": "logy",
+      "cena": 40,
+      "popis": "Outages and maintenance reported by the bank",
+      "vysledok": "Planned maintenance yesterday 02:00–02:20. Three customers reported card problems around 21:00.",
+      "falosna_stopa": true,
+      "cas": 10
+    },
+    {
+      "id": "zostatok",
+      "nazov": "Balance check",
+      "miestnost": "vysetrovna",
+      "prop": "analyzator",
+      "cena": 30,
+      "popis": "Current balance and limits",
+      "vysledok": "Balance €1,240.17. No overdraft, limits normal.",
+      "cas": 10
+    },
+    {
+      "id": "eshop",
+      "nazov": "Shop reviews",
+      "miestnost": "archiv",
+      "prop": "archiv",
+      "cena": 10,
+      "popis": "Reviews and order status of the tea shop",
+      "vysledok": "Shop 'TeaTime', online for 8 years. 12 recent reviews complain about late delivery. Order status: paid, not yet shipped.",
+      "falosna_stopa": true,
+      "cas": 5
+    },
+    {
+      "id": "transakcie",
+      "nazov": "Transaction and device log",
+      "miestnost": "vysetrovna",
+      "prop": "logy",
+      "cena": 60,
+      "popis": "Card transactions and registered devices",
+      "vysledok": "20:58 TeaTime €34.90 – APPROVED. 21:07 card registered on a new device (mobile wallet, unknown phone). 23:41, 23:44, 23:52 – three payments abroad (€480, €650, €990) – declined; card blocked at 23:53.",
+      "cas": 15
+    },
+    {
+      "id": "sms",
+      "nazov": "Messages archive",
+      "miestnost": "archiv",
+      "prop": "archiv",
+      "cena": 10,
+      "popis": "Text messages received on the owner's phone yesterday",
+      "vysledok": "20:59 from 'BANK': 'Your payment of €34.90 was declined. Details: bnk-info.link/4Kq' 21:06 from 'BANK': 'Code 4821 for your request.'",
+      "cas": 5
+    },
+    {
+      "id": "karta_chip",
+      "nazov": "Card chip scan",
+      "miestnost": "vysetrovna",
+      "prop": "smart_sken",
+      "cena": 80,
+      "popis": "Physical check of the card",
+      "vysledok": "Chip and magnetic stripe OK.",
+      "cas": 15
+    }
+  ],
+  "optimalny_postup": [
+    "sms",
+    "transakcie"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "vysetrenie",
+      "id": "status_banky",
+      "popis": "The rival checks the bank system status",
+      "istota": 0.1
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "zostatok",
+      "popis": "The rival checks the balance",
+      "istota": 0.15
+    },
+    {
+      "akcia": "archiv",
+      "id": "eshop",
+      "popis": "The rival reads the shop reviews",
+      "istota": 0.3
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "transakcie",
+      "popis": "The rival reads the transaction and device log",
+      "istota": 0.6
+    },
+    {
+      "akcia": "archiv",
+      "id": "sms",
+      "popis": "The rival reads the messages archive",
+      "istota": 0.95
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Phishing: a fake 'payment declined' SMS led to a fake page; the attacker added the card to his mobile wallet and the bank blocked it after fraudulent payments.",
+      "spravne": true,
+      "istota": 1.0
+    }
+  ],
+  "pravda": {
+    "pricina": "Phishing by text message (smishing): a fake SMS claimed the €34.90 payment had been declined and sent Ms. Gizka to a fake page, where she entered her card details and the verification code. The attacker used them to add her card to his own mobile wallet. The original payment actually went through. The bank's fraud monitoring stopped three payments abroad and blocked the card – the block is protection, not a fault.",
+    "falosna_stopa": "Bank outage / no money / the e-shop is a scam → waiting or complaining to the bank (the attacker still has the card in his wallet).",
+    "kluc_slova": [
+      "phishing",
+      "smishing",
+      "fake sms",
+      "fake text",
+      "podvodna sms",
+      "podvodnu sms",
+      "podvodnej sms",
+      "falosna sms",
+      "falosnu sms",
+      "falosnej sms",
+      "mobile wallet",
+      "added the card"
+    ],
+    "rozhodujuce": "transakcie"
+  }
+}
