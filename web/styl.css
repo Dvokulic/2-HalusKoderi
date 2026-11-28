@@ -134,7 +134,9 @@ td,th{padding:6px 8px;border-bottom:1px solid #2a3a4d;text-align:left}
 .okno-hlavicka h2{margin:0;font-size:1rem}
 .okno-hry .zapisnik{border:0;padding:16px}
 .okno-hry .zapisnik h3{display:none}
-.okno-hry #zapisnik:empty::before{content:"Zatiaľ nemáš žiadne nálezy.";color:var(--muted)}
+.zapisnik:has(.nalez) .prazdny-zapisnik,.oznam-nalezu:empty{display:none}
+.oznam-nalezu{margin:8px 0 0}
+.poznamka-hry{font-size:.88em;color:var(--muted)}
 .vyber-nalezu{display:grid;gap:6px;margin-top:16px}
 .vyber-nalezu select{
   padding:8px;color:var(--text);background:#0b121a;border:1px solid #456779;border-radius:8px

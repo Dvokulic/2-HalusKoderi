@@ -77,7 +77,7 @@ async function vytvorPevneMiestnosti({ pacient, vysetrenia, otvor, vyberMiestnos
     podlaha = new Phaser.Geom.Polygon(m.podlaha.polygon.map(({ x, y }) =>
       ({ x: x + m.podlaha.x - m.x, y: y + m.podlaha.y - m.y })));
     scena.game.canvas.setAttribute("aria-label", m.nazov);
-    skupina.add(scena.add.text(34, 24, m.nazov, {
+    skupina.add(scena.add.text(34, 24, herneTexty.miestnosti?.[m.id === "primar" ? "diagnoza" : m.id]?.nazov ?? m.nazov, {
       color: "#f6f3e8", fontSize: "30px", backgroundColor: "#14232d", padding: { x: 14, y: 8 },
     }));
     if (m.id === "ambulancia") pridajPacienta();
@@ -99,14 +99,23 @@ async function vytvorPevneMiestnosti({ pacient, vysetrenia, otvor, vyberMiestnos
     const obraz = kresba(vstup.pozicia.x, vstup.pozicia.y, snimkyVstupu[0]);
     skupina.add(postava);
     interakcie.push({ x: miestoPacienta.x, y: miestoPacienta.y, nazov: "Osloviť pacienta",
-      ciel: "ambulancia", dostupne: () => pacientPrisiel });
+      vyzva: herneTexty.vyzvy?.pacient, ciel: "ambulancia", dostupne: () => pacientPrisiel });
     if (pacientPrisiel) return;
+    const oznam = scena.add.text(720, 82, hlaska(herneTexty.prichod?.vchadza, "Prichádza pacient.", {
+      meno: pacient.meno,
+    }), { color: "#fff", fontSize: "24px", backgroundColor: "#14232d", padding: { x: 10, y: 8 },
+      wordWrap: { width: 760 }, align: "center",
+    }).setOrigin(0.5, 0);
+    skupina.add(oznam);
     animujDvere(obraz, snimkyVstupu, vstup.msNaSnimku, () => {
       postava.setVisible(true);
       scena.tweens.add({
         targets: postava, x: miestoPacienta.x, y: miestoPacienta.y, duration: 680,
         onComplete: () => {
           pacientPrisiel = true;
+          if (!oznam.scene) return;
+          oznam.setText(hlaska(herneTexty.prichod?.sadol, "Pacient sedí a čaká."));
+          scena.time.delayedCall(1500, () => { if (oznam.scene) oznam.setVisible(false); });
           animujDvere(obraz, [...snimkyVstupu].reverse(), vstup.msNaSnimku);
         },
       });
@@ -120,8 +129,8 @@ async function vytvorPevneMiestnosti({ pacient, vysetrenia, otvor, vyberMiestnos
     const jeVysetrenie = id === "vysetrovna" || id === "archiv";
     const dostupne = zoznam.filter(({ miestnost }) => miestnost === id);
     const stanovistia = jeVysetrenie
-      ? [...new Map(dostupne.map((v) => [v.prop ?? v.id, v])).values()]
-        .map((v) => ({ nazov: v.nazov, prop: v.prop }))
+      ? [...new Map(dostupne.map((v) => [v.prop || v.id, v])).values()]
+        .map((v) => ({ nazov: herneTexty.pristroje?.[v.prop] ?? v.nazov, prop: v.prop, id: v.id }))
       : [];
     for (const [i, bod] of (stanovistia.length ? stanovistia : [{ nazov: nazvy[id] }]).entries()) {
       const x = 295 + (i % 3) * 235;
@@ -131,7 +140,10 @@ async function vytvorPevneMiestnosti({ pacient, vysetrenia, otvor, vyberMiestnos
       skupina.add(scena.add.text(x, y - 22, bod.nazov, {
         color: "#fff", align: "center", fontSize: "18px", wordWrap: { width: 192 },
       }).setOrigin(0.5));
-      interakcie.push({ x, y, nazov: bod.nazov, ciel });
+      const vyzva = herneTexty.vyzvy?.[{ vysetrovna: "pristroj", archiv: "archiv",
+        zasadacka: "doktor", primar: "primar" }[id]];
+      interakcie.push({ x, y, nazov: bod.nazov, vyzva: hlaska(vyzva, "", { nazov: bod.nazov }), ciel,
+        filter: bod.id ? { prop: bod.prop, id: bod.id, nazov: bod.nazov } : null });
     }
   }
 
@@ -178,8 +190,7 @@ async function vytvorPevneMiestnosti({ pacient, vysetrenia, otvor, vyberMiestnos
   }
 
   function najblizsiBod() {
-    return interakcie.find((bod) => (!bod.dostupne || bod.dostupne())
-      && Phaser.Math.Distance.Between(hrac.x, hrac.y, bod.x, bod.y) <= 65);
+    return interakcie.find((bod) => Phaser.Math.Distance.Between(hrac.x, hrac.y, bod.x, bod.y) <= 65);
   }
 
   function daSaVojst(x, y) {
@@ -206,8 +217,12 @@ async function vytvorPevneMiestnosti({ pacient, vysetrenia, otvor, vyberMiestnos
     const priVstupe = priDverach();
     const bod = priVstupe ? null : najblizsiBod();
     vyzva.setVisible(priVstupe || Boolean(bod));
-    if (priVstupe || bod) vyzva.setPosition(hrac.x, hrac.y - 125)
-      .setText(`[E] ${priVstupe ? "Vybrať miestnosť" : bod.nazov}`);
+    if (priVstupe || bod) {
+      const text = priVstupe ? "[E] Vybrať miestnosť"
+        : bod.dostupne && !bod.dostupne() ? hlaska(herneTexty.prichod?.nepripraveny, "Počkaj na pacienta.")
+          : bod.vyzva || `[E] ${bod.nazov}`;
+      vyzva.setPosition(hrac.x, hrac.y - 125).setText(text);
+    }
   }
 
   return {
@@ -219,7 +234,7 @@ async function vytvorPevneMiestnosti({ pacient, vysetrenia, otvor, vyberMiestnos
         return;
       }
       const bod = najblizsiBod();
-      if (bod) otvor(bod.ciel);
+      if (bod && (!bod.dostupne || bod.dostupne())) otvor(bod.ciel, bod.filter);
     },
     uvolniKlavesy() { scena?.input.keyboard.resetKeys(); },
     zrus() { hra.destroy(true); },

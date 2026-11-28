@@ -8,6 +8,13 @@
   const odpoved = $(".dialog");
   const zapisnik = $(".zapisnik");
   const chyba = $("#chyba-hry");
+  const prazdnyZapisnik = document.createElement("p");
+  prazdnyZapisnik.className = "prazdny-zapisnik male";
+  zapisnik.append(prazdnyZapisnik);
+  const oznamNalezu = document.createElement("p");
+  oznamNalezu.className = "male oznam-nalezu";
+  oznamNalezu.setAttribute("role", "status");
+  odpoved.append(oznamNalezu);
   const vyberDveri = document.createElement("dialog");
   vyberDveri.className = "okno-hry vyber-miestnosti";
   vyberDveri.setAttribute("aria-label", "Kam chceš ísť?");
@@ -18,6 +25,7 @@
   };
   let mapa;
   let caka = false;
+  let filterStanoviska;
 
   $("#hra").classList.add("hra-2d");
   $("#svet-hry").hidden = false;
@@ -40,16 +48,37 @@
 
   const povodneApi = api;
   api = (cesta, telo) => {
+    const kto = { "/api/otazka": "pacient", "/api/tim": telo?.doktor ?? "vseobecne",
+      "/api/diagnoza": "primar" }[cesta];
+    if (kto && okno.open) {
+      const texty = herneTexty.cakanie_ai;
+      const text = hlaska(texty?.[kto], hlaska(texty?.vseobecne, "Chvíľku strpenia…"));
+      dialog($("#dialog-kto").textContent, text);
+    }
     if (cesta === "/api/tim" && telo?.videne?.includes(S.vybranyNalez)) {
-      return povodneApi(cesta, { ...telo, nalez: S.vybranyNalez });
+      telo = { ...telo, nalez: S.vybranyNalez };
     }
     return povodneApi(cesta, telo);
   };
 
-  function otvor(ciel) {
+  const povodnyNalez = pridajNalez;
+  pridajNalez = (typ, nazov, text) => {
+    povodnyNalez(typ, nazov, text);
+    oznamNalezu.textContent = hlaska(herneTexty.zapisnik?.novy_nalez, "Nový záznam: {nazov}", { nazov });
+  };
+
+  const povodnyVysledok = ukazVysledok;
+  ukazVysledok = (v) => {
+    povodnyVysledok(v);
+    upravVysledok(v);
+  };
+
+  function otvor(ciel, filter = null) {
     const jeZapisnik = ciel === "zapisnik";
-    if (!jeZapisnik) povodnyChod(ciel);
-    $("#nadpis-okna").textContent = nazvy[ciel];
+    filterStanoviska = filter;
+    if (!jeZapisnik) vykresliMiestnost(ciel);
+    $("#nadpis-okna").textContent = filter?.nazov ?? herneTexty.miestnosti?.[ciel]?.nazov ?? nazvy[ciel];
+    prazdnyZapisnik.textContent = hlaska(herneTexty.zapisnik?.prazdny, "Zatiaľ nemáš žiadne nálezy.");
     obsah.hidden = jeZapisnik;
     odpoved.hidden = jeZapisnik;
     zapisnik.hidden = !jeZapisnik;
@@ -57,9 +86,29 @@
   }
 
   const povodnyChod = chod;
+  function vykresliMiestnost(ciel) {
+    povodnyChod(ciel);
+    const miestnost = herneTexty.miestnosti?.[ciel];
+    const nadpis = obsah.querySelector("h2");
+    if (nadpis) {
+      if (filterStanoviska) nadpis.textContent = filterStanoviska.nazov;
+      else if (miestnost?.nazov) nadpis.textContent = miestnost.nazov;
+      if (miestnost?.popis) {
+        if (nadpis.nextElementSibling?.matches("p.male")) nadpis.nextElementSibling.textContent = miestnost.popis;
+        else pridajPoznamku(nadpis, miestnost.popis);
+      }
+    }
+    if (filterStanoviska && (ciel === "vysetrovna" || ciel === "archiv")) {
+      const vMiestnosti = S.p.vysetrenia.filter(({ miestnost }) => miestnost === ciel);
+      obsah.querySelectorAll(".vys-karta").forEach((karta, i) => {
+        const v = vMiestnosti[i];
+        karta.hidden = filterStanoviska.prop ? v.prop !== filterStanoviska.prop : v.id !== filterStanoviska.id;
+      });
+    }
+  }
   chod = (miestnost) => {
     if (mapa && S.koniec && miestnost === "diagnoza") otvor(miestnost);
-    else povodnyChod(miestnost);
+    else vykresliMiestnost(miestnost);
   };
 
   const povodnaObrazovka = obrazovka;
@@ -78,12 +127,13 @@
       if (caka) return;
       caka = true;
       chyba.hidden = true;
+      oznamNalezu.textContent = "";
       try {
         return await akcia(...args);
       } catch (err) {
         console.error(err);
         poChybe?.();
-        const sprava = "Akciu sa nepodarilo dokončiť. Skús znova.";
+        const sprava = hlaska(herneTexty.zapisnik?.chyba_spojenia, "Akciu sa nepodarilo dokončiť. Skús znova.");
         if (okno.open) dialog("Spojenie s nemocnicou", sprava);
         else {
           chyba.textContent = sprava;
@@ -98,6 +148,8 @@
   const zacniHru = zacni;
   zacni = zamkniAkciu(async (pid) => {
     S.vybranyNalez = "";
+    filterStanoviska = null;
+    await nacitajHerneTexty();
     await zacniHru(pid);
     mapa = await vytvorPevneMiestnosti({
       pacient: S.p.pacient,
