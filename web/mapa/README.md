@@ -1,6 +1,6 @@
 # Nemocnica pre Tomáša
 
-Pre nový návrh s pevnou kamerou použi [scénu ambulancie](AMBULANCIA.md). Pôdorys s chodbou je popísaný nižšie.
+Pre pevný záber a prechody medzi miestnosťami použi [prechody.json](prechody.json) a [popis vrstiev](PRECHODY.md). Samostatný zdroj ambulancie je popísaný v [AMBULANCIA.md](AMBULANCIA.md). Pôdorys s chodbou je popísaný nižšie.
 
 Mapa má 96 × 58 polí po 32 px (3 072 × 1 856 px). Hore je ambulancia, vyšetrovňa a archív. Z chodby sa vchádza aj do zasadačky a kancelárie primára smerom nadol. Všetky miestnosti sa otvárajú z chodby.
 
