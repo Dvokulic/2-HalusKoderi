@@ -24,7 +24,7 @@ KOREN = Path(__file__).resolve().parent.parent
 HRACI = KOREN / "vysledky" / "hraci.jsonl"
 _lock = threading.Lock()
 
-app = FastAPI(title="Dr. House – Nemocnica HalušKóderi")
+app = FastAPI(title="Dr. House - HalušKóderi Hospital")
 llm = LLM()
 
 

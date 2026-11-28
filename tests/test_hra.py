@@ -102,7 +102,7 @@ def test_povaha_a_nevie_v_prompte_pacienta():
 
 def test_mock_odpoved_neviem_pouziva_hlasky():
     p = pripady.pacient("pacientka-unava")
-    out = ai.odpoved_pacienta(p, "Aký je najobľúbenejší film vesmírneho piráta?")
+    out = ai.odpoved_pacienta(p, "What is a space pirate's favourite movie?")
     hlasky_typu = ai._hlasky()["pacient_nevie"]["clovek"]
     assert out["odpoved"] in hlasky_typu
     assert out["otazka_id"] is None
@@ -209,7 +209,7 @@ def test_spravna_diagnoza_optimalnym_postupom(klient):
         text = " ".join(p["pravda"]["kluc_slova"])
         v = klient.post("/api/diagnoza", json={"pacient": p["id"], "text": text, "akcie": p["optimalny_postup"]}).json()
         assert v["spravne"] and v["ty"]["body"] == 1000, p["id"]
-        assert v["optimum"]["cas"] <= v["cas_limit"], f"optimum sa nezmestí do časového limitu: {p['id']}"
+        assert v["optimum"]["cas"] <= v["cas_limit"], f"optimum doesn't fit the time limit: {p['id']}"
 
 
 def test_index(klient):
@@ -236,7 +236,7 @@ class FalosneLLM:
         return {"akcia": "diagnoza", "diagnoza": "harmonics in the neutral conductor"}
 
 
-def test_super_rieši_krok_po_kroku():
+def test_rival_proceeds_step_by_step():
     p = vsetky()["rozvadzac-rp2"]
     kroky = p["optimalny_postup"][:2] or [p["vysetrenia"][0]["id"]]
     cesta = autopilot.zahraj_supera(p, FalosneLLM(p, kroky))
