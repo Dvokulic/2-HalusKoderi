@@ -1,0 +1,47 @@
+{
+  "optimalny_postup": [
+    "kto",
+    "kedy",
+    "lease_log",
+    "kniha"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "otazka",
+      "id": "kto",
+      "popis": "Rival: Question: Which devices have no internet?",
+      "istota": 0.15
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "lease_log",
+      "popis": "Rival: Exam: Router event log",
+      "istota": 0.15
+    },
+    {
+      "akcia": "otazka",
+      "id": "adresy",
+      "popis": "Rival: Question: Is everything in order on your side?",
+      "istota": 0.15
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "pakety",
+      "popis": "Rival: Exam: Network capture",
+      "istota": 0.62
+    },
+    {
+      "akcia": "archiv",
+      "id": "kniha",
+      "popis": "Rival: Archive: Office logbook",
+      "istota": 0.15
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Unauthorized DHCP server/rogue router under desk 7 is racing the legitimate router for DHCP leases. It gives some devices an incorrect default gateway/DNS, so those devices show connected but send no traffic to Router Rut and have no internet; the affected set changes with reboots/lease renewals. Provider outage and router age are red herrings.",
+      "spravne": true,
+      "istota": 1.0,
+      "popis": "The rival is making a diagnosis"
+    }
+  ]
+}

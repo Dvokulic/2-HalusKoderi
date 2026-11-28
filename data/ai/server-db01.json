@@ -5,16 +5,16 @@
   ],
   "superova_cesta": [
     {
-      "akcia": "otazka",
-      "id": "alarmy",
-      "popis": "Rival: Question: Did your monitoring report any alarms?",
-      "istota": 0.12
-    },
-    {
       "akcia": "archiv",
       "id": "cron",
       "popis": "Rival: Archive: Scheduled jobs (cron)",
       "istota": 0.15
+    },
+    {
+      "akcia": "otazka",
+      "id": "alarmy",
+      "popis": "Rival: Question: Did your monitoring report any alarms?",
+      "istota": 0.5
     },
     {
       "akcia": "vysetrenie",
@@ -26,11 +26,11 @@
       "akcia": "vysetrenie",
       "id": "smart",
       "popis": "Rival: Exam: Disk array check",
-      "istota": 0.6
+      "istota": 0.62
     },
     {
       "akcia": "diagnoza",
-      "text": "Príčinou je postupne zlyhávajúci disk sdc (rastúce reallocated a pending sectors) v RAID 10. Array síce hlási OPTIMAL, ale disk vykazuje čoraz viac chýb. Záloha pg_dump spúšťaná o 02:00 sa preto predlžuje z 35 minút na 4–6 hodín a prekrýva rannú prevádzku. Výsledkom je vysoký IO wait až 70 %, latencia čítania 40–120 ms a spomalenie requestov až na 9 sekúnd. Večerná prevádzka je v poriadku, lebo vtedy už záloha nebeží. Odporúčanie: okamžite vymeniť/izolovať disk sdc, overiť integritu RAID a obnoviť monitoring alertov.",
+      "text": "Disk sdc is degrading (1,842 reallocated sectors and 112 pending sectors), causing read/write retries and high disk latency. The 02:00 pg_dump backup now takes 4–6 hours instead of 35 minutes and overlaps the 06:00–08:00 traffic peak, so requests queue behind disk I/O and take up to 9 seconds. The RAID array still reports OPTIMAL because the monitoring alerts were muted during the rack move.",
       "spravne": true,
       "istota": 1.0,
       "popis": "The rival is making a diagnosis"

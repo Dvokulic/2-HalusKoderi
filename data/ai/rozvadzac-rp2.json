@@ -1,42 +1,37 @@
 {
   "optimalny_postup": [
     "zmeny",
+    "odbery",
     "termovizia"
   ],
   "superova_cesta": [
     {
       "akcia": "vysetrenie",
-      "id": "odbery",
-      "popis": "Rival: Exam: Load measurement (meter)",
-      "istota": 0.15
-    },
-    {
-      "akcia": "vysetrenie",
       "id": "termovizia",
       "popis": "Rival: Exam: Thermal imaging",
-      "istota": 0.5
+      "istota": 0.15
     },
     {
       "akcia": "vysetrenie",
       "id": "harmonicke",
       "popis": "Rival: Exam: All-day network recording",
-      "istota": 0.55
+      "istota": 0.62
     },
     {
       "akcia": "archiv",
       "id": "dennik_zmien",
       "popis": "Rival: Archive: Building change log",
-      "istota": 0.72
+      "istota": 0.7
     },
     {
       "akcia": "archiv",
       "id": "revizia",
       "popis": "Rival: Archive: Last inspection report",
-      "istota": 0.7
+      "istota": 0.78
     },
     {
       "akcia": "diagnoza",
-      "text": "Neutral conductor overload due to additive triplen harmonic currents from non-PFC LED drivers and PC switch-mode supplies. The reduced neutral cross-section from 1998 causes excessive heating of the N busbar, insulation degradation and burnt smell; the main breaker trips intermittently from thermal effects, not from a true 63 A phase overload.",
+      "text": "Harmonické prúdy (najmä triplen) zo spínaných zdrojov LED panelov a call centra sa sčítavajú v neutráli. Neutrál má zmenšený prierez z roku 1998, prehrieva sa na 78 °C a teplo spôsobuje termické vypínanie hlavného ističa. Fázové prúdy sú pod 63 A, takže nejde o bežné preťaženie ani o ohrievače; výmena za 80 A istič by problém zhoršila.",
       "spravne": true,
       "istota": 1.0,
       "popis": "The rival is making a diagnosis"

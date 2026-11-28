@@ -1,0 +1,40 @@
+{
+  "optimalny_postup": [
+    "zmena",
+    "nabijanie_log",
+    "pocasie"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "otazka",
+      "id": "kedy",
+      "popis": "Rival: Question: Which nights does it happen?",
+      "istota": 0.15
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "nabijanie_log",
+      "popis": "Rival: Exam: Charging log",
+      "istota": 0.15
+    },
+    {
+      "akcia": "archiv",
+      "id": "faktura",
+      "popis": "Rival: Archive: Electrician's invoice",
+      "istota": 0.15
+    },
+    {
+      "akcia": "archiv",
+      "id": "pocasie",
+      "popis": "Rival: Archive: Weather record",
+      "istota": 0.68
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "The intermittent charging failures are caused by moisture condensing in the budget outdoor junction box where the wallbox cable was joined. On humid nights, leakage or a connection fault drops the AC supply ('AC input lost'), so charging stops around 3 a.m. and does not restart. The traction battery is not the cause: there are no battery fault codes, and failures correlate with dew point rather than battery state.",
+      "spravne": true,
+      "istota": 1.0,
+      "popis": "The rival is making a diagnosis"
+    }
+  ]
+}

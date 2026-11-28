@@ -1,8 +1,8 @@
 {
   "optimalny_postup": [
+    "kedy",
     "mimo_domu",
     "ostatni",
-    "byt",
     "cohb"
   ],
   "superova_cesta": [
@@ -22,17 +22,17 @@
       "akcia": "vysetrenie",
       "id": "cohb",
       "popis": "Rival: Exam: Blood gases",
-      "istota": 0.62
+      "istota": 0.78
     },
     {
       "akcia": "archiv",
       "id": "dotaznik_byt",
       "popis": "Rival: Archive: Household questionnaire",
-      "istota": 0.82
+      "istota": 0.86
     },
     {
       "akcia": "diagnoza",
-      "text": "Chronic carbon monoxide intoxication due to incomplete combustion from an unserviced gas boiler in the bathroom, with inadequate ventilation after installation of airtight plastic windows. Supported by COHb 14%, headache, fatigue, dizziness, nausea, improvement away from home, and similar symptoms in boyfriend/cat.",
+      "text": "Chronická otrava oxidem uhelnatým (CO) z 15 let neservisovaného plynového kotle v koupelně, zhoršená novými vzduchotěsnými okny. Svědčí pro to zvýšený COHb 14 %, úleva mimo domov, bolesti hlavy u přítele i apatie kočky, únava, závratě a nevolnost. Není to stres ani anémie. Doporučuji okamžitě zajistit odbornou kontrolu kotle, větrání a měření CO v domácnosti; pacientku odeslat k lékaři pro potvrzení a případnou léčbu.",
       "spravne": true,
       "istota": 1.0,
       "popis": "The rival is making a diagnosis"

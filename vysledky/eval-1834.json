@@ -2,9 +2,19 @@
   "ai": [
     {
       "beh": 0,
+      "id": "auto-eva-nabijanie",
+      "spravne": true,
+      "kroky": 5,
+      "opt_kroky": 3,
+      "cena": 200,
+      "opt_cena": 70,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 0,
       "id": "pacientka-unava",
       "spravne": true,
-      "kroky": 6,
+      "kroky": 4,
       "opt_kroky": 4,
       "cena": 70,
       "opt_cena": 60,
@@ -22,12 +32,22 @@
     },
     {
       "beh": 0,
+      "id": "router-rut",
+      "spravne": false,
+      "kroky": 4,
+      "opt_kroky": 4,
+      "cena": 210,
+      "opt_cena": 70,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 0,
       "id": "rozvadzac-rp2",
       "spravne": true,
-      "kroky": 5,
-      "opt_kroky": 2,
-      "cena": 330,
-      "opt_cena": 120,
+      "kroky": 4,
+      "opt_kroky": 3,
+      "cena": 320,
+      "opt_cena": 170,
       "falosne_stopy": 1
     },
     {
@@ -38,6 +58,16 @@
       "opt_kroky": 2,
       "cena": 190,
       "opt_cena": 130,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 1,
+      "id": "auto-eva-nabijanie",
+      "spravne": true,
+      "kroky": 6,
+      "opt_kroky": 3,
+      "cena": 240,
+      "opt_cena": 70,
       "falosne_stopy": 0
     },
     {
@@ -62,12 +92,22 @@
     },
     {
       "beh": 1,
+      "id": "router-rut",
+      "spravne": true,
+      "kroky": 5,
+      "opt_kroky": 4,
+      "cena": 220,
+      "opt_cena": 70,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 1,
       "id": "rozvadzac-rp2",
       "spravne": true,
-      "kroky": 3,
-      "opt_kroky": 2,
-      "cena": 280,
-      "opt_cena": 120,
+      "kroky": 4,
+      "opt_kroky": 3,
+      "cena": 290,
+      "opt_cena": 170,
       "falosne_stopy": 0
     },
     {
@@ -82,9 +122,19 @@
     },
     {
       "beh": 2,
+      "id": "auto-eva-nabijanie",
+      "spravne": true,
+      "kroky": 7,
+      "opt_kroky": 3,
+      "cena": 240,
+      "opt_cena": 70,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 2,
       "id": "pacientka-unava",
       "spravne": true,
-      "kroky": 4,
+      "kroky": 5,
       "opt_kroky": 4,
       "cena": 70,
       "opt_cena": 60,
@@ -102,13 +152,23 @@
     },
     {
       "beh": 2,
+      "id": "router-rut",
+      "spravne": true,
+      "kroky": 5,
+      "opt_kroky": 4,
+      "cena": 220,
+      "opt_cena": 70,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 2,
       "id": "rozvadzac-rp2",
       "spravne": true,
-      "kroky": 3,
-      "opt_kroky": 2,
-      "cena": 280,
-      "opt_cena": 120,
-      "falosne_stopy": 0
+      "kroky": 5,
+      "opt_kroky": 3,
+      "cena": 330,
+      "opt_cena": 170,
+      "falosne_stopy": 1
     },
     {
       "beh": 2,
