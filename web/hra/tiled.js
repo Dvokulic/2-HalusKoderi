@@ -9,7 +9,7 @@ function nacitajDizajn(scena) {
   }
 }
 
-function postavTiledNemocnicu(scena) {
+function postavTiledNemocnicu(scena, aktivnePristroje) {
   const mapa = scena.cache.json.get("tiled-nemocnica");
   if (!mapa || !scena.textures.exists("dizajn-nemocnice")
       || !scena.textures.exists("doktor-stoji")
@@ -65,6 +65,10 @@ function postavTiledNemocnicu(scena) {
       if (ciel === "ambulancia") dvereAmbulancie = dvere;
     } else if (miestnosti[typ]) {
       interakcie.push({ ...bod, ciel: miestnosti[typ] });
+      if ((typ === "pristroj" || typ === "archiv") && aktivnePristroje.has(ciel)) {
+        scena.add.ellipse(bod.x, bod.y, bod.w + 8, bod.h + 8, 0x63ffd0, 0.18)
+          .setStrokeStyle(3, 0x89ffdf, 0.85);
+      }
     }
   }
   return { sirka, vyska, steny, start, vchod, miesto, interakcie, dvereAmbulancie };

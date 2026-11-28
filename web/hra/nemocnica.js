@@ -1,5 +1,5 @@
 // Dočasný pôdorys, kým Martin dodá mapu z Tiled.
-function vytvorNemocnicu({ typPacienta, otvor, maOtvoreneOkno }) {
+function vytvorNemocnicu({ typPacienta, aktivnePristroje, otvor, maOtvoreneOkno }) {
   const sirka = 1200;
   const vyska = 720;
   const miestnosti = [
@@ -34,7 +34,7 @@ function vytvorNemocnicu({ typPacienta, otvor, maOtvoreneOkno }) {
 
   function create() {
     scena = this;
-    const tiled = postavTiledNemocnicu(this);
+    const tiled = postavTiledNemocnicu(this, aktivnePristroje);
     if (tiled) {
       body = tiled.interakcie;
       const { start, vchod, miesto } = tiled;

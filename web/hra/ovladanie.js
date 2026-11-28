@@ -19,6 +19,29 @@
   $("#svet-hry").hidden = false;
   okno.append(obsah, zapisnik, odpoved);
 
+  const povodnaZasadacka = MIESTNOSTI.zasadacka;
+  MIESTNOSTI.zasadacka = () => {
+    const dostupne = [...S.p.otazky, ...S.p.vysetrenia].filter(({ id }) => S.akcie.includes(id));
+    const moznosti = dostupne.map(({ id, nazov, otazka }) =>
+      `<option value="${esc(id)}" ${id === S.vybranyNalez ? "selected" : ""}>${esc(nazov ?? otazka)}</option>`);
+    return `<label class="vyber-nalezu" for="nalez-porady">Ukáž nález doktorovi
+        <select id="nalez-porady" ${dostupne.length ? "" : "disabled"}>
+          <option value="">Všeobecná porada</option>${moznosti.join("")}
+        </select>
+      </label>${povodnaZasadacka()}`;
+  };
+  obsah.addEventListener("change", (event) => {
+    if (event.target.id === "nalez-porady") S.vybranyNalez = event.target.value;
+  });
+
+  const povodneApi = api;
+  api = (cesta, telo) => {
+    if (cesta === "/api/tim" && telo?.videne?.includes(S.vybranyNalez)) {
+      return povodneApi(cesta, { ...telo, nalez: S.vybranyNalez });
+    }
+    return povodneApi(cesta, telo);
+  };
+
   function otvor(ciel) {
     const jeZapisnik = ciel === "zapisnik";
     if (!jeZapisnik) povodnyChod(ciel);
@@ -69,9 +92,11 @@
 
   const zacniHru = zacni;
   zacni = zamkniAkciu(async (pid) => {
+    S.vybranyNalez = "";
     await zacniHru(pid);
     mapa = vytvorNemocnicu({
       typPacienta: S.p.pacient.typ,
+      aktivnePristroje: new Set(S.p.vysetrenia.map(({ prop }) => prop).filter(Boolean)),
       otvor,
       maOtvoreneOkno: () => okno.open || caka,
     });

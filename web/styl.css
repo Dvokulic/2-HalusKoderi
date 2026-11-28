@@ -131,4 +131,8 @@ td,th{padding:6px 8px;border-bottom:1px solid #2a3a4d;text-align:left}
 .okno-hry .zapisnik{border:0;padding:16px}
 .okno-hry .zapisnik h3{display:none}
 .okno-hry #zapisnik:empty::before{content:"Zatiaľ nemáš žiadne nálezy.";color:var(--muted)}
+.vyber-nalezu{display:grid;gap:6px;margin-top:16px}
+.vyber-nalezu select{
+  padding:8px;color:var(--text);background:#0b121a;border:1px solid #456779;border-radius:8px
+}
 #chyba-hry{position:fixed;inset:auto 16px 12px;margin:0;padding:12px;background:#401e27;color:#fff}
