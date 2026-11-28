@@ -1,0 +1,102 @@
+{
+  "ai": [
+    {
+      "beh": 0,
+      "id": "pacientka-unava",
+      "spravne": true,
+      "kroky": 4,
+      "opt_kroky": 1,
+      "cena": 70,
+      "opt_cena": 60,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 0,
+      "id": "rozvadzac-rp2",
+      "spravne": true,
+      "kroky": 3,
+      "opt_kroky": 1,
+      "cena": 160,
+      "opt_cena": 150,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 0,
+      "id": "server-db01",
+      "spravne": true,
+      "kroky": 4,
+      "opt_kroky": 2,
+      "cena": 190,
+      "opt_cena": 130,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 1,
+      "id": "pacientka-unava",
+      "spravne": true,
+      "kroky": 4,
+      "opt_kroky": 1,
+      "cena": 70,
+      "opt_cena": 60,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 1,
+      "id": "rozvadzac-rp2",
+      "spravne": true,
+      "kroky": 2,
+      "opt_kroky": 1,
+      "cena": 200,
+      "opt_cena": 150,
+      "falosne_stopy": 1
+    },
+    {
+      "beh": 1,
+      "id": "server-db01",
+      "spravne": true,
+      "kroky": 4,
+      "opt_kroky": 2,
+      "cena": 200,
+      "opt_cena": 130,
+      "falosne_stopy": 1
+    },
+    {
+      "beh": 2,
+      "id": "pacientka-unava",
+      "spravne": true,
+      "kroky": 4,
+      "opt_kroky": 1,
+      "cena": 70,
+      "opt_cena": 60,
+      "falosne_stopy": 0
+    },
+    {
+      "beh": 2,
+      "id": "rozvadzac-rp2",
+      "spravne": true,
+      "kroky": 2,
+      "opt_kroky": 1,
+      "cena": 200,
+      "opt_cena": 150,
+      "falosne_stopy": 1
+    },
+    {
+      "beh": 2,
+      "id": "server-db01",
+      "spravne": true,
+      "kroky": 3,
+      "opt_kroky": 2,
+      "cena": 190,
+      "opt_cena": 130,
+      "falosne_stopy": 0
+    }
+  ],
+  "hraci": {
+    "hier": 0,
+    "spravne_pct": null,
+    "s_timom_pct": null,
+    "bez_timu_pct": null,
+    "falosna_stopa_pct": null,
+    "ai_spravne_pct": 100
+  }
+}

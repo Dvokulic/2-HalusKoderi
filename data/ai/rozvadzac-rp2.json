@@ -6,7 +6,7 @@
     {
       "akcia": "otazka",
       "id": "kde_bolest",
-      "popis": "Súper sa pýta rozvádzača, kde presne ho to pečie.",
+      "popis": "Súper sa pýta rozvádzača, kde presne pociťuje teplo a pálenie.",
       "istota": 0.15
     },
     {
@@ -16,14 +16,20 @@
       "istota": 0.15
     },
     {
-      "akcia": "vysetrenie",
-      "id": "harmonicke",
-      "popis": "Súper pripája analyzátor kvality siete na celodenný záznam prúdov a napätí vrátane neutrálneho vodiča.",
+      "akcia": "archiv",
+      "id": "dennik_zmien",
+      "popis": "Súper prezerá denník zmien budovy za posledné tri mesiace.",
       "istota": 0.6
     },
     {
+      "akcia": "vysetrenie",
+      "id": "harmonicke",
+      "popis": "Súper pripojí analyzátor kvality siete a zaznamená celodenné prúdy a napätia vrátane prúdu v nulovom vodiči a harmonických zložiek.",
+      "istota": 0.72
+    },
+    {
       "akcia": "diagnoza",
-      "text": "Harmonické preťaženie nulového vodiča: nelineárne záťaže generujú dominantne 3. harmonickú (150 Hz), ktorej prúdy sa v N vodiči sčítajú. N prívod má len 10 mm² oproti 16 mm² fázam, preto sa prípojnica N prehrieva na 78 °C, poškodzuje izoláciu a spôsobuje teplotné namáhanie/výpadky. Nejde o jednoduché preťaženie fáz ani o riešenie výmenou ističa na 80 A.",
+      "text": "Triplen-harmonické preťaženie nulového vodiča: nelineárne záťaže (84 LED panelov bez PFC, 42 PC call centra) generujú dominantnú 3. harmonickú 150 Hz; ich prúdy sa v N vodiči sčítavajú, nameraných 58 A v N pri fázach ~40 A. N prívod je iba 10 mm² oproti 16 mm² fázam, preto sa N vodič prehrieva na 78 °C, degraduje izolácia, vzniká smrad spálenej izolácie a teplo; hlavný istič vypadáva v dňoch/časoch najvyššej nelineárnej záťaže. Nejde o obyčajné preťaženie fáz ani o riešenie výmenou ističa na 80 A – to by riziko prehriatia N vodiča a požiaru ešte zhoršilo.",
       "spravne": true,
       "istota": 1.0,
       "popis": "Súper stanovuje diagnózu"

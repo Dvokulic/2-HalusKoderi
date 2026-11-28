@@ -6,24 +6,36 @@
     {
       "akcia": "otazka",
       "id": "mimo_domu",
-      "popis": "Súper sa pýta pacientky, či bola niekde preč z domu a ako jej tam bolo.",
+      "popis": "Súper sa pýta, či bola pacientka niekde preč z domu a ako sa jej tam ťažkosti správali.",
       "istota": 0.35
-    },
-    {
-      "akcia": "vysetrenie",
-      "id": "cohb",
-      "popis": "Súper vyšetruje podiel karboxyhemoglobínu v krvi.",
-      "istota": 0.7
     },
     {
       "akcia": "otazka",
       "id": "ostatni",
       "popis": "Súper sa pýta, či má doma niekto podobné ťažkosti.",
-      "istota": 0.85
+      "istota": 0.68
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "cohb",
+      "popis": "Súper robí vyšetrenie karboxyhemoglobínu na potvrdenie otravy oxidom uhoľnatým.",
+      "istota": 0.86
+    },
+    {
+      "akcia": "otazka",
+      "id": "technika",
+      "popis": "Súper sa pýta, či je doma všetko technicky v poriadku, najmä plynové spotrebiče a kúrenie.",
+      "istota": 0.9
+    },
+    {
+      "akcia": "archiv",
+      "id": "dotaznik_byt",
+      "popis": "Súper prezerá dotazník o domácnosti zameraný na bývanie, kúrenie a spotrebiče.",
+      "istota": 0.9
     },
     {
       "akcia": "diagnoza",
-      "text": "Chronická otrava oxidom uhoľnatým (CO) pri opakovanej expozícii v domácnosti, pravdepodobne z chybného plynového kúrenia/ohrievača vody alebo iného spaľovacieho zariadenia. COHb 14 % u nefajčiarky, ústup ťažkostí mimo domu a podobné príznaky u priateľa aj mačky to potvrdzujú.",
+      "text": "Chronická otrava oxidom uhoľnatým (CO) z plynového kotla v kúpeľni: 15-ročný kotol bez servisu, nové tesné plastové okná od októbra obmedzujúce ventiláciu, COHb 14 % pri nefajčiarke, ústup ťažkostí mimo domu a podobné bolesti hlavy u priateľa aj letargia mačky. Ide o opakovanú expozíciu CO zo spaľovania plynu s nedostatočným odvodom spalín/ventiláciou.",
       "spravne": true,
       "istota": 1.0,
       "popis": "Súper stanovuje diagnózu"
