@@ -1,6 +1,6 @@
 # Add the medical log tab to the live room
 - From: Martin · To: Tomas · Time: 18:26
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -12,3 +12,5 @@
 The medical log is currently visible only in the standalone preview. In the live game the player cannot discover or open it with the mouse. [Design notes](../web/grafika/ui/README.md).
 
 ## Answer (written by the recipient)
+
+Implemented in `f4c2955`. The Medical log button uses the supplied artwork, shows the live finding count, and opens the existing journal. The journal displays the case details, findings in the order they were recorded, and the empty state when appropriate. Verified mouse access, I, closing, and a real finding in Edge.

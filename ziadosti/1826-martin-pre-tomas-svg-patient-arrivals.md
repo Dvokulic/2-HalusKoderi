@@ -1,6 +1,6 @@
 # Show patient artwork from the moment they enter
 - From: Martin · To: Tomas · Time: 18:26
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -12,3 +12,5 @@
 The current arrival visibly switches from an emoji to the illustration only after the patient reaches the chair. [Asset contract](../web/grafika/patients/README.md).
 
 ## Answer (written by the recipient)
+
+Implemented in `f2ec1f4`. The manifest's arrival artwork follows the existing route and switches to the final pose at the end. Eva is mirrored while moving in and uses the original orientation in the final pose. The emoji fallback and consultation timing are preserved. Verified Jana, Eva, and a missing arrival SVG in Edge.
