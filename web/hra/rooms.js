@@ -29,6 +29,8 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
   const { doctor: doctorIntro, patient: patientIntro } = patientRoomData.consultationIntro;
   const illustration = patientArt?.patients?.[patientId];
   const illustrationKey = illustration?.image ? textureKey(illustration.image, PATIENT_ART_URL) : null;
+  const arrivalArt = illustration?.arrival;
+  const arrivalKey = arrivalArt?.image ? textureKey(arrivalArt.image, PATIENT_ART_URL) : null;
   const seatedTexture = textureKey(doctorIntro.seatedPose, PATIENT_ROOM_URL);
   const entrance = patientRoomData.dvere.find(({ id }) => id === patientIntro.entryDoorId);
   const entranceFrames = entrance.snimkyOtvorenia.map((path) => textureKey(path, PATIENT_ROOM_URL));
@@ -50,7 +52,7 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
   let doctorEntering = true;
   let doctorSeated = false;
   let patientEntering = false;
-  let patientSprite, patientIllustration, patientDoor, arrivalMessage;
+  let patientSprite, patientArrivalArt, patientIllustration, patientDoor, arrivalMessage;
   const patientPosition = { ...patientIntro.spawn };
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
@@ -90,7 +92,7 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
 
   function showRoom(m, playerStart) {
     roomObjects?.destroy();
-    patientSprite = patientIllustration = patientDoor = arrivalMessage = null;
+    patientSprite = patientArrivalArt = patientIllustration = patientDoor = arrivalMessage = null;
     currentRoom = m;
     roomObjects = scene.add.container();
     interactions = [];
@@ -119,21 +121,21 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
 
   function addPatient() {
     const hasIllustration = illustrationKey && scene.textures.exists(illustrationKey);
+    const hasArrivalArt = arrivalKey && scene.textures.exists(arrivalKey);
     const consultationSpot = hasIllustration && illustration.placement === "floor"
       ? patientIntro.route.at(-1) ?? patientIntro.seat : patientIntro.seat;
     patientSprite = scene.add.text(patientPosition.x, patientPosition.y, patientAvatar(patient.typ), {
       fontSize: "56px",
-    }).setOrigin(0.5, 1).setVisible(patientEntering || (patientArrived && !hasIllustration));
+    }).setOrigin(0.5, 1).setVisible((patientEntering && !hasArrivalArt) || (patientArrived && !hasIllustration));
     patientDoor = addImage(entrance.pozicia.x, entrance.pozicia.y,
       entranceFrames[patientEntering ? entranceFrames.length - 1 : 0]);
     roomObjects.add(patientSprite);
+    if (hasArrivalArt && !patientArrived) {
+      patientArrivalArt = addPatientArt(patientPosition, arrivalKey, arrivalArt)
+        .setFlipX(Boolean(arrivalArt.flipX)).setVisible(patientEntering);
+    }
     if (hasIllustration) {
-      const { width, height, anchor } = illustration;
-      // Cap wider artwork so its footprint fits the approach to the chair.
-      const scale = Math.min(0.77, 165 / width);
-      patientIllustration = addImage(consultationSpot.x, consultationSpot.y, illustrationKey)
-        .setOrigin(anchor.x / width, anchor.y / height)
-        .setDisplaySize(width * scale, height * scale)
+      patientIllustration = addPatientArt(consultationSpot, illustrationKey, illustration)
         .setVisible(patientArrived);
     }
     interactions.push({ ...consultationSpot, label: "Talk to the patient",
@@ -143,6 +145,14 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
       wordWrap: { width: 760 }, align: "center",
     }).setOrigin(0.5, 0).setVisible(false);
     roomObjects.add(arrivalMessage);
+  }
+
+  function addPatientArt(position, key, { width, height, anchor }) {
+    // Cap wider artwork so its footprint fits the approach to the chair.
+    const scale = Math.min(0.77, 165 / width);
+    return addImage(position.x, position.y, key)
+      .setOrigin(anchor.x / width, anchor.y / height)
+      .setDisplaySize(width * scale, height * scale);
   }
 
   function showArrivalMessage(text) {
@@ -168,13 +178,14 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
     showArrivalMessage(pickCopy(gameCopy.prichod?.vchadza, "The patient is arriving.", { meno: patient.meno }));
     animateDoor(patientDoor, entranceFrames, entrance.msNaSnimku, () => {
       patientEntering = true;
-      patientSprite?.setVisible(true);
+      (patientArrivalArt ?? patientSprite)?.setVisible(true);
       walkRoute(patientPosition, patientIntro.route, 0.34, {
-        onUpdate: () => patientSprite?.setPosition(patientPosition.x, patientPosition.y),
+        onUpdate: () => (patientArrivalArt ?? patientSprite)?.setPosition(patientPosition.x, patientPosition.y),
         onComplete: () => {
           Object.assign(patientPosition, patientIntro.seat);
           patientArrived = true;
           patientEntering = false;
+          patientArrivalArt?.setVisible(false);
           patientSprite?.setPosition(patientPosition.x, patientPosition.y).setVisible(!patientIllustration);
           patientIllustration?.setVisible(true);
           showArrivalMessage(pickCopy(gameCopy.prichod?.sadol, "The patient is seated and ready."));
