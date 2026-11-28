@@ -1,3 +1,4 @@
+import { pullPage } from "/shared/page-pull.js";
 import { loadSharedCopy, translate } from "./patient-copy.js";
 import { qrcode } from "./vendor/qrcode.mjs";
 
@@ -33,12 +34,19 @@ function showError(key) {
 
 async function run(action, credentials = false) {
   if (pending) return;
+  const previousView = view;
   pending = true;
   app.setAttribute("aria-busy", "true");
   notice.hidden = true;
   try {
     await action();
-    render();
+    const enteredPortal = previousView === "auth" && view === "home";
+    const startedInterview = previousView === "home" && view === "interview";
+    if (enteredPortal || startedInterview) {
+      await pullPage(render, "left").catch(() => render());
+    } else {
+      render();
+    }
     app.focus();
   } catch (error) {
     if (error.status === 401 && !credentials) {

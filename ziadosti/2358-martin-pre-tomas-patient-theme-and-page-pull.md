@@ -1,6 +1,6 @@
 # Apply the shared patient styling and test the page pull in the interview
 - From: Martin · To: Tomas · Time: 23:58
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -13,3 +13,5 @@
 The landing page already uses the page pull on its portal cards. The patient portal owns the sign-in and interview transitions and can start the animation once the next screen is ready.
 
 ## Answer (written by the recipient)
+
+The patient portal loads the shared theme after its base stylesheet. It uses the page pull after successful authentication and when the first question of a new interview is ready. Edge verification covered focus, failed authentication, later questions, and reduced motion. Shipped in `[Tomas] added: shared patient theme and page transitions`.
