@@ -19,6 +19,10 @@ preto konflikty vznikajú zriedka. Ukladať treba **často, každých 20 až 30 
 
 Vo VS Code to isté: Source Control → správa → **Commit** → **Sync Changes**.
 
+## Nikdy
+- `git push --force`, mazanie cudzích súborov, commit `vysledky/hraci.jsonl`, `.env`, `.venv`, `node_modules`.
+- Spúšťať `python -m hra.autopilot` (prepisuje `data/pacienti/`), kým Patrik nepushol svoje zmeny pacientov.
+
 ## Konflikt
 - Ak je konflikt v **tvojom** súbore, vyrieš ho.
 - Ak je konflikt v **cudzom** súbore, NEprepisuj cudziu prácu. Ponechaj obe zmeny, ak sa dá, inak sa spýtaj používateľa, nech to rieši s autorom.

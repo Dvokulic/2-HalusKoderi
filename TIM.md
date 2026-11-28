@@ -70,6 +70,25 @@ Každý mení **len svoje súbory**. Spoločné (`HRA*.md`, `PLAN.md`, `TIM.md`,
 | `POST /api/diagnoza` | `{pacient, text, akcie, rady:[úrovne], cas, hrac}` | `{spravne, pravda, ty, super, optimum, ...}` |
 | `GET /api/rebricek`, `/api/statistiky` | | top 20, % ľudia/AI/s tímom/bez tímu |
 
+## 🔀 Ako commitovať bez konfliktov
+Konflikt vznikne **len vtedy, keď dvaja zmenia ten istý súbor**. Preto:
+1. **Meň len svoje súbory** (tabuľka Tím hore). Potrebuješ zmenu v cudzom súbore? Napíš to jeho majiteľovi, nerob ju sám.
+2. **Na začiatku práce:** Source Control → **Sync Changes**, aby si mal najnovšie zmeny ostatných.
+3. **Ukladaj často a po malých kúskoch:** každých 20–30 minút **Commit → Sync Changes**. Čím dlhšie čakáš, tým väčšia šanca na konflikt.
+4. **Vždy najprv Commit, potom Sync.** VS Code je v tomto projekte nastavený tak, že pri Sync najprv stiahne cudzie zmeny
+   a tvoje dá navrch (rebase), takže história ostane čistá.
+5. **Nikdy `git push --force`** a nemaž cudzie súbory.
+6. **Pacienti (`data/pacienti/`):** Patrik ich píše a Dávidov `python -m hra.autopilot` do nich dopisuje súperove cesty.
+   Dávid spúšťa autopilot **až keď Patrik pushne** a hneď potom pushne sám. Dajte si vedieť v chate.
+7. **Tomáš a Martin** sú obaja vo `web/`, ale v iných priečinkoch: Tomáš `web/hra/`, `index.html`, `styl.css`, `web/lib/`,
+   Martin `web/grafika/` a `web/mapa/`. `index.html` mení len Tomáš.
+8. Výsledky hier (`vysledky/hraci.jsonl`) sa do gitu **neukladajú**, každý ich má len u seba.
+
+**Keď konflikt predsa nastane:** VS Code ukáže súbor so zvýraznenými časťami a tlačidlami
+*Accept Current / Accept Incoming / Accept Both*. Ak si nie si istý, povedz svojmu AI:
+*„Vyrieš konflikt v tomto súbore. Nič od ostatných nemaž, zachovaj obe zmeny.“* Potom **Commit → Sync**.
+Ak je to v cudzom súbore, zavolaj jeho majiteľa.
+
 ## Rytmus
 - **Každých 20–30 minút** Commit + Sync. Pred commitom musia prejsť testy (`python -m pytest`).
 - **Krížová kontrola každé 2 hodiny:** Dávid a Patrik (Claude) nechajú svoje AI pozrieť zmeny Tomáša a Martina (Codex) a naopak.

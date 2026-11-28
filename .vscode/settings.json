@@ -1,12 +1,17 @@
 {
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
   "python.testing.pytestEnabled": true,
-  "python.testing.pytestArgs": ["tests"],
+  "python.testing.pytestArgs": [
+    "tests"
+  ],
   "python.terminal.activateEnvironment": true,
   "files.exclude": {
     "**/__pycache__": true,
     "**/.pytest_cache": true
   },
   "git.autofetch": true,
-  "editor.formatOnSave": false
+  "editor.formatOnSave": false,
+  "git.rebaseWhenSync": true,
+  "git.pullBeforeCheckout": true,
+  "git.enableSmartCommit": true
 }

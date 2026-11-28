@@ -6,3 +6,6 @@ __pycache__/
 .pytest_cache/
 eval_vysledky.json
 .DS_Store
+# lokálne výsledky hier – každý ich má iné, necommitovať (inak konflikty)
+vysledky/hraci.jsonl
+node_modules/
