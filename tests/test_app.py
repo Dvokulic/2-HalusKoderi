@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 from app.security import COOKIE_NAME
+from engine import core, model_data
 
 
 def register(client, email="patient@example.test", role="patient", lang="sk"):
@@ -77,4 +78,39 @@ def test_synthetic_red_flag_stops_questions_and_hides_routine_result(tmp_path):
         result = patient.get(path + "/result").json()
         assert result["triage"] == "112" and result["red_flag"]
         assert not result["top"] and not result["advice"] and result["checkback_days"] is None
+        assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409
+
+
+def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp_path, monkeypatch):
+    monkeypatch.setattr(model_data, "DATA_DIR", tmp_path / "missing-model")
+    app = create_app(tmp_path / "demo.db", engine=core)
+    with TestClient(app) as patient, TestClient(app) as doctor:
+        register(patient, lang="en")
+        register(doctor, "doctor@example.test", role="doctor", lang="en")
+        response = patient.post("/api/sessions", json={"age": 0})
+        assert response.status_code == 201
+        path = f"/api/sessions/{response.json()['session_id']}"
+        code = patient.post(path + "/share").json()["code"]
+        report_path = f"/api/doctor/case/{code}"
+        before = doctor.get(report_path).json()
+        assert before["profile"] == {"age": 0}
+
+        response = doctor.post(report_path + "/findings", json={"evidence_id": "fever", "value": True})
+        assert response.status_code == 200, response.text
+        after = doctor.get(report_path).json()
+        assert {entry["id"]: entry["probability"] for entry in after["top"]} != {
+            entry["id"]: entry["probability"] for entry in before["top"]
+        }
+        assert patient.get(path + "/result").json()["top"] == after["top"]
+        assert after["timeline"][-1]["kind"] == "finding"
+
+        for evidence in ("chest_pain", "shortness_of_breath"):
+            response = doctor.post(report_path + "/findings", json={"evidence_id": evidence, "value": True})
+            assert response.status_code == 200, response.text
+        urgent = response.json()
+        assert urgent["triage"] == "112" and urgent["red_flag"]
+        assert urgent["top"] == urgent["rare_watch"] == urgent["missing"] == urgent["advice"] == []
+        assert urgent["confidence"] is None and urgent["checkback_days"] is None
+        assert patient.get(path + "/result").json() == urgent
+        assert patient.get("/api/history").json()[0]["question"] is None
         assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409
