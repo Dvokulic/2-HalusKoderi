@@ -4,10 +4,9 @@ venv/
 __pycache__/
 *.pyc
 .pytest_cache/
-eval_vysledky.json
 .DS_Store
-# lokálne výsledky hier – každý ich má iné, necommitovať (inak konflikty)
-vysledky/hraci.jsonl
+# synthetic/self-test eval runs - commit a real one only once it ran against Patrik's data
+eval/results/*.json
 node_modules/
 # DDXPlus raw data is large - never commit it
 data/ddxplus/raw/

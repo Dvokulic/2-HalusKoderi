@@ -1,6 +1,7 @@
 """The real engine must keep the mock's API (PLAN.md 5.2) and respect the non-negotiables
-from CLAUDE.md: red flags before any diagnosis guess, and it must work with llm.mock == True
-(no LLM_API_KEY in the test environment)."""
+from CLAUDE.md: red flags before any diagnosis guess, and it must work when llm.mock == True.
+free_text/update tests force mock mode via a stub so they stay deterministic and never hit the
+network, even on a machine (like this one) that does have LLM_API_KEY configured."""
 
 import json
 
@@ -8,6 +9,10 @@ import pytest
 
 from engine import core as engine
 from engine.model_data import ModelData, load_model
+
+
+class _MockLLM:
+    mock = True
 
 
 def test_fallback_model_is_used_without_patrik_data_files():
@@ -60,7 +65,8 @@ def test_red_flag_overrides_the_top_disease_default_triage():
     assert r["triage"] == "112"  # even though no disease here defaults to "112"
 
 
-def test_free_text_fallback_maps_known_keywords_without_mutating_input():
+def test_free_text_fallback_maps_known_keywords_without_mutating_input(monkeypatch):
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
     s = engine.new_session({}, "en")
     s2 = engine.free_text(s, "I have a fever and I keep coughing")
     assert s2["answers"]["fever"] is True
@@ -75,7 +81,8 @@ def test_update_with_doctor_finding_sets_the_answer_directly():
     assert s["answers"] == {}
 
 
-def test_update_with_checkback_text_runs_free_text_parsing():
+def test_update_with_checkback_text_runs_free_text_parsing(monkeypatch):
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
     s = engine.new_session({}, "en")
     s2 = engine.update(s, {"text": "I still have this cough"})
     assert s2["answers"]["cough"] is True
@@ -121,6 +128,29 @@ def test_summary_never_claims_100_percent(monkeypatch):
 def test_coerce_value_rejects_untrustworthy_llm_output(etype, options, raw, expected):
     evidence = {"id": "ev", "type": etype, "options": options}
     assert engine._coerce_value(evidence, raw) == expected
+
+
+def test_child_evidence_is_not_askable_before_its_parent_is_yes(monkeypatch):
+    disease = {"name_en": "X", "name_sk": "X", "severity": 1, "triage_default": "home",
+               "checkback_days": 3, "advice_en": [], "advice_sk": [], "source_url": "https://example.com"}
+    model = ModelData(
+        diseases=[{**disease, "id": "x", "prior": 0.5}, {**disease, "id": "y", "prior": 0.5}],
+        evidences=[{"id": "parent", "type": "binary", "options": []},
+                   {"id": "child", "type": "binary", "options": [], "parent": "parent"}],
+        likelihoods={"x": {"parent": 0.7, "child": 0.5}, "y": {"parent": 0.3, "child": 0.5}},
+        red_flags=[],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    s = engine.new_session({}, "en")
+    q = engine.next_question(s)
+    assert q["id"] == "parent"  # the only askable evidence until "parent" is answered
+
+    no_branch = engine.answer(s, "parent", False)
+    assert engine.next_question(no_branch) is None  # "child" stays unaskable - its parent was "no"
+
+    yes_branch = engine.answer(s, "parent", True)
+    assert engine.next_question(yes_branch)["id"] == "child"
 
 
 def test_more_answers_increase_confidence_towards_stopping():

@@ -64,6 +64,15 @@ def _worst_triage(triggered: list) -> str | None:
     return min((r["then"] for r in triggered), key=lambda t: _TRIAGE_SEVERITY.get(t, 9))
 
 
+def _askable(model, answers: dict) -> list:
+    """Unanswered evidences whose DDXPlus parent (if any) is already answered "yes" -
+    a child is only worth asking once its parent establishes it's relevant."""
+    return [
+        e for e in model.evidences
+        if e["id"] not in answers and (not e.get("parent") or answers.get(e["parent"]) is True)
+    ]
+
+
 def next_question(state: dict) -> dict | None:
     model = load_model()
     answers = state["answers"]
@@ -72,7 +81,7 @@ def next_question(state: dict) -> dict | None:
     post = bayes.posterior(answers, model.diseases, model.evidences_by_id, model.likelihoods)
     if (max(post.values(), default=0.0) >= CONFIDENCE_STOP) or (len(answers) >= MAX_QUESTIONS):
         return None
-    unanswered = [e for e in model.evidences if e["id"] not in answers]
+    unanswered = _askable(model, answers)
     if not unanswered:
         return None
     best = max(
@@ -226,7 +235,7 @@ def result(state: dict) -> dict:
     top_disease = ranked[0]
     triage = _worst_triage(triggered) or top_disease.get("triage_default", "home")
 
-    unanswered = [e for e in model.evidences if e["id"] not in answers]
+    unanswered = _askable(model, answers)
     missing = sorted(
         unanswered,
         key=lambda e: bayes.expected_info_gain(answers, diseases, evidences_by_id, likelihoods, e),
