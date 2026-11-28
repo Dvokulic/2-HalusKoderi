@@ -1,0 +1,804 @@
+{
+  "Acute COPD exacerbation / infection": {
+    "advice_en": [
+      "Contact your doctor today.",
+      "Use your inhalers as prescribed.",
+      "Severe breathlessness or blue lips: call 112."
+    ],
+    "advice_sk": [
+      "Ešte dnes kontaktujte lekára.",
+      "Používajte inhalátory podľa predpisu.",
+      "Silná dýchavica alebo modré pery: volajte 112."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Akútne zhoršenie CHOCHP / infekcia",
+    "source_url": "https://medlineplus.gov/copd.html",
+    "triage_default": "doctor"
+  },
+  "Acute dystonic reactions": {
+    "advice_en": [
+      "Go to the emergency department now.",
+      "Bring the list of medicines you recently started."
+    ],
+    "advice_sk": [
+      "Choďte hneď na pohotovosť.",
+      "Vezmite si zoznam liekov, ktoré ste nedávno začali užívať."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Akútna dystonická reakcia (na lieky)",
+    "rule_out_en": "review of recent medicines",
+    "rule_out_sk": "kontrola nedávno nasadených liekov",
+    "source_url": "https://medlineplus.gov/dystonia.html",
+    "triage_default": "emergency"
+  },
+  "Acute laryngitis": {
+    "advice_en": [
+      "Rest your voice and avoid whispering.",
+      "Rest and drink plenty of fluids.",
+      "Humid air and warm drinks help.",
+      "See a doctor if hoarseness lasts more than 2 weeks."
+    ],
+    "advice_sk": [
+      "Šetrite hlas a nešepkajte.",
+      "Oddychujte a pite dostatok tekutín.",
+      "Pomáha vlhký vzduch a teplé nápoje.",
+      "Ak chrapot trvá viac ako 2 týždne, choďte k lekárovi."
+    ],
+    "checkback_days": 5,
+    "name_sk": "Akútny zápal hrtana (laryngitída)",
+    "source_url": "https://medlineplus.gov/ency/article/001385.htm",
+    "triage_default": "home"
+  },
+  "Acute otitis media": {
+    "advice_en": [
+      "For fever or pain, use an over-the-counter remedy as directed on the label.",
+      "See a doctor if it does not improve in 2–3 days, or sooner for a small child."
+    ],
+    "advice_sk": [
+      "Pri horúčke alebo bolesti použite voľnopredajný liek podľa príbalového letáka.",
+      "Ak sa to do 2–3 dní nezlepší, choďte k lekárovi, pri malom dieťati skôr."
+    ],
+    "checkback_days": 3,
+    "name_sk": "Akútny zápal stredného ucha",
+    "source_url": "https://medlineplus.gov/earinfections.html",
+    "triage_default": "home"
+  },
+  "Acute pulmonary edema": {
+    "advice_en": [
+      "Call 112 or go to the emergency department now.",
+      "Sit upright with legs down while you wait."
+    ],
+    "advice_sk": [
+      "Volajte 112 alebo choďte hneď na pohotovosť.",
+      "Kým čakáte, seďte vzpriamene so spustenými nohami."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Akútny edém pľúc",
+    "rule_out_en": "chest X-ray and heart ultrasound",
+    "rule_out_sk": "RTG hrudníka a ultrazvuk srdca",
+    "source_url": "https://medlineplus.gov/ency/article/000140.htm",
+    "triage_default": "emergency"
+  },
+  "Acute rhinosinusitis": {
+    "advice_en": [
+      "Saline nasal rinses and steam can help.",
+      "Rest and drink plenty of fluids.",
+      "For fever or pain, use an over-the-counter remedy as directed on the label.",
+      "See a doctor if it lasts more than 10 days or you have high fever."
+    ],
+    "advice_sk": [
+      "Pomáha výplach nosa soľným roztokom a para.",
+      "Oddychujte a pite dostatok tekutín.",
+      "Pri horúčke alebo bolesti použite voľnopredajný liek podľa príbalového letáka.",
+      "Ak to trvá viac ako 10 dní alebo máte vysokú horúčku, choďte k lekárovi."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Akútny zápal prinosových dutín",
+    "source_url": "https://medlineplus.gov/sinusitis.html",
+    "triage_default": "home"
+  },
+  "Allergic sinusitis": {
+    "advice_en": [
+      "Avoid known triggers (pollen, dust, pets).",
+      "Saline nasal rinses can help.",
+      "Over-the-counter allergy remedies as directed on the label."
+    ],
+    "advice_sk": [
+      "Vyhýbajte sa známym spúšťačom (peľ, prach, zvieratá).",
+      "Pomáha výplach nosa soľným roztokom.",
+      "Voľnopredajné lieky na alergiu podľa príbalového letáka."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Alergická nádcha a zápal prinosových dutín",
+    "source_url": "https://medlineplus.gov/hayfever.html",
+    "triage_default": "home"
+  },
+  "Anaphylaxis": {
+    "advice_en": [
+      "Call 112 or go to the emergency department now.",
+      "If you have an adrenaline auto-injector, use it now as instructed."
+    ],
+    "advice_sk": [
+      "Volajte 112 alebo choďte hneď na pohotovosť.",
+      "Ak máte adrenalínové pero, použite ho hneď podľa návodu."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Anafylaxia (ťažká alergická reakcia)",
+    "source_url": "https://medlineplus.gov/anaphylaxis.html",
+    "triage_default": "emergency"
+  },
+  "Anemia": {
+    "advice_en": [
+      "See a doctor for a blood test.",
+      "Eat iron-rich foods (meat, legumes, leafy greens).",
+      "Seek urgent care if you faint or have chest pain."
+    ],
+    "advice_sk": [
+      "Choďte k lekárovi na krvný test.",
+      "Jedzte potraviny bohaté na železo (mäso, strukoviny, listová zelenina).",
+      "Ak odpadnete alebo vás bolí na hrudi, vyhľadajte urgentnú pomoc."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Anémia (chudokrvnosť)",
+    "rule_out_en": "complete blood count",
+    "rule_out_sk": "krvný obraz",
+    "source_url": "https://medlineplus.gov/anemia.html",
+    "triage_default": "doctor"
+  },
+  "Atrial fibrillation": {
+    "advice_en": [
+      "See a doctor today for an ECG.",
+      "Signs of stroke (face drooping, arm weakness, speech trouble): call 112."
+    ],
+    "advice_sk": [
+      "Ešte dnes choďte k lekárovi na EKG.",
+      "Príznaky mŕtvice (pokles kútika, slabosť ruky, porucha reči): volajte 112."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Fibrilácia predsiení",
+    "rule_out_en": "ECG",
+    "rule_out_sk": "EKG",
+    "source_url": "https://medlineplus.gov/atrialfibrillation.html",
+    "triage_default": "doctor"
+  },
+  "Boerhaave": {
+    "advice_en": [
+      "Call 112 or go to the emergency department now.",
+      "Do not eat or drink anything until you are examined."
+    ],
+    "advice_sk": [
+      "Volajte 112 alebo choďte hneď na pohotovosť.",
+      "Kým vás nevyšetria, nič nejedzte ani nepite."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Boerhaaveho syndróm (roztrhnutie pažeráka)",
+    "rule_out_en": "CT of the chest with contrast",
+    "rule_out_sk": "CT hrudníka s kontrastnou látkou",
+    "source_url": "https://medlineplus.gov/ency/article/000231.htm",
+    "triage_default": "emergency"
+  },
+  "Bronchiectasis": {
+    "advice_en": [
+      "See a doctor (lung specialist).",
+      "Drink fluids to keep mucus thin.",
+      "Coughing up blood: seek urgent care."
+    ],
+    "advice_sk": [
+      "Navštívte lekára (pneumológa).",
+      "Pite tekutiny, hlien bude redší.",
+      "Vykašliavanie krvi: vyhľadajte urgentnú pomoc."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Bronchiektázie",
+    "rule_out_en": "high-resolution chest CT",
+    "rule_out_sk": "CT hrudníka s vysokým rozlíšením",
+    "source_url": "https://medlineplus.gov/ency/article/000144.htm",
+    "triage_default": "doctor"
+  },
+  "Bronchiolitis": {
+    "advice_en": [
+      "Contact a doctor today, especially for a baby.",
+      "Small, frequent feeds and fluids.",
+      "Fast breathing, pauses in breathing or blue lips: call 112."
+    ],
+    "advice_sk": [
+      "Ešte dnes kontaktujte lekára, najmä pri bábätku.",
+      "Malé, časté dávky jedla a tekutín.",
+      "Rýchle dýchanie, prestávky v dýchaní alebo modré pery: volajte 112."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Bronchiolitída",
+    "source_url": "https://medlineplus.gov/ency/article/000975.htm",
+    "triage_default": "doctor"
+  },
+  "Bronchitis": {
+    "advice_en": [
+      "Rest and drink plenty of fluids.",
+      "Humid air and warm drinks ease the cough.",
+      "For fever or pain, use an over-the-counter remedy as directed on the label.",
+      "If it gets worse or you have trouble breathing, seek urgent care."
+    ],
+    "advice_sk": [
+      "Oddychujte a pite dostatok tekutín.",
+      "Kašeľ zmierni vlhký vzduch a teplé nápoje.",
+      "Pri horúčke alebo bolesti použite voľnopredajný liek podľa príbalového letáka.",
+      "Ak sa to zhorší alebo sa vám ťažko dýcha, vyhľadajte urgentnú pomoc."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Akútna bronchitída",
+    "source_url": "https://medlineplus.gov/acutebronchitis.html",
+    "triage_default": "home"
+  },
+  "Bronchospasm / acute asthma exacerbation": {
+    "advice_en": [
+      "Use your reliever inhaler as instructed.",
+      "If it does not help or you cannot speak in full sentences: call 112."
+    ],
+    "advice_sk": [
+      "Použite úľavový inhalátor podľa návodu.",
+      "Ak nepomáha alebo nedokážete hovoriť celé vety: volajte 112."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Bronchospazmus / akútne zhoršenie astmy",
+    "source_url": "https://medlineplus.gov/asthma.html",
+    "triage_default": "doctor"
+  },
+  "Chagas": {
+    "advice_en": [
+      "See a doctor and mention your travel history.",
+      "Ask for a blood test for Chagas disease."
+    ],
+    "advice_sk": [
+      "Navštívte lekára a spomeňte, kde ste cestovali.",
+      "Požiadajte o krvný test na Chagasovu chorobu."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Chagasova choroba",
+    "rule_out_en": "blood test for Trypanosoma cruzi",
+    "rule_out_sk": "krvný test na Trypanosoma cruzi",
+    "source_url": "https://medlineplus.gov/chagasdisease.html",
+    "triage_default": "doctor"
+  },
+  "Chronic rhinosinusitis": {
+    "advice_en": [
+      "See a doctor (ENT).",
+      "Saline nasal rinses can help."
+    ],
+    "advice_sk": [
+      "Navštívte lekára (ORL).",
+      "Pomáha výplach nosa soľným roztokom."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Chronický zápal prinosových dutín",
+    "source_url": "https://medlineplus.gov/ency/article/000647.htm",
+    "triage_default": "doctor"
+  },
+  "Cluster headache": {
+    "advice_en": [
+      "See a doctor within the next day or two.",
+      "Avoid alcohol during a cluster period.",
+      "A sudden, worst-ever headache needs emergency care."
+    ],
+    "advice_sk": [
+      "Navštívte lekára v najbližších 1–2 dňoch.",
+      "Počas obdobia záchvatov sa vyhnite alkoholu.",
+      "Náhla, najhoršia bolesť hlavy v živote patrí na pohotovosť."
+    ],
+    "checkback_days": 3,
+    "name_sk": "Klastrová (zhluková) bolesť hlavy",
+    "rule_out_en": "neurological exam",
+    "rule_out_sk": "neurologické vyšetrenie",
+    "source_url": "https://medlineplus.gov/ency/article/000786.htm",
+    "triage_default": "doctor"
+  },
+  "Croup": {
+    "advice_en": [
+      "Contact a doctor today, especially for a child.",
+      "Cool or humid air can ease the barking cough.",
+      "Noisy breathing at rest, blue lips or drooling: call 112."
+    ],
+    "advice_sk": [
+      "Ešte dnes kontaktujte lekára, najmä pri dieťati.",
+      "Chladný alebo vlhký vzduch zmierni štekavý kašeľ.",
+      "Hlučné dýchanie v pokoji, modré pery alebo slintanie: volajte 112."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Krup (pseudokrup)",
+    "source_url": "https://medlineplus.gov/croup.html",
+    "triage_default": "doctor"
+  },
+  "Ebola": {
+    "advice_en": [
+      "Call 112, say you may have Ebola and where you travelled. Do not go to a clinic without calling first.",
+      "Avoid contact with other people."
+    ],
+    "advice_sk": [
+      "Volajte 112, povedzte, že môžete mať ebolu a kde ste cestovali. Nechoďte k lekárovi bez ohlásenia.",
+      "Vyhýbajte sa kontaktu s ľuďmi."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Ebola",
+    "rule_out_en": "Ebola PCR blood test",
+    "rule_out_sk": "PCR test krvi na ebolu",
+    "source_url": "https://medlineplus.gov/ebola.html",
+    "triage_default": "emergency"
+  },
+  "Epiglottitis": {
+    "advice_en": [
+      "Call 112 or go to the emergency department now.",
+      "Stay sitting upright and do not try to look into the throat."
+    ],
+    "advice_sk": [
+      "Volajte 112 alebo choďte hneď na pohotovosť.",
+      "Zostaňte sedieť vzpriamene a nepozerajte sa do hrdla."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Epiglotitída (zápal hrtanovej príklopky)",
+    "rule_out_en": "examination of the throat in hospital",
+    "rule_out_sk": "vyšetrenie hrdla v nemocnici",
+    "source_url": "https://medlineplus.gov/ency/article/000605.htm",
+    "triage_default": "emergency"
+  },
+  "GERD": {
+    "advice_en": [
+      "See a doctor to confirm it is reflux: chest pain must not be assumed to be heartburn.",
+      "Eat smaller meals and avoid lying down within 3 hours after eating.",
+      "Raise the head of your bed and limit alcohol, coffee and fatty food.",
+      "See a doctor if it does not improve or you have trouble swallowing."
+    ],
+    "advice_sk": [
+      "Navštívte lekára, nech potvrdí reflux: bolesť na hrudi nemožno automaticky považovať za pálenie záhy.",
+      "Jedzte menšie porcie a 3 hodiny po jedle si neľahajte.",
+      "Zdvihnite si hlavu postele, obmedzte alkohol, kávu a tučné jedlá.",
+      "Ak sa to nezlepší alebo ťažko prehĺtate, choďte k lekárovi."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Gastroezofageálna refluxná choroba (pálenie záhy)",
+    "source_url": "https://medlineplus.gov/gerd.html",
+    "triage_default": "doctor"
+  },
+  "Guillain-Barré syndrome": {
+    "advice_en": [
+      "Call 112 or go to the emergency department now.",
+      "Rapidly spreading weakness can affect breathing."
+    ],
+    "advice_sk": [
+      "Volajte 112 alebo choďte hneď na pohotovosť.",
+      "Rýchlo sa šíriaca slabosť môže zasiahnuť aj dýchanie."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Guillainov-Barrého syndróm",
+    "rule_out_en": "lumbar puncture and nerve conduction tests",
+    "rule_out_sk": "lumbálna punkcia a vyšetrenie vodivosti nervov",
+    "source_url": "https://medlineplus.gov/guillainbarresyndrome.html",
+    "triage_default": "emergency"
+  },
+  "HIV (initial infection)": {
+    "advice_en": [
+      "See a doctor within the next day or two. Ask for an HIV test.",
+      "Use condoms until you know the result."
+    ],
+    "advice_sk": [
+      "Navštívte lekára v najbližších 1–2 dňoch a požiadajte o test na HIV.",
+      "Kým nepoznáte výsledok, používajte kondóm."
+    ],
+    "checkback_days": 3,
+    "name_sk": "HIV (akútna infekcia)",
+    "rule_out_en": "HIV blood test",
+    "rule_out_sk": "krvný test na HIV",
+    "source_url": "https://medlineplus.gov/hiv.html",
+    "triage_default": "doctor"
+  },
+  "Influenza": {
+    "advice_en": [
+      "Rest and drink plenty of fluids.",
+      "For fever or pain, use an over-the-counter remedy as directed on the label.",
+      "Stay home until you have no fever for 24 hours.",
+      "If it gets worse or you have trouble breathing, seek urgent care."
+    ],
+    "advice_sk": [
+      "Oddychujte a pite dostatok tekutín.",
+      "Pri horúčke alebo bolesti použite voľnopredajný liek podľa príbalového letáka.",
+      "Zostaňte doma, kým nebudete 24 hodín bez horúčky.",
+      "Ak sa to zhorší alebo sa vám ťažko dýcha, vyhľadajte urgentnú pomoc."
+    ],
+    "checkback_days": 3,
+    "name_sk": "Chrípka",
+    "source_url": "https://medlineplus.gov/flu.html",
+    "triage_default": "home"
+  },
+  "Inguinal hernia": {
+    "advice_en": [
+      "See a doctor to plan treatment.",
+      "Avoid heavy lifting.",
+      "A painful, hard bulge that cannot be pushed back needs emergency care."
+    ],
+    "advice_sk": [
+      "Navštívte lekára kvôli plánu liečby.",
+      "Nedvíhajte ťažké predmety.",
+      "Bolestivá tvrdá hrčka, ktorá sa nedá zatlačiť späť, patrí na pohotovosť."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Slabinová (inguinálna) prietrž",
+    "rule_out_en": "physical exam",
+    "rule_out_sk": "fyzikálne vyšetrenie",
+    "source_url": "https://medlineplus.gov/hernia.html",
+    "triage_default": "doctor"
+  },
+  "Larygospasm": {
+    "advice_en": [
+      "If breathing does not return to normal within a minute, call 112.",
+      "Stay calm and breathe slowly through the nose."
+    ],
+    "advice_sk": [
+      "Ak sa dýchanie do minúty neupraví, volajte 112.",
+      "Zostaňte pokojní a dýchajte pomaly nosom."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Laryngospazmus (kŕč hrtana)",
+    "source_url": "https://medlineplus.gov/voicedisorders.html",
+    "triage_default": "emergency"
+  },
+  "Localized edema": {
+    "advice_en": [
+      "Raise the swollen part above heart level.",
+      "See a doctor if it does not go down.",
+      "Swelling of the lips, tongue or throat: call 112."
+    ],
+    "advice_sk": [
+      "Opuchnutú časť dajte vyššie ako srdce.",
+      "Ak opuch neustúpi, choďte k lekárovi.",
+      "Opuch pier, jazyka alebo hrdla: volajte 112."
+    ],
+    "checkback_days": 3,
+    "name_sk": "Lokalizovaný opuch (edém)",
+    "source_url": "https://medlineplus.gov/edema.html",
+    "triage_default": "doctor"
+  },
+  "Myasthenia gravis": {
+    "advice_en": [
+      "See a doctor (neurologist) soon.",
+      "Rest when your muscles feel tired.",
+      "Trouble breathing or swallowing needs emergency care."
+    ],
+    "advice_sk": [
+      "Čo najskôr navštívte lekára (neurológa).",
+      "Keď sú svaly unavené, oddychujte.",
+      "Ťažkosti s dýchaním alebo prehĺtaním patria na pohotovosť."
+    ],
+    "checkback_days": 2,
+    "name_sk": "Myasténia gravis",
+    "rule_out_en": "acetylcholine receptor antibody test",
+    "rule_out_sk": "test protilátok proti acetylcholínovým receptorom",
+    "source_url": "https://medlineplus.gov/myastheniagravis.html",
+    "triage_default": "doctor"
+  },
+  "Myocarditis": {
+    "advice_en": [
+      "Go to the emergency department now.",
+      "Avoid physical exertion."
+    ],
+    "advice_sk": [
+      "Choďte hneď na pohotovosť.",
+      "Vyhnite sa fyzickej námahe."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Myokarditída (zápal srdcového svalu)",
+    "rule_out_en": "ECG, troponin and heart ultrasound",
+    "rule_out_sk": "EKG, troponín a ultrazvuk srdca",
+    "source_url": "https://medlineplus.gov/ency/article/000149.htm",
+    "triage_default": "emergency"
+  },
+  "PSVT": {
+    "advice_en": [
+      "See a doctor today for an ECG.",
+      "Chest pain, fainting or shortness of breath: call 112."
+    ],
+    "advice_sk": [
+      "Ešte dnes choďte k lekárovi na EKG.",
+      "Bolesť na hrudi, odpadnutie alebo dýchavica: volajte 112."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Paroxyzmálna supraventrikulárna tachykardia (PSVT)",
+    "rule_out_en": "ECG",
+    "rule_out_sk": "EKG",
+    "source_url": "https://medlineplus.gov/ency/article/000183.htm",
+    "triage_default": "doctor"
+  },
+  "Pancreatic neoplasm": {
+    "advice_en": [
+      "See a doctor soon for examination.",
+      "Yellow skin or eyes: see a doctor the same day."
+    ],
+    "advice_sk": [
+      "Čo najskôr choďte k lekárovi na vyšetrenie.",
+      "Žltá pokožka alebo oči: choďte k lekárovi ešte v ten deň."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Nádor pankreasu",
+    "rule_out_en": "abdominal CT",
+    "rule_out_sk": "CT brucha",
+    "source_url": "https://medlineplus.gov/pancreaticcancer.html",
+    "triage_default": "doctor"
+  },
+  "Panic attack": {
+    "advice_en": [
+      "Slow breathing helps: breathe in for 4 seconds, out for 6.",
+      "See a doctor to talk about it.",
+      "Chest pain the first time should always be checked urgently."
+    ],
+    "advice_sk": [
+      "Pomáha pomalé dýchanie: 4 sekundy nádych, 6 sekúnd výdych.",
+      "Porozprávajte sa o tom s lekárom.",
+      "Bolesť na hrudi, ktorú máte prvýkrát, treba vždy urgentne vyšetriť."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Panický záchvat",
+    "rule_out_en": "ECG to rule out heart causes",
+    "rule_out_sk": "EKG na vylúčenie srdcovej príčiny",
+    "source_url": "https://medlineplus.gov/panicdisorder.html",
+    "triage_default": "doctor"
+  },
+  "Pericarditis": {
+    "advice_en": [
+      "See a doctor today for an ECG.",
+      "Severe chest pain or breathlessness: call 112."
+    ],
+    "advice_sk": [
+      "Ešte dnes choďte k lekárovi na EKG.",
+      "Silná bolesť na hrudi alebo dýchavica: volajte 112."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Perikarditída (zápal osrdcovníka)",
+    "rule_out_en": "ECG and heart ultrasound",
+    "rule_out_sk": "EKG a ultrazvuk srdca",
+    "source_url": "https://medlineplus.gov/ency/article/000182.htm",
+    "triage_default": "doctor"
+  },
+  "Pneumonia": {
+    "advice_en": [
+      "See a doctor today.",
+      "Rest and drink plenty of fluids.",
+      "Blue lips, confusion or severe breathlessness: call 112."
+    ],
+    "advice_sk": [
+      "Ešte dnes choďte k lekárovi.",
+      "Oddychujte a pite dostatok tekutín.",
+      "Modré pery, zmätenosť alebo silná dýchavica: volajte 112."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Zápal pľúc (pneumónia)",
+    "rule_out_en": "chest X-ray",
+    "rule_out_sk": "RTG hrudníka",
+    "source_url": "https://medlineplus.gov/pneumonia.html",
+    "triage_default": "doctor"
+  },
+  "Possible NSTEMI / STEMI": {
+    "advice_en": [
+      "Call 112 or go to the emergency department now.",
+      "Stop all activity, sit down and do not drive yourself."
+    ],
+    "advice_sk": [
+      "Volajte 112 alebo choďte hneď na pohotovosť.",
+      "Prestaňte s činnosťou, sadnite si a nešoférujte sami."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Možný srdcový infarkt (NSTEMI / STEMI)",
+    "rule_out_en": "ECG and troponin",
+    "rule_out_sk": "EKG a troponín",
+    "source_url": "https://medlineplus.gov/heartattack.html",
+    "triage_default": "emergency"
+  },
+  "Pulmonary embolism": {
+    "advice_en": [
+      "Call 112 or go to the emergency department now."
+    ],
+    "advice_sk": [
+      "Volajte 112 alebo choďte hneď na pohotovosť."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Pľúcna embólia",
+    "rule_out_en": "CT pulmonary angiography",
+    "rule_out_sk": "CT angiografia pľúc",
+    "source_url": "https://medlineplus.gov/pulmonaryembolism.html",
+    "triage_default": "emergency"
+  },
+  "Pulmonary neoplasm": {
+    "advice_en": [
+      "See a doctor soon for examination.",
+      "Coughing up blood or severe breathlessness: seek urgent care."
+    ],
+    "advice_sk": [
+      "Čo najskôr choďte k lekárovi na vyšetrenie.",
+      "Vykašliavanie krvi alebo silná dýchavica: vyhľadajte urgentnú pomoc."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Nádor pľúc",
+    "rule_out_en": "chest CT",
+    "rule_out_sk": "CT hrudníka",
+    "source_url": "https://medlineplus.gov/lungcancer.html",
+    "triage_default": "doctor"
+  },
+  "SLE": {
+    "advice_en": [
+      "See a doctor (rheumatologist).",
+      "Protect your skin from the sun."
+    ],
+    "advice_sk": [
+      "Navštívte lekára (reumatológa).",
+      "Chráňte pokožku pred slnkom."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Systémový lupus erythematosus (SLE)",
+    "rule_out_en": "ANA antibody blood test",
+    "rule_out_sk": "krvný test na protilátky ANA",
+    "source_url": "https://medlineplus.gov/lupus.html",
+    "triage_default": "doctor"
+  },
+  "Sarcoidosis": {
+    "advice_en": [
+      "Persistent cough or breathlessness with no clear cause should be checked by a doctor."
+    ],
+    "advice_sk": [
+      "Pretrvávajúci kašeľ alebo dýchavica bez jasnej príčiny patrí k lekárovi."
+    ],
+    "checkback_days": 7,
+    "name_sk": "Sarkoidóza",
+    "rule_out_en": "chest X-ray",
+    "rule_out_sk": "RTG hrudníka",
+    "source_url": "https://medlineplus.gov/sarcoidosis.html",
+    "triage_default": "doctor"
+  },
+  "Scombroid food poisoning": {
+    "advice_en": [
+      "Symptoms usually pass within hours.",
+      "Over-the-counter antihistamines as directed on the label may help.",
+      "Swelling of the face or throat or trouble breathing: call 112."
+    ],
+    "advice_sk": [
+      "Príznaky zvyčajne prejdú do niekoľkých hodín.",
+      "Môžu pomôcť voľnopredajné antihistaminiká podľa príbalového letáka.",
+      "Opuch tváre alebo hrdla, ťažké dýchanie: volajte 112."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Skombroidná otrava (z rýb)",
+    "source_url": "https://medlineplus.gov/ency/article/002851.htm",
+    "triage_default": "doctor"
+  },
+  "Spontaneous pneumothorax": {
+    "advice_en": [
+      "Call 112 or go to the emergency department now.",
+      "Do not fly or dive until a doctor clears you."
+    ],
+    "advice_sk": [
+      "Volajte 112 alebo choďte hneď na pohotovosť.",
+      "Nelietajte ani sa nepotápajte, kým to lekár nepovolí."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Spontánny pneumotorax (kolaps pľúc)",
+    "rule_out_en": "chest X-ray",
+    "rule_out_sk": "RTG hrudníka",
+    "source_url": "https://medlineplus.gov/collapsedlung.html",
+    "triage_default": "emergency"
+  },
+  "Spontaneous rib fracture": {
+    "advice_en": [
+      "See a doctor within the next day or two.",
+      "Take slow deep breaths every hour to protect the lungs.",
+      "For fever or pain, use an over-the-counter remedy as directed on the label."
+    ],
+    "advice_sk": [
+      "Navštívte lekára v najbližších 1–2 dňoch.",
+      "Každú hodinu sa pomaly zhlboka nadýchnite, chráni to pľúca.",
+      "Pri horúčke alebo bolesti použite voľnopredajný liek podľa príbalového letáka."
+    ],
+    "checkback_days": 3,
+    "name_sk": "Spontánna zlomenina rebra",
+    "rule_out_en": "chest X-ray",
+    "rule_out_sk": "RTG hrudníka",
+    "source_url": "https://medlineplus.gov/chestinjuriesanddisorders.html",
+    "triage_default": "doctor"
+  },
+  "Stable angina": {
+    "advice_en": [
+      "See a doctor soon.",
+      "Chest pain at rest or lasting more than a few minutes: call 112."
+    ],
+    "advice_sk": [
+      "Čo najskôr navštívte lekára.",
+      "Bolesť na hrudi v pokoji alebo dlhšia ako pár minút: volajte 112."
+    ],
+    "checkback_days": 3,
+    "name_sk": "Stabilná angína pektoris",
+    "rule_out_en": "ECG and stress test",
+    "rule_out_sk": "EKG a záťažový test",
+    "source_url": "https://medlineplus.gov/ency/article/000198.htm",
+    "triage_default": "doctor"
+  },
+  "Tuberculosis": {
+    "advice_en": [
+      "See a doctor within the next day or two.",
+      "Cover your mouth when coughing and limit close contact with others until examined."
+    ],
+    "advice_sk": [
+      "Navštívte lekára v najbližších 1–2 dňoch.",
+      "Pri kašli si zakrývajte ústa a kým vás nevyšetria, obmedzte blízky kontakt s ľuďmi."
+    ],
+    "checkback_days": 3,
+    "name_sk": "Tuberkulóza",
+    "rule_out_en": "chest X-ray and sputum test",
+    "rule_out_sk": "RTG hrudníka a vyšetrenie spúta",
+    "source_url": "https://medlineplus.gov/tuberculosis.html",
+    "triage_default": "doctor"
+  },
+  "URTI": {
+    "advice_en": [
+      "Rest and drink plenty of fluids.",
+      "Warm tea with honey and saline nose spray can help.",
+      "For fever or pain, use an over-the-counter remedy as directed on the label.",
+      "If it gets worse or you have trouble breathing, seek urgent care."
+    ],
+    "advice_sk": [
+      "Oddychujte a pite dostatok tekutín.",
+      "Pomáha teplý čaj s medom a soľný sprej do nosa.",
+      "Pri horúčke alebo bolesti použite voľnopredajný liek podľa príbalového letáka.",
+      "Ak sa to zhorší alebo sa vám ťažko dýcha, vyhľadajte urgentnú pomoc."
+    ],
+    "checkback_days": 5,
+    "name_sk": "Infekcia horných dýchacích ciest (nachladnutie)",
+    "source_url": "https://medlineplus.gov/commoncold.html",
+    "triage_default": "home"
+  },
+  "Unstable angina": {
+    "advice_en": [
+      "Call 112 or go to the emergency department now.",
+      "Stop all activity and sit down."
+    ],
+    "advice_sk": [
+      "Volajte 112 alebo choďte hneď na pohotovosť.",
+      "Prestaňte s akoukoľvek činnosťou a sadnite si."
+    ],
+    "checkback_days": 1,
+    "name_sk": "Nestabilná angína pektoris",
+    "rule_out_en": "ECG and troponin",
+    "rule_out_sk": "EKG a troponín",
+    "source_url": "https://medlineplus.gov/ency/article/000201.htm",
+    "triage_default": "emergency"
+  },
+  "Viral pharyngitis": {
+    "advice_en": [
+      "Rest and drink plenty of fluids.",
+      "Warm drinks, throat lozenges and gargling salt water can ease the pain.",
+      "For fever or pain, use an over-the-counter remedy as directed on the label.",
+      "See a doctor if you cannot swallow or it lasts more than a week."
+    ],
+    "advice_sk": [
+      "Oddychujte a pite dostatok tekutín.",
+      "Teplé nápoje, pastilky a kloktanie slanej vody zmiernia bolesť.",
+      "Pri horúčke alebo bolesti použite voľnopredajný liek podľa príbalového letáka.",
+      "Ak nemôžete prehĺtať alebo to trvá viac ako týždeň, choďte k lekárovi."
+    ],
+    "checkback_days": 5,
+    "name_sk": "Vírusový zápal hltana",
+    "source_url": "https://medlineplus.gov/sorethroat.html",
+    "triage_default": "home"
+  },
+  "Whooping cough": {
+    "advice_en": [
+      "See a doctor within the next day or two.",
+      "Stay away from babies and pregnant women until treated.",
+      "Rest and drink plenty of fluids."
+    ],
+    "advice_sk": [
+      "Navštívte lekára v najbližších 1–2 dňoch.",
+      "Kým sa neliečite, vyhýbajte sa bábätkám a tehotným ženám.",
+      "Oddychujte a pite dostatok tekutín."
+    ],
+    "checkback_days": 2,
+    "name_sk": "Čierny kašeľ (pertussis)",
+    "rule_out_en": "nasal swab for pertussis",
+    "rule_out_sk": "výter z nosa na pertussis",
+    "source_url": "https://medlineplus.gov/whoopingcough.html",
+    "triage_default": "doctor"
+  }
+}
