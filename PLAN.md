@@ -1,40 +1,169 @@
-# Plan: HalušKóderi Hospital (TELIT Hackathon 2026, Challenge #2 Dr. House)
+# 🩺 HalušKóderi: Akinator-style virtual doctor (new plan, from 21:30)
 
-**What we're building:** a point-and-click game where you're a doctor looking for the hidden cause of a
-patient's problem (human, server, switchboard...) with a team of AI doctors, against a rival AI hospital.
-Full game design: **[`HRA.md`](HRA.md)**. Who does what: **[`TIM.md`](TIM.md)**.
+> 🇸🇰 **Slovenské zhrnutie a rozdelenie úloh je v [`TIM.md`](TIM.md).** This file is the technical plan.
 
-## Architecture
+> Replaces the whole game. **Step 0 is done:** the old game is removed (it stays in git history), the LLM wrapper is in
+> `engine/llm.py`, `engine/mock.py` returns fake questions/results so everyone can start now.
+> We keep the team workflow (AGENTS.md, skills, `ziadosti/`, commit rules). Code, commits and docs are in English.
+> **The app itself is bilingual: Slovak + English** (see section 2.1).
+
+## 1. What we build (one paragraph)
+A **virtual doctor** that interviews the patient like Akinator: it asks the question that narrows the
+possibilities the most, keeps every answer, and estimates what the patient has. **Common and rare diseases
+are always computed together** in one model, and rare ones rise only when their symptoms really fit (our goal: catch the 1 %).
+It checks **red flags first** (→ call 112 / emergency), then gives a **triage** (stay home / see a doctor / emergency),
+**when to check back** (based on how the disease normally develops, **max 7 days**, or **immediately if anything changes**),
+and a **summary**. The patient has an **account with history**, and can **share a report with their doctor**.
+The doctor sees the full differential with sources, **adds findings** (lab results, exam) and the model recomputes.
+**Every number is computed by the algorithm from real data, never invented by the LLM.**
+
+## 2. Principles (non-negotiable)
+1. **Red flags before anything else.** Life-threatening combinations → "Call 112 / go to the emergency department". No guessing.
+2. **The algorithm computes, the LLM only talks.** Probabilities, the next question and triage come from math over the data.
+   The LLM (Perun) only: (a) maps free-text answers to known evidence ids, (b) phrases questions and summaries in plain language.
+3. **Two numbers per disease:** `probability` (includes how common it is) and `match` (how well the symptoms fit, ignoring prevalence).
+   High `match` + low `probability` = the rare case others miss → always visible on the doctor page.
+4. **Everything has a "Why?":** which answers moved the number and by how much, plus the data source.
+5. **Honest uncertainty:** "70 % sure, missing: X". Never "100 %". Shown to patients as "most likely" + "needs to be ruled out".
+6. **Disclaimer everywhere:** "Educational prototype, not a medical device. A doctor decides." Only fake test accounts, no real health data.
+
+### 2.1 Two languages: Slovak + English
+- Every user-facing text exists in both languages. `lang` is `"sk"` or `"en"`, default `"sk"`, switch in the UI header.
+- **Data:** every text field has `_en` and `_sk` variants (`name_en`/`name_sk`, `question_en`/`question_sk`, `advice_en`/`advice_sk`, `message_en`/`message_sk`).
+  DDXPlus is English; Patrik generates Slovak with the LLM and marks each item `"sk_reviewed": true/false`. Medical terms must be checked.
+- **Engine:** the session stores `lang`; `next_question` / `result` return texts in that language. The LLM writes summaries in that language
+  and parses free text in either language.
+- **UI strings:** one shared dictionary `web/shared/i18n.js` (`t("key")`) owned by Martin, used by both apps.
+- **API:** the user profile has `lang`; any endpoint accepts `?lang=sk|en` to override.
+- The doctor page shows clinical terms in the chosen language plus the English DDXPlus term in brackets.
+
+## 3. Data (public, attribution required)
+| Source | Use | License (verify) |
+|---|---|---|
+| **DDXPlus** (Mila, NeurIPS 2022), English release from the official GitHub `mila-iqia/ddxplus` | 49 pathologies, evidences (questions) with hierarchy, ~1.3 M synthetic patients with differential diagnosis → likelihood tables + **evaluation** | CC-BY |
+| Orphanet / HPO (stretch) | extra rare diseases with symptom frequencies | verify |
+| MedlinePlus (NLM) | patient advice, typical course of the disease (for check-back timing), with links | public domain (verify per page) |
+
+Do **not** commit the full DDXPlus CSVs (large). Commit: conditions + evidences JSON, computed model tables, a test sample (~2 000 patients).
+
+## 4. Folder ownership
+| Folder | Owner |
+|---|---|
+| `engine/` (model, questions, explanations, triage, check-back logic, LLM parsing), `eval/`, `tests/engine*` | **David** |
+| `data/` (DDXPlus import, model tables, red flags, advice, check-back days, sources), `scripts/data_*` | **Patrik** |
+| `app/` (FastAPI, SQLite, accounts, sessions, history, sharing, API), `web/patient/` (patient chat UI), `tests/app*` | **Tomáš** |
+| `web/doctor/` (doctor page), `web/shared/` (styles, logo, virtual-doctor avatar), landing page, screenshots | **Martin** |
+| Shared: `README.md`, `PLAN.md`, `TIM.md`, `AGENTS.md`, `CLAUDE.md`, `requirements.txt` | David |
+
+## 5. Contracts (so nobody waits). Changes need a request in `ziadosti/`
+### 5.1 Data files (Patrik → David)
 ```
-data/pacienti/*.json   patients: chart, questions (some lies), exams (€, min), optimal approach,
-                       rival's path, truth (the AI patient, team and rival NEVER see it)
-hra/llm.py             OpenAI-compatible API (Perun) + mock mode without a key
-hra/pripady.py         loads patients, builds the public view for the player, prices and times
-hra/ai.py              AI patient (free-text questions), team of doctors (3 consultation levels), diagnosis judge
-hra/autopilot.py       AI rival (solves blind, step by step) + AI optimal approach (+ verification)
-hra/skore.py           scoring
-hra/server.py          FastAPI backend + leaderboard + stats
-hra/eval.py            AI rival accuracy across all patients (35% of judging)
-web/                   the game: index.html, hra.js, styl.css
-tests/                 pytest (runs in mock mode)
+data/model/diseases.json     [{id, name_en, name_sk, prior, severity(1-5), triage_default: "home|doctor|emergency",
+                               checkback_days: int (<=7), advice_en: [str], advice_sk: [str], source_url, sk_reviewed}]
+data/model/evidences.json    [{id, question_en, question_sk, type: "binary|categorical|multi",
+                               options: [{value, label_en, label_sk}], parent: id|null, sk_reviewed}]
+data/model/likelihoods.json  {disease_id: {evidence_id(or evidence_id=value): P(evidence|disease)}}
+data/model/red_flags.json    [{if_all: [evidence ids], then: "112|emergency", message_en, message_sk, source_url}]
+data/test_patients.jsonl     DDXPlus test sample: {age, sex, evidences:[..], initial_evidence, pathology, differential}
+```
+(`likelihoods.json` is computed by a script from DDXPlus train data with smoothing. Patrik provides raw data, David the script, or the other way round, agree on it.)
+
+### 5.2 Engine API (David → Tomáš), pure Python, JSON-serializable state
+```python
+engine.new_session(profile: {age, sex}, lang: "sk"|"en" = "sk") -> state
+engine.next_question(state) -> {id, text, type, options} | None   # None = done
+engine.answer(state, evidence_id, value) -> state
+engine.free_text(state, text) -> state                           # LLM maps text -> evidences
+engine.result(state) -> {
+  "triage": "112|emergency|doctor|home", "red_flag": str|None,
+  "top": [{id, name, probability, match, why: [{evidence, effect}], source_url}],
+  "rare_watch": [{id, name, probability, match, why, rule_out_by}],
+  "confidence": float, "missing": [question ids that would help most],
+  "checkback_days": int, "advice": [str], "summary": str }
+engine.update(state, change_text | findings) -> state            # check-back or doctor findings
+```
+Until the real engine exists, `engine/mock.py` returns fixed questions and a fixed result, so the UI can start now.
+
+### 5.3 HTTP API (Tomáš → Martin)
+```
+POST /api/register {email, password, role: patient|doctor, lang}   POST /api/login   GET /api/me   PATCH /api/me {lang}
+(every endpoint also accepts ?lang=sk|en)
+POST /api/sessions                      -> {session_id, question}
+POST /api/sessions/{id}/answer {evidence_id, value} | {text} -> {question|null, progress}
+GET  /api/sessions/{id}/result
+POST /api/sessions/{id}/change {text}   # "something changed" / check-back
+GET  /api/history                       # all sessions + timeline
+POST /api/sessions/{id}/share           -> {code}
+GET  /api/doctor/case/{code}            # doctor report
+POST /api/doctor/case/{code}/findings {evidence_id|text, value} -> new result
 ```
 
-## Running it
-```
-pip install -r requirements.txt
-uvicorn hra.server:app --reload --port 8000      -> http://localhost:8000
-python -m hra.autopilot                          -> recomputes the rival and optimum (needs .env with Perun)
-python -m hra.eval                               -> numbers for the pitch
-python -m pytest
-```
-For others at the hackathon: `uvicorn hra.server:app --host 0.0.0.0 --port 8000` -> `http://<your-IP>:8000`.
+## 6. Tasks and first prompts
 
-## Timeline
-- [x] 14:30 playable game skeleton (3 patients, mock mode)
-- [x] **15:30** Perun in `.env`, AI patient and team answer via the model
-- [x] **16:30** `python -m hra.autopilot` recomputes the rival and optimum for all patients, first numbers from `hra.eval`
-- [x] **17:00 first Devpost submission**: `2 - HalušKóderi`, description, repo link, screenshots
-- [ ] evening: +4 patients from the brief + real-world electrical cases, character art, QR code, others playing
-- [ ] night: tune prompts based on the eval, no-team mode, worsening patient condition
-- [ ] morning: pitch (3 min) = a judge plays one patient live + humans-vs-AI numbers
-- [ ] **Sunday 12:00 final submission**
+### David (Claude): the brain + measurement + Devpost
+1. ~~Step 0~~ ✅ done (old game removed, `engine/llm.py`, `engine/mock.py`, docs and skills rewritten).
+2. Bayesian engine: posterior over all diseases, `match` score, question = max expected information gain, stop rule
+   (confidence ≥ 0.8 or 20 questions), red flags first, `why` = per-evidence log-likelihood contributions.
+3. LLM free-text → evidence ids (constrained to the known list, JSON), friendly question phrasing, final summary.
+4. Eval: N unseen DDXPlus test patients answered automatically → top-1 / top-3 accuracy, avg questions,
+   rare-disease recall, **vs. plain LLM baseline** (deepseek with the disease list). Save to `eval/results/`.
+5. Devpost text + 3-minute pitch.
+> **Prompt:** Read PLAN.md and TIM.md. I am David (engine). Build `engine/` per sections 2, 2.1 and 5.2 (keep the API of `engine/mock.py`):
+> Bayesian posterior over DDXPlus diseases with priors, `match` without priors, next question by expected information gain,
+> red flags first, `why` contributions, JSON state. LLM only via `engine/llm.py` for free text → evidence ids. Tests first
+> on a tiny hand-made model, then on Patrik's data. Then `eval/` per section 6.
+
+### Patrik (Claude): data and medical content
+1. Download the **English** DDXPlus release, extract conditions + evidences, build a test sample, write attribution to `data/SOURCES.md`.
+   Add Slovak versions of all names/questions/options (LLM draft, check medical terms, `sk_reviewed`).
+2. Build `data/model/*` per 5.1 (with David, agree who computes likelihoods).
+3. `red_flags.json` with sources (chest pain + shortness of breath, stroke signs, anaphylaxis signs…), `triage_default`,
+   `checkback_days` (≤7) and short `advice` per disease from MedlinePlus with `source_url`.
+4. Prepare 5 demo patients for the pitch (one common, one "needs doctor", one red flag, **one rare** that our engine catches).
+5. Stretch: 5–10 extra rare diseases from Orphanet/HPO mapped to DDXPlus evidences.
+> **Prompt:** Read PLAN.md and TIM.md. I am Patrik (data). Download the English DDXPlus release (official GitHub mila-iqia/ddxplus),
+> don't commit the full CSVs. Produce `data/model/*.json` (with `_en` and `_sk` texts, section 2.1) and `data/test_patients.jsonl` exactly per section 5.1, plus
+> `data/SOURCES.md` with licenses. Then red flags, triage, check-back days and advice with MedlinePlus source links.
+
+### Tomáš (Codex): backend app + patient app
+1. `app/`: FastAPI, SQLite (stdlib `sqlite3`), register/login (hashed passwords, session cookie), roles patient/doctor,
+   sessions + answers + results history, share codes, API per 5.3, using `engine` (mock until David's is ready).
+2. `web/patient/`: login, Akinator chat (one question at a time, Yes / No / Don't know + options + free text),
+   progress, result screen (triage, most likely, "needs ruling out", check back in X days, "Why?"),
+   **"Something changed"** button, history list, "Share with my doctor" (code + QR).
+> **Prompt:** Read PLAN.md and TIM.md. I am Tomáš (app). Build `app/` per sections 4, 2.1 and 5.3 with FastAPI + sqlite3, auth with hashed
+> passwords and cookie sessions, history, share codes, calling `engine` (use `engine/mock.py` until the real one is ready).
+> Then `web/patient/` (plain HTML/CSS/JS): login, one-question-at-a-time chat, result screen, "Something changed", history, share.
+> All UI text via `t("key")` from `web/shared/i18n.js` (Martin owns it; ask him for new keys via ziadosti/), SK/EN switch in the header.
+
+### Martin (Codex): doctor page + design
+1. `web/shared/`: visual style (clean medical), logo, friendly virtual-doctor avatar, components for chat bubbles and cards,
+   **`i18n.js`** with all UI strings in Slovak and English + the SK/EN switch component.
+2. `web/doctor/`: open a case by code, report: symptoms in clinical terms, timeline, differential table with **probability + match**,
+   **rare watch** section, "Why?" bars per evidence, recommended next questions/tests, sources; **add findings** form → updated result.
+3. Landing page with the disclaimer, screenshots for Devpost.
+> **Prompt:** Read PLAN.md and TIM.md. I am Martin (doctor page + design). Create `web/shared/` styles, `i18n.js` (SK + EN, section 2.1) and the virtual-doctor avatar,
+> then `web/doctor/` per sections 1, 2 and 5.3: case by share code, differential with probability and match, rare-watch section,
+> "Why?" contributions, add-findings form that calls the API and refreshes. Use mock JSON until Tomáš's API exists.
+
+## 7. Timeline (Sunday 12:00 deadline)
+| Time | Done means |
+|---|---|
+| **22:15** | everyone pulled step 0; skeleton API on the mock engine + empty pages + i18n dictionary |
+| **00:30** | end-to-end MVP: register → chat on the **real** engine (DDXPlus) → result with triage |
+| **02:30** | red flags, history, "something changed", share + doctor page with add-findings; first eval numbers |
+| **05:00** | "Why?", rare watch, check-back timing, LLM free text; eval vs. LLM baseline; demo patients |
+| **08:00** | **feature freeze.** Only fixes, Devpost text, screenshots, backup video, pitch rehearsal |
+| **11:00** | final Devpost (`2 - HalušKóderi`, repo link, numbers), **submit before 12:00** |
+
+## 8. Judging criteria → what we show
+| Criterion | Evidence |
+|---|---|
+| Accuracy 35 % | eval on unseen DDXPlus patients: top-1/top-3, avg questions, rare recall, vs. plain LLM |
+| Bias & hypotheses 25 % | live differential that updates every answer; rare diseases always computed; the patient's own guess doesn't anchor the model |
+| Explainability 20 % | "Why?" per number + sources; doctor report |
+| Prototype 20 % | working app: accounts, history, check-back, doctor page with findings loop |
+
+## 9. Pitch (3 min)
+20 s problem (overloaded doctors, embarrassed patients, rare diseases missed) → 90 s live demo
+(patient chat → result → share → doctor adds a finding → rare disease climbs) → 40 s numbers → 30 s how it works + disclaimer.

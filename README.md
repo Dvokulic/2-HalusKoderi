@@ -1,24 +1,12 @@
-# 🏥 Nemocnica HalušKóderi
+# 🩺 HalušKóderi – virtual doctor (Akinator-style)
 
-**Tím HalušKóderi** · TELIT Hackathon 2026 · Challenge #2 „Dr. House“ · Devpost: `2 - HalušKóderi`
+**Team HalušKóderi** · TELIT Hackathon 2026 · Challenge #2 "Dr. House" · Devpost: `2 - HalušKóderi`
 
-Point-and-click hra: si doktor v nemocnici, kde sa lieči čokoľvek (ľudia, servery, rozvádzače…).
-Pacienti klamú, sprievod tlačí na zrejmú, no zlú diagnózu. S tímom AI doktorov (Diagnostik, Detektív,
-Skeptik) hľadáš **skrytú príčinu** v časovom limite, proti **súperovej AI nemocnici**. Na konci sa porovnáš
-so súperom aj s **optimálnym postupom**, ktorý vymyslelo AI.
+A virtual doctor that interviews the patient like Akinator, computes **common and rare diseases together** from real data
+(DDXPlus), checks red flags first, gives triage and when to check back, keeps the patient's history, and hands the doctor
+a report with sources where they can add findings. **The algorithm computes, the LLM only talks.** Slovak + English.
 
-## Spustenie
-```bash
-python -m venv .venv
-# Windows:  .venv\Scripts\activate      macOS/Linux:  source .venv/bin/activate
-pip install -r requirements.txt
-copy .env.example .env        # macOS/Linux: cp → vyplň údaje k Perun API (bez nich beží mock režim)
-uvicorn hra.server:app --reload --port 8000
-```
-Otvor **http://localhost:8000**.
+> ⚠️ Educational prototype, not a medical device. A doctor decides. · Edukačný prototyp, nie zdravotnícka pomôcka. Rozhoduje lekár.
 
-- `python -m hra.autopilot`: AI súper a optimálne postupy pre všetkých pacientov (treba Perun)
-- `python -m hra.eval`: presnosť AI na všetkých pacientoch + štatistiky hráčov
-- `python -m pytest`: testy
-
-Návrh hry: [`HRA.md`](HRA.md) · architektúra: [`PLAN.md`](PLAN.md) · tím: [`TIM.md`](TIM.md)
+- Plan: [`PLAN.md`](PLAN.md) · Team / tím: [`TIM.md`](TIM.md) · Rules for AI agents: [`AGENTS.md`](AGENTS.md)
+- Setup: `python -m venv .venv` → activate → `pip install -r requirements.txt` → copy `.env.example` to `.env` and add your Perun key → `python -m pytest`

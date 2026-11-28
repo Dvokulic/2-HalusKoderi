@@ -5,7 +5,7 @@ description: Saving and sharing work with the team via git on main (commit + syn
 
 # Submitting work (we all work on main)
 
-The team doesn't use branches or Pull Requests. Everyone changes **only their own files** (see `TIM.md`),
+The team doesn't use branches or Pull Requests. Everyone changes **only their own files** (see `TIM.md` / PLAN.md section 4),
 so conflicts are rare. Save **often, every 20 to 30 minutes**.
 
 ## Steps
@@ -22,7 +22,7 @@ so conflicts are rare. Save **often, every 20 to 30 minutes**.
 Same thing in VS Code: Source Control -> message -> **Commit** -> **Sync Changes**.
 
 ## Never
-- `git push --force`, deleting other people's files, committing `vysledky/hraci.jsonl`, `.env`, `.venv`, `node_modules`.
+- `git push --force`, deleting other people's files, committing `.env`, `.venv`, `node_modules`, `*.db`, or raw DDXPlus data (`data/ddxplus/raw/`).
 
 ## Commit messages (required format)
 The history must make it clear **who changed what and why**, without opening the code.
@@ -34,13 +34,13 @@ The history must make it clear **who changed what and why**, without opening the
 ```
 **Types:** `added` (new thing) · `fixed` (bug) · `changed` (modified existing) · `art` · `text` · `docs`
 **Good examples:**
-- `[Tomas] added: WASD player movement and wall collisions on the test map`
-- `[Martin] art: hospital map in Tiled - corridor, clinic, exam room`
-- `[Patrik] added: patient VIP Client Bank Account (false notification)`
-- `[David] fixed: rival got stuck in a loop when the model returned an invalid action id`
+- `[Tomas] added: login and register endpoints with hashed passwords`
+- `[Martin] added: doctor page differential table with probability and match`
+- `[Patrik] added: DDXPlus evidences with Slovak translations`
+- `[David] fixed: information gain ignored the evidence hierarchy`
 **Bad examples (don't use):** `update`, `fix`, `changes`, `asdf`, `wip`, `commit 3`, `final final2`
 - One commit = one logical change. If you did 2 different things, make 2 commits.
-- If you change an interface from `TIM.md`, say so in the message body: `- NOTE: /api/tim API change, Tomas must update the call`.
+- If you change a contract from PLAN.md section 5, say so in the message body: `- NOTE: /api/sessions changed, Martin must update the call`.
 
 ## Conflict
 - If the conflict is in **your own** file, resolve it.
@@ -48,5 +48,5 @@ The history must make it clear **who changed what and why**, without opening the
 - After resolving: `git add` -> `git rebase --continue` -> tests -> `git push`.
 
 ## Interface change
-If your change modifies something from the Interfaces section in `TIM.md` (case format, agent output,
-functions, eval), update `TIM.md` in the same commit and tell the user who should be notified.
+If your change modifies a contract from PLAN.md section 5 (data files, engine API, HTTP API), update PLAN.md
+in the same commit, create a request in `ziadosti/` for whoever is affected, and tell the user.

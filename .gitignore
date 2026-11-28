@@ -9,3 +9,7 @@ eval_vysledky.json
 # lokálne výsledky hier – každý ich má iné, necommitovať (inak konflikty)
 vysledky/hraci.jsonl
 node_modules/
+# DDXPlus raw data is large - never commit it
+data/ddxplus/raw/
+*.db
+*.sqlite3
