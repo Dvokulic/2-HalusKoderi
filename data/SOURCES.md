@@ -43,6 +43,10 @@ What we derived (changes made, as required by CC BY):
   occasional (5–29 %) 0.17 · very rare (1–4 %) 0.025 · exact n/m or % as given (clipped to [0.01, 0.99]) ·
   no frequency 0.5 · excluded (0 %) and NOT rows dropped. `prevalence_estimate` = midpoint of the Orphanet class.
 - `data/hpo/ddxplus_to_hpo.json`: 59 shared symptoms, DDXPlus evidence → HPO term, resolved by exact HPO label.
+- `data/hpo/summaries.json` (layer 3): Orphanet disease **definitions** for 4 187 of the HPO diseases, from Orphadata
+  `en_product1.xml` (**CC BY 4.0**; attribution: *Orphanet: an online rare disease and orphan drug data base. © INSERM 1999.
+  Available on https://www.orpha.net*). Stored offline so an AI summary can be written only from this cited text,
+  never from a live web call; HTML tags removed, wording unchanged (`scripts/data_hpo_summaries.py`).
 
 ## Slovak translation
 - Slovak names, questions, options and advice are drafts written with an AI assistant and checked for medical terms by the team.
@@ -57,4 +61,5 @@ python scripts/data_red_flags.py          # -> data/model/red_flags.json
 python scripts/data_build_model.py        # -> data/model/{diseases,evidences,likelihoods}.json, data/test_patients.jsonl
 python scripts/data_validate.py           # checks the PLAN.md 5.1 contract
 python scripts/data_hpo.py                # -> data/hpo/* (needs hp.json, phenotype.hpoa, en_product9_prev.xml in data/ddxplus/raw/hpo/)
+python scripts/data_hpo_summaries.py      # -> data/hpo/summaries.json (needs en_product1.xml in data/ddxplus/raw/hpo/)
 ```
