@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "anthropic.claude-code",
+    "openai.chatgpt",
+    "ms-python.python",
+    "ms-vsliveshare.vsliveshare",
+    "github.vscode-pull-request-github"
+  ]
+}

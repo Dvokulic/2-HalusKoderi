@@ -1,0 +1,29 @@
+---
+name: odovzdanie
+description: Uloženie a zdieľanie práce s tímom cez git v main (commit + sync). Použi vždy, keď je kus práce hotový, alebo keď používateľ povie „ulož“, „pošli“, „commit“, „sync“ alebo „odovzdaj“, a tiež pri konflikte po sync. Pre všetky roly.
+---
+
+# Odovzdanie práce (všetci pracujeme v main)
+
+Tím nepoužíva vetvy ani Pull Requesty. Každý mení **len svoje súbory** (pozri `TIM.md`),
+preto konflikty vznikajú zriedka. Ukladať treba **často, každých 20 až 30 minút**.
+
+## Postup
+1. `git status`: skontroluj, čo sa ide commitnúť. Nikdy `.env`, `.venv` ani veľké súbory.
+   Ak sú medzi zmenami cudzie súbory (iná rola), upozorni používateľa a necommituj ich bez súhlasu.
+2. `python -m pytest`: testy musia prejsť. Ak neprejdú, oprav to pred commitom. Nikdy necommituj rozbitý main.
+3. Commit so správou `[rola] čo sa zmenilo`, napr. `[data] 2 nové elektro prípady`.
+4. `git pull --rebase`, aby si mal najnovšiu prácu ostatných.
+5. `python -m pytest` znova, lebo kód ostatných sa mohol zmeniť.
+6. `git push`.
+
+Vo VS Code to isté: Source Control → správa → **Commit** → **Sync Changes**.
+
+## Konflikt
+- Ak je konflikt v **tvojom** súbore, vyrieš ho.
+- Ak je konflikt v **cudzom** súbore, NEprepisuj cudziu prácu. Ponechaj obe zmeny, ak sa dá, inak sa spýtaj používateľa, nech to rieši s autorom.
+- Po vyriešení: `git add` → `git rebase --continue` → testy → `git push`.
+
+## Zmena rozhrania
+Ak tvoja zmena mení niečo z časti Rozhrania v `TIM.md` (formát prípadu, výstup agentov,
+funkcie, eval), uprav `TIM.md` v tom istom commite a povedz používateľovi, komu to má oznámiť.

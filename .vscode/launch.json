@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Demo (Streamlit)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": ["run", "app.py"],
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Eval presnosti",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "konzilium.eval",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

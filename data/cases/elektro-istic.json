@@ -1,0 +1,60 @@
+{
+  "id": "elektro-istic",
+  "nazov": "Kancelárska budova: opakované vypínanie ističa a teplý rozvádzač",
+  "domena": "elektro",
+  "symptomy": "Za posledné 3 týždne 4x vypol hlavný istič podružného rozvádzača RP2 na 2. poschodí, vždy cez pracovný deň medzi 10:00 a 15:00. Rozvádzač je na dotyk teplý, raz bol cítiť zápach spálenej izolácie. Údržbár navrhuje vymeniť istič za väčší.",
+  "zdroje": [
+    {
+      "id": "odbery",
+      "nazov": "Merania odberu (elektromer RP2)",
+      "popis": "15-minútové priemery prúdov L1, L2, L3 za posledný mesiac",
+      "obsah": "Menovitý prúd ističa: 3x63 A.\nPriemerné maximá fázových prúdov v pracovné dni: L1 38 A, L2 41 A, L3 36 A.\nNajvyššia 15-min hodnota za mesiac: L2 47 A (štvrtok 11:15).\nVíkendy: do 8 A na fázu.\nPoznámka: elektromer neukazuje prúd v nulovom vodiči."
+    },
+    {
+      "id": "termovizia",
+      "nazov": "Termovízna snímka RP2",
+      "popis": "Snímka urobená technikom minulý utorok o 13:30",
+      "obsah": "Fázové svorky ističa: 41-44 °C.\nPrípojnica N (nulový vodič) a svorka hlavného N vodiča: 78 °C.\nPE prípojnica: 27 °C.\nOkolie: 23 °C.\nTechnik poznamenal: 'Najteplejšie miesto je N, neobvyklé.'"
+    },
+    {
+      "id": "zmeny",
+      "nazov": "Denník zmien budovy",
+      "popis": "Zmeny v budove za posledné 3 mesiace",
+      "obsah": "1. 9.: Výmena žiarivkových svietidiel za LED panely na 2. poschodí (84 ks, napájacie zdroje bez PFC).\n15. 9.: Nový nájomca na 2. poschodí: call centrum, 42 nových PC a monitorov.\n2. 10.: Oprava výťahu (iný rozvádzač, RH1).\n20. 10.: Výmena kobercov."
+    },
+    {
+      "id": "harmonicke",
+      "nazov": "Analyzátor kvality siete (1 deň)",
+      "popis": "Záznam z prenosného analyzátora pripojeného na RP2 v stredu",
+      "obsah": "THD napätia: 3,1 %.\nTHD prúdu fáz: 48-62 %.\nDominantná harmonická: 3. (150 Hz), 35-40 % základnej.\nPrúd v N vodiči o 12:00: 58 A (pri fázových prúdoch ~40 A).\nPrierez N vodiča prívodu: 10 mm² (fázy 16 mm²)."
+    },
+    {
+      "id": "udrzba",
+      "nazov": "Poznámky údržbára",
+      "popis": "Záznamy z výjazdov pri vypnutí",
+      "obsah": "Vždy som istič zapol a držal. Je to určite preťaženie, ľudia si nosia ohrievače, je zima. Odporúčam istič 80 A. Pri poslednom výjazde som ohrievač nenašiel, ale určite tam nejaký majú."
+    },
+    {
+      "id": "pocasie",
+      "nazov": "Počasie",
+      "popis": "Teploty v Košiciach za posledný mesiac",
+      "obsah": "Priemerná denná teplota klesla z 11 °C na 4 °C. Kúrenie v budove je ústredné (plyn), zapnuté od 5. 10."
+    },
+    {
+      "id": "revizia",
+      "nazov": "Posledná revízna správa",
+      "popis": "Revízia elektroinštalácie z marca",
+      "obsah": "Bez závad. Izolačné odpory v norme. Rozvádzač RP2 dimenzovaný pre pôvodné osvetlenie a 12 PC. N vodič prívodu zmenšeného prierezu (pôvodná inštalácia z roku 1998), v čase revízie bez nálezu."
+    }
+  ],
+  "pravda": {
+    "pricina": "Tretie harmonické prúdy z nelineárnych záťaží (LED zdroje bez PFC, 42 nových PC) sa v nulovom vodiči sčítavajú; prúd v N (58 A) prekračuje fázové prúdy a poddimenzovaný N vodič (10 mm²) sa prehrieva. Nejde o preťaženie fáz.",
+    "falosna_stopa": "Preťaženie fáz ohrievačmi kvôli zime",
+    "kluc_slova": [
+      "harmonick",
+      "nulov",
+      "N vodic",
+      "THD"
+    ]
+  }
+}
