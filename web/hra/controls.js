@@ -152,6 +152,7 @@
       examinations: S.p.vysetrenia,
       openInteraction,
       chooseRoom,
+      chooseChairAction,
       isDialogOpen: () => gameDialog.open || roomPicker.open || isBusy,
     });
     mapElement.focus();
@@ -162,19 +163,33 @@
   stanovDiagnozu = serializeAction(stanovDiagnozu, () => { $("#diag-btn").disabled = false; });
 
   function chooseRoom(rooms, travelTo) {
+    showPicker("Where would you like to go?", rooms.map(({ id }) => ({
+      label: getRoomName(id), run: () => travelTo(id),
+    })), "Stay here (Esc)");
+  }
+
+  function chooseChairAction(talk, stand) {
+    showPicker("What would you like to do?", [
+      { label: "Talk to the patient", run: talk },
+      { label: "Stand up", run: stand },
+    ], "Keep sitting (Esc)");
+  }
+
+  function showPicker(title, actions, cancelLabel) {
     const heading = document.createElement("h2");
-    heading.textContent = "Where would you like to go?";
-    const options = rooms.map(({ id }) => {
+    heading.textContent = title;
+    roomPicker.setAttribute("aria-label", title);
+    const options = actions.map(({ label, run }) => {
       const button = document.createElement("button");
-      button.textContent = getRoomName(id);
+      button.textContent = label;
       button.addEventListener("click", () => {
-        travelTo(id);
         roomPicker.close();
+        run();
       });
       return button;
     });
     const stayButton = document.createElement("button");
-    stayButton.textContent = "Stay here (Esc)";
+    stayButton.textContent = cancelLabel;
     stayButton.addEventListener("click", () => roomPicker.close());
     roomPicker.replaceChildren(heading, ...options, stayButton);
     roomPicker.showModal();
@@ -192,7 +207,7 @@
   $("#close-dialog").addEventListener("click", () => gameDialog.close());
   function focusMap() {
     roomGame?.resetKeys();
-    if (roomGame) mapElement.focus();
+    if (roomGame && !gameDialog.open && !roomPicker.open) mapElement.focus();
   }
   gameDialog.addEventListener("close", focusMap);
   roomPicker.addEventListener("close", focusMap);
