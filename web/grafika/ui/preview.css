@@ -93,16 +93,14 @@ summary:focus-visible { outline: 3px solid #f4d693; outline-offset: 3px; }
   min-width: min(192px, 100%);
   min-height: 48px;
   padding: 7px 13px 7px 19px;
-  border: 1px solid #486f6c;
-  border-bottom: 0;
   border-radius: 7px 13px 0 0;
-  background: linear-gradient(90deg, #244746 0 7px, #a8c9c8 7px, #c3dedd 100%);
+  background: url("medical-log-tab.svg") center / 100% 100% no-repeat;
   color: #254440;
   box-shadow: 0 -3px 11px #293d3a55;
   font: 700 1rem Georgia, serif;
 }
 .notebook > summary:focus-visible { outline-offset: -5px; }
-.notebook[open] > summary { background: linear-gradient(90deg, #244746 0 7px, #c4dbd7 7px); }
+.notebook[open] > summary { filter: brightness(1.04); }
 .tab-caption { display: block; margin-top: 2px; font: 700 .58rem "Segoe UI", sans-serif; letter-spacing: .085em; }
 .book-icon { position: relative; width: 16px; height: 19px; border: 1.5px solid #345c56; border-radius: 2px; box-shadow: inset 3px 0 #56817a; }
 .book-icon::after { position: absolute; content: ""; width: 8px; height: 1.5px; right: 1px; top: 5px; background: #345c56; box-shadow: 0 4px #345c56; }
