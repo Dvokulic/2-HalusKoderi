@@ -28,6 +28,47 @@
     "archiv": "Archív"
   },
 
+  "miestnosti": {
+    "_info": "Nadpis a krátky popis okna miestnosti. Kľúče = ciel bodov v enginu (web/hra/ovladanie.js → nazvy).",
+    "ambulancia": {"nazov": "🪑 Ambulancia", "popis": "Pacient, jeho karta a sprievod. Pýtaj sa, ale nie všetko, čo počuješ, je pravda."},
+    "vysetrovna": {"nazov": "🔬 Vyšetrovňa", "popis": "Každé vyšetrenie stojí peniaze a súper medzitým nespí."},
+    "archiv": {"nazov": "🗄️ Archív", "popis": "Staré záznamy, denníky, logy. Lacné, ale treba vedieť, čo hľadať."},
+    "zasadacka": {"nazov": "👨‍⚕️ Zasadačka", "popis": "Tvoj tím ti poradí, ale porada stojí čas aj body. Rozhoduješ ty."},
+    "diagnoza": {"nazov": "👴 Primár", "popis": "Diagnóza sa píše raz. Opraviť ju nejde."},
+    "zapisnik": {"nazov": "📓 Zápisník nálezov", "popis": "Všetko, čo si zistil. Pravda býva medzi dvoma riadkami."}
+  },
+
+  "prichod": {
+    "_info": "Kým pacient prichádza dverami a sadá si (scena.pacientPripraveny == false).",
+    "vchadza": [
+      "Dvere sa otvárajú. Prichádza pacient: {meno}.",
+      "Sestra: „Pán doktor, máte pacienta. Ešte si sadá.“",
+      "Na chodbe sa ozvú kroky. Pacient si hľadá stoličku."
+    ],
+    "nepripraveny": "Počkaj, kým si pacient sadne.",
+    "sadol": "Pacient sedí a čaká. Môžeš začať."
+  },
+
+  "cakanie_ai": {
+    "_info": "Krátke hlášky, kým čakáme na odpoveď modelu (Perun môže trvať pár sekúnd). Kľúč podľa toho, kto odpovedá.",
+    "pacient": [
+      "Pacient premýšľa nad odpoveďou…",
+      "Pacient sa zamýšľa. Alebo zaspáva.",
+      "Pacient si spomína…"
+    ],
+    "diagnostik": ["Diagnostik si kreslí strom možností…", "Diagnostik listuje v učebnici…"],
+    "detektiv": ["Detektív hľadá lupu…", "Detektív listuje v papieroch…"],
+    "skeptik": ["Skeptik si brúsi argumenty…", "Skeptik nesúhlasí, ešte ani nevie s čím…"],
+    "primar": ["Primár si nasadzuje okuliare…", "Primár porovnáva tvoju diagnózu so skutočnosťou…"],
+    "vseobecne": ["Chvíľku strpenia…", "Nemocnica premýšľa…"]
+  },
+
+  "zapisnik": {
+    "prazdny": "Zatiaľ prázdne. Choď zbierať papiere.",
+    "novy_nalez": "Nový záznam v zápisníku: {nazov}",
+    "chyba_spojenia": "Spojenie s konzíliom vypadlo. Skús to znova."
+  },
+
   "laborantka": {
     "privitanie": [
       "Dobrý deň, pán doktor. Čo dnes ide pod prístroj? Človek, server, alebo zase rozvádzač?",
@@ -113,6 +154,49 @@
       "Moriarty bol rýchlejší. Ich AI vraj ani nepotrebuje kávu.",
       "Súper to mal skôr. Ale vy ste aspoň človek. Väčšinou."
     ]
+  },
+
+  "vysledok": {
+    "_info": "Výsledková obrazovka (web/hra.js → ukazVysledok, dáta z /api/diagnoza). Primár hráčovi vyká, titulky sú ako novinové. Kľúče primar.* ostávajú ako záloha.",
+    "znamka": {
+      "S": ["Učebnicový postup. Takto by to spravil aj House, len by bol pri tom nepríjemnejší.",
+            "Bez jediného zbytočného kroku. Účtovníčka vám posiela pusu."],
+      "A": ["Správne a skoro bez zbytočností. Jedno-dve vyšetrenia ste si mohli odpustiť.",
+            "Veľmi dobré. Nabudúce menej porád a bude to S."],
+      "B": ["Správne, ale cesta k diagnóze bola trochu turistická.",
+            "Trafili ste. Rozpočet to cítil, ale trafili ste."],
+      "C": ["Diagnóza sedí, ale tých vyšetrení bolo ako na preventívke celej firmy.",
+            "Správne, i keď to pripomínalo streľbu brokovnicou."],
+      "D": ["Dnes to nevyšlo. Buď vedľa, alebo cesta dlhšia ako čakáreň v pondelok.",
+            "D. Nabudúce menej odbočiek a viac spájania papierov."]
+    },
+    "falosna_stopa": {
+      "_info": "Sekcia TEXTOV (nie pole falosna_stopa z API). Podľa ty.falosne_stopy: 0 → nenaletel (len ak spravne), inak nenaletel_ale_zle; 1 → naletel_raz; viac → naletel_viac ({n}). super_naletel pridaj, keď super.falosne_stopy > 0 a hráč 0.",
+      "nenaletel": ["Ani raz ste nešli po falošnej stope. Skeptik je na vás hrdý a to sa mu nestáva.",
+                    "Návnadu ste ignorovali. Sprievod je sklamaný, pacient nie."],
+      "nenaletel_ale_zle": ["Falošnej stope ste síce odolali, ale k pravde ste nedošli. Polovica cesty je stále polovica."],
+      "naletel_raz": ["Raz ste po návnade siahli. Presne tam vás tlačil sprievod.",
+                      "Jedno vyšetrenie do slepej uličky. Ľudské, ale drahé."],
+      "naletel_viac": ["Naleteli ste {n}×. Sprievod by vás mal zamestnať ako hovorcu.",
+                       "{n}× po falošnej stope. Prvý dojem vás vodil za ruku ako na výlete."],
+      "super_naletel": ["Moriarty na ňu naletel {n}×. Aj umelá inteligencia má predsudky, len drahšie."]
+    },
+    "porovnanie": {
+      "_info": "Blok namiesto riadku Skutočná príčina: sprievod = S.p.pacient.sprievod (už obsahuje meno a úvodzovky), pravda = v.pravda.",
+      "sprievod_nadpis": "Sprievod tvrdil:",
+      "pravda_nadpis": "Papiere ukázali:",
+      "spojka": ["Najhlasnejší človek v miestnosti nemusí mať pravdu.",
+                 "Sprievod to myslel dobre. Ako vždy. A ako vždy sa mýlil."]
+    },
+    "titulok": {
+      "_info": "Kľúč = (ok|zle)_(cisto|naletel)[_(vyhral|prehral)]; cisto = ty.falosne_stopy == 0; vyhral = porazil súpera. Pri zlej diagnóze bez _vyhral/_prehral. Ak kľúč chýba, použi primar.spravne / primar.zle.",
+      "ok_cisto_vyhral": ["MORIARTY PONÍŽENÝ: Doktor odhalil pravdu bez jedinej zbytočnej odbočky!"],
+      "ok_cisto_prehral": ["Správne a čisto, ale Moriarty bol o chlp rýchlejší. Prehra so cťou."],
+      "ok_naletel_vyhral": ["Zablúdiť, vrátiť sa a vyhrať. Takto vyzerá zmena názoru, keď prídu dôkazy."],
+      "ok_naletel_prehral": ["Pravda sa našla, ale cez obchádzku po falošnej stope. Moriarty šiel rovno."],
+      "zle_naletel": ["Klasika: prvý dojem vyhral. Sprievod si mädlí ruky."],
+      "zle_cisto": ["Falošná stopa neprešla, pravda tiež nie. Pacient čaká na druhý názor."]
+    }
   },
 
   "tv": {

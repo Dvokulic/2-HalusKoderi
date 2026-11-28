@@ -1,5 +1,9 @@
 # Požiadavky od Patrika (rola B) pre ostatných
 
+> Nové žiadosti už idú cez tímový systém `ziadosti/` (pozri `ziadosti/README.md`). Tento súbor je prehľad.
+> **Tomáš má trvalé povolenie** dopĺňať a upravovať texty v `web/texty/` (a `prop` v `data/pacienti/`) –
+> pozri `ziadosti/1559-patrik-pre-tomas-texty-z-hlasky-json.md`.
+
 Patrik doplnil do pacientov a textov nové veci. Aby sa ukázali v hre, treba pár zmien
 v súboroch ostatných. Keď niečo spravíš, zaškrtni to (`[x]`) alebo to napíš Patrikovi.
 
@@ -18,8 +22,7 @@ TV správy, `pacient_nevie` podľa typu pacienta.
 ---
 
 ## Dávid (A – backend a AI)
-- [ ] **`prop` do verejného pohľadu:** `hra/pripady.py`, `verejny_pohlad` – pridať `"prop"` do vyšetrení
-      (`("id", "nazov", "miestnost", "cena", "popis")` → aj `"prop"`). Bez toho engine nevie, ktoré prístroje zasvietiť.
+- [x] **`prop` do verejného pohľadu:** hotové (Dávid, `b6f58f3`).
 - [ ] **Reakcia sprievodu v odpovediach:** v `/api/akcia` a `/api/otazka` vrátiť navyše
       `"sprievod": p.get("sprievod_reakcie", {}).get(id)` (môže byť `null`). Pri `/api/otazka` podľa `otazka_id`.
 - [ ] **Povaha a „neviem“ v prompte pacienta:** `hra/ai.py`, `_pacient_kontext` – pridať riadky
@@ -30,7 +33,7 @@ TV správy, `pacient_nevie` podľa typu pacienta.
       a pole `prop` vo vyšetreniach (pravidlo z `CLAUDE.md`: zmena formátu pacienta = úprava `TIM.md`; `TIM.md` mení Dávid).
 - [ ] Voliteľne **test:** každý `prop` v pacientoch existuje ako `ciel` v `web/mapa/nemocnica.json`
       a ako kľúč v `web/texty/hlasky.json → pristroje` (aby sa mapa a pacienti znova nerozišli).
-- [ ] **Autopilot:** keď Patrik pushne, spustiť `python -m hra.autopilot` (Jana má novú otázku `technika`).
+- [x] **Autopilot:** netreba čakať – autopilot už ukladá do `data/ai/` (Dávid, `b6f58f3`).
 
 ## Tomáš (C – herný engine)
 - [ ] **Aktívne prístroje:** na mape zasvietiť a sprístupniť len objekty (`typ: pristroj` alebo `archiv`),
