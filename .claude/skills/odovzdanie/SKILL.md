@@ -12,7 +12,7 @@ preto konflikty vznikajú zriedka. Ukladať treba **často, každých 20 až 30 
 1. `git status`: skontroluj, čo sa ide commitnúť. Nikdy `.env`, `.venv` ani veľké súbory.
    Ak sú medzi zmenami cudzie súbory (iná rola), upozorni používateľa a necommituj ich bez súhlasu.
 2. `python -m pytest`: testy musia prejsť. Ak neprejdú, oprav to pred commitom. Nikdy necommituj rozbitý main.
-3. Commit so správou `[rola] čo sa zmenilo`, napr. `[data] 2 nové elektro prípady`.
+3. Commit so správou podľa formátu nižšie (časť **Commit správy**).
 4. `git pull --rebase`, aby si mal najnovšiu prácu ostatných.
 5. `python -m pytest` znova, lebo kód ostatných sa mohol zmeniť.
 6. `git push`.
@@ -22,6 +22,24 @@ Vo VS Code to isté: Source Control → správa → **Commit** → **Sync Change
 ## Nikdy
 - `git push --force`, mazanie cudzích súborov, commit `vysledky/hraci.jsonl`, `.env`, `.venv`, `node_modules`.
 - Spúšťať `python -m hra.autopilot` (prepisuje `data/pacienti/`), kým Patrik nepushol svoje zmeny pacientov.
+
+## Commit správy (povinný formát)
+Z histórie musí byť jasné, **kto, čo a prečo** zmenil, bez otvárania kódu.
+```
+[Meno] typ: čo sa zmenilo (max ~70 znakov, po slovensky)
+
+- prečo / detail 1
+- detail 2
+```
+**Typy:** `pridané` (nová vec) · `opravené` (chyba) · `upravené` (zmena existujúceho) · `grafika` · `texty` · `docs`
+**Dobré príklady:**
+- `[Tomáš] pridané: pohyb hráča WASD a kolízie so stenami na testovacej mape`
+- `[Martin] grafika: mapa nemocnice v Tiled – chodba, ambulancia, vyšetrovňa`
+- `[Patrik] pridané: pacient Bankový účet VIP klienta (falošná notifikácia)`
+- `[Dávid] opravené: súper sa zacyklil, keď model vrátil neplatné id akcie`
+**Zlé príklady (nepoužívať):** `update`, `fix`, `zmeny`, `asdf`, `wip`, `commit 3`, `final final2`
+- Jeden commit = jedna logická zmena. Ak si spravil 2 rôzne veci, sprav 2 commity.
+- Ak meníš rozhranie z `TIM.md`, napíš to do tela správy: `- POZOR: zmena API /api/tim, Tomáš musí upraviť volanie`.
 
 ## Konflikt
 - Ak je konflikt v **tvojom** súbore, vyrieš ho.

@@ -74,15 +74,17 @@ Každý mení **len svoje súbory**. Spoločné (`HRA*.md`, `PLAN.md`, `TIM.md`,
 Konflikt vznikne **len vtedy, keď dvaja zmenia ten istý súbor**. Preto:
 1. **Meň len svoje súbory** (tabuľka Tím hore). Potrebuješ zmenu v cudzom súbore? Napíš to jeho majiteľovi, nerob ju sám.
 2. **Na začiatku práce:** Source Control → **Sync Changes**, aby si mal najnovšie zmeny ostatných.
-3. **Ukladaj často a po malých kúskoch:** každých 20–30 minút **Commit → Sync Changes**. Čím dlhšie čakáš, tým väčšia šanca na konflikt.
-4. **Vždy najprv Commit, potom Sync.** VS Code je v tomto projekte nastavený tak, že pri Sync najprv stiahne cudzie zmeny
+3. **Zmysluplné správy:** `[Meno] typ: čo sa zmenilo`, napr. `[Martin] grafika: mapa ambulancie a chodby`
+   (AI ich píše samo podľa skillu `odovzdanie`, nikdy „update“ alebo „fix“).
+4. **Ukladaj často a po malých kúskoch:** každých 20–30 minút **Commit → Sync Changes**. Čím dlhšie čakáš, tým väčšia šanca na konflikt.
+5. **Vždy najprv Commit, potom Sync.** VS Code je v tomto projekte nastavený tak, že pri Sync najprv stiahne cudzie zmeny
    a tvoje dá navrch (rebase), takže história ostane čistá.
-5. **Nikdy `git push --force`** a nemaž cudzie súbory.
-6. **Pacienti (`data/pacienti/`):** Patrik ich píše a Dávidov `python -m hra.autopilot` do nich dopisuje súperove cesty.
+6. **Nikdy `git push --force`** a nemaž cudzie súbory.
+7. **Pacienti (`data/pacienti/`):** Patrik ich píše a Dávidov `python -m hra.autopilot` do nich dopisuje súperove cesty.
    Dávid spúšťa autopilot **až keď Patrik pushne** a hneď potom pushne sám. Dajte si vedieť v chate.
-7. **Tomáš a Martin** sú obaja vo `web/`, ale v iných priečinkoch: Tomáš `web/hra/`, `index.html`, `styl.css`, `web/lib/`,
+8. **Tomáš a Martin** sú obaja vo `web/`, ale v iných priečinkoch: Tomáš `web/hra/`, `index.html`, `styl.css`, `web/lib/`,
    Martin `web/grafika/` a `web/mapa/`. `index.html` mení len Tomáš.
-8. Výsledky hier (`vysledky/hraci.jsonl`) sa do gitu **neukladajú**, každý ich má len u seba.
+9. Výsledky hier (`vysledky/hraci.jsonl`) sa do gitu **neukladajú**, každý ich má len u seba.
 
 **Keď konflikt predsa nastane:** VS Code ukáže súbor so zvýraznenými časťami a tlačidlami
 *Accept Current / Accept Incoming / Accept Both*. Ak si nie si istý, povedz svojmu AI:

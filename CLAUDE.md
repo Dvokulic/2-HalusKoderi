@@ -22,7 +22,9 @@ Skilly sa upravujú len v `.agents/skills/`. Potom spusti `python scripts/sync_s
 Tím nechce robiť git ručne. Preto:
 - **Na začiatku každej úlohy** sám spusti `git pull --rebase`, aby si mal najnovšie zmeny ostatných.
 - **Po dokončení každej úlohy alebo kúska práce (najneskôr po ~20–30 minútach)** sám, bez pýtania, sprav postup zo skillu
-  `odovzdanie`: testy → commit `[meno] čo sa zmenilo` → `git pull --rebase` → testy → `git push`.
+  `odovzdanie`: testy → commit → `git pull --rebase` → testy → `git push`.
+- **Commit správa musí dávať zmysel:** `[Meno] typ: čo sa zmenilo` (typ: pridané / opravené / upravené / grafika / texty / docs),
+  napr. `[Tomáš] pridané: pohyb hráča WASD a kolízie so stenami`. Nikdy „update“, „fix“, „wip“ ani čísla. Detail je v skille `odovzdanie`.
 - Pri konflikte postupuj podľa skillu `odovzdanie`: v svojom súbore ho vyrieš, v cudzom zachovaj obe zmeny,
   alebo sa spýtaj človeka. Nikdy `--force`, nikdy `reset --hard`.
 - Ak `git push` zlyhá pre sieť alebo práva, povedz to človeku jednou vetou (napr. „klikni Sync Changes“ alebo „povoľ sieť“).
