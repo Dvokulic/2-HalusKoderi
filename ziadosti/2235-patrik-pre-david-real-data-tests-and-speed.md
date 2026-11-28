@@ -16,6 +16,11 @@ The real model is built from the English DDXPlus release (49 diseases, 223 evide
    Ideas: compute `base_posterior` once per `next_question` (not once per candidate), cache per-answer log-likelihood
    vectors so `posterior` is incremental, and for `multi` evidences only use the options that the disease actually has
    above the floor (pain location has ~100 options; the product over all of them is the expensive part).
+   **Update 23:20:** on my side I dropped the 486 likelihood keys that are identical for all diseases (they cancel out,
+   no probability changes) → one `next_question` is now ~0.2 s. The caching above would still help.
+   **Overconfidence:** the engine often stops after 2–3 questions at 99 %, mostly because one `multi` answer
+   (pain location) multiplies ~100 independent option factors. Consider tempering multi evidences (e.g. only the selected
+   options, or the geometric mean over options) so the demo doesn't look "too sure" (PLAN principle 5).
 3. **Red flags with `multi` conditions:** `_triggered_red_flags` compares `str(answers.get(eid)) == value`, which never matches a
    list. Could `"E_55=V_101"` mean "V_101 is among the selected options" for multi evidences? Then I can add
    "chest pain location + shortness of breath / sweating" rules. Today the heart-attack rules use `E_14` (chest pain at rest)

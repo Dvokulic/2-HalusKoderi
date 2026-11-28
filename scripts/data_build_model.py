@@ -11,7 +11,7 @@ Outputs:
   data/test_patients.jsonl  (2 000 random test-set patients, seed 42, never used for tuning)
 Red flags are written separately by scripts/data_red_flags.py.
 
-Likelihoods: P(evidence | disease) counted over the TRAIN patients of that disease, Laplace-smoothed
+Likelihoods (keys identical for all diseases are dropped, they cancel out): P(evidence | disease) counted over the TRAIN patients of that disease, Laplace-smoothed
 and clipped to [FLOOR, 1 - FLOOR] so one wrong answer can never rule a disease out completely.
 Binary: P(present). Categorical: P(value) for every option (missing -> the evidence's default value).
 Multi: P(option selected) per option.
@@ -159,6 +159,16 @@ def main() -> None:
                 for o in e["options"]:
                     table[f"{eid}={o['value']}"] = clip((c[f"{eid}={o['value']}"] + 1) / (n + 2))
         likelihoods[did] = table
+
+    # Drop keys that are identical for every disease (e.g. pain locations no disease ever reports): the engine's
+    # default for a missing key is the same for all diseases, so they cancel out of the posterior anyway.
+    # Halves the table and the engine's work, no change to any probability.
+    first = next(iter(likelihoods.values()))
+    constant = [k for k in first if len({t[k] for t in likelihoods.values()}) == 1]
+    for t in likelihoods.values():
+        for k in constant:
+            del t[k]
+    print(f"dropped {len(constant)} likelihood keys that are identical for all diseases")
 
     # ---- diseases.json ----
     diseases = []

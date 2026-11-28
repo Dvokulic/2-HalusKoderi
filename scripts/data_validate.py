@@ -101,8 +101,8 @@ def validate() -> list[str]:
         for cond in r.get("if_all", []):
             if "=" in cond:
                 eid, _ = cond.split("=", 1)
-                if cond not in keys or ev[eid]["type"] != "categorical":
-                    bad(f"red flag {r.get('id')}: '{cond}' must be a categorical evidence=value")
+                if cond not in keys or ev[eid]["type"] not in ("categorical", "multi"):
+                    bad(f"red flag {r.get('id')}: '{cond}' must be a categorical/multi evidence=value")
             elif cond not in ev or ev[cond]["type"] != "binary":
                 bad(f"red flag {r.get('id')}: '{cond}' must be a binary evidence id")
         if not (r.get("message_en") and r.get("message_sk") and str(r.get("source_url", "")).startswith("https://")):

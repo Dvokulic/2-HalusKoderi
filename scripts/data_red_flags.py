@@ -24,6 +24,7 @@ M = "https://medlineplus.gov/"
 # E_194 high-pitched sound when breathing in (stridor) · E_190 more saliva than usual (drooling)
 # E_210 vomited blood / coffee grounds · E_45 coughing up blood · E_159 lost consciousness
 # E_39 confused or disoriented · E_91 fever · E_43 seizure / absence · E_84 weakness in both arms/legs
+# E_55=V_101 / E_55=V_29 pain located in the upper / lower chest (multi: matches when selected)
 # E_63 difficulty articulating words · E_178 unusual bleeding or bruising · E_204=V_1 travelled to West Africa in the last 4 weeks (categorical)
 RED_FLAGS = [
     {"id": "chest_pain_breathless", "if_all": ["E_14", "E_66"], "then": "112",
@@ -38,6 +39,22 @@ RED_FLAGS = [
      "message_en": "Chest pain at rest with feeling faint needs emergency care. Call 112 now.",
      "message_sk": "Bolesť na hrudi v pokoji s pocitom na odpadnutie si vyžaduje urgentnú pomoc. Volajte hneď 112.",
      "source_url": M + "chestpain.html"},
+    {"id": "chest_v_101_breathless", "if_all": ["E_55=V_101", "E_66"], "then": "112",
+     "message_en": "Pain in the upper chest together with shortness of breath can be a heart attack or a blood clot in the lungs. Call 112 now.",
+     "message_sk": "Bolesť v hornej časti hrudníka spolu s dýchavicou môže byť infarkt alebo krvná zrazenina v pľúcach. Volajte hneď 112.",
+     "source_url": M + "chestpain.html"},
+    {"id": "chest_v_101_sweating", "if_all": ["E_55=V_101", "E_50"], "then": "112",
+     "message_en": "Pain in the upper chest with heavy sweating is a warning sign of a heart attack. Call 112 now.",
+     "message_sk": "Bolesť v hornej časti hrudníka so silným potením je varovný príznak infarktu. Volajte hneď 112.",
+     "source_url": M + "heartattack.html"},
+    {"id": "chest_v_29_breathless", "if_all": ["E_55=V_29", "E_66"], "then": "112",
+     "message_en": "Pain in the lower chest together with shortness of breath can be a heart attack or a blood clot in the lungs. Call 112 now.",
+     "message_sk": "Bolesť v dolnej časti hrudníka spolu s dýchavicou môže byť infarkt alebo krvná zrazenina v pľúcach. Volajte hneď 112.",
+     "source_url": M + "chestpain.html"},
+    {"id": "chest_v_29_sweating", "if_all": ["E_55=V_29", "E_50"], "then": "112",
+     "message_en": "Pain in the lower chest with heavy sweating is a warning sign of a heart attack. Call 112 now.",
+     "message_sk": "Bolesť v dolnej časti hrudníka so silným potením je varovný príznak infarktu. Volajte hneď 112.",
+     "source_url": M + "heartattack.html"},
     {"id": "stroke_face", "if_all": ["E_156"], "then": "112",
      "message_en": "Weakness on one side of the face can be a stroke. Call 112 now and note the time it started.",
      "message_sk": "Slabosť jednej strany tváre môže byť mozgová príhoda. Volajte hneď 112 a zapamätajte si, kedy to začalo.",
