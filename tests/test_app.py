@@ -1,4 +1,5 @@
 import sqlite3
+from dataclasses import replace
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -116,6 +117,42 @@ def test_opening_description_seeds_questions_once_and_bypasses_them_when_urgent(
         assert case["question"] is None and case["progress"]["done"]
         result = patient.get(f"/api/sessions/{case['session_id']}/result?lang=en").json()
         assert result["triage"] == "112" and result["red_flag"]
+
+
+def test_core_interview_skips_full_results_and_stops_on_any_triggered_rule(tmp_path, monkeypatch):
+    monkeypatch.setattr(model_data, "DATA_DIR", tmp_path / "missing-model")
+    model = model_data.load_model()
+    emergency, critical = model.red_flags
+    model = replace(model, red_flags=[{**emergency, "then": "emergency"}, critical])
+    monkeypatch.setattr(core, "load_model", lambda: model)
+    monkeypatch.setattr(core, "_get_llm", lambda: SimpleNamespace(mock=True))
+    original_result = core.result
+    result_calls = []
+
+    def count_result(state):
+        result_calls.append(state)
+        return original_result(state)
+
+    monkeypatch.setattr(core, "result", count_result)
+    with TestClient(create_app(tmp_path / "demo.db")) as patient:
+        register(patient, lang="en")
+        case = patient.post("/api/sessions").json()
+        path = f"/api/sessions/{case['session_id']}"
+        answered = patient.post(path + "/answer", json={"evidence_id": case["question"]["id"], "value": None})
+        assert answered.status_code == 200, answered.text
+
+        urgent = patient.post("/api/sessions", json={"description": "Chest pain and short of breath."}).json()
+        urgent_path = f"/api/sessions/{urgent['session_id']}"
+        engine_state = core.free_text(core.new_session({}, "en"), "Chest pain and short of breath.")
+        assert core.next_question(engine_state)["id"] == "onset"
+        assert urgent["question"] is None and urgent["progress"]["done"]
+        assert patient.get("/api/history").status_code == 200
+        assert patient.post(urgent_path + "/answer", json={"text": "Synthetic follow-up"}).status_code == 409
+        assert result_calls == []
+
+        result = patient.get(urgent_path + "/result").json()
+        assert result["triage"] == "emergency" and result["red_flag"]
+        assert len(result_calls) == 1
 
 
 def test_additive_engine_fields_pass_through_until_an_urgent_result(tmp_path, monkeypatch):

@@ -1,7 +1,7 @@
 # Heads-up (not urgent today): interview_status() runs the full result() on every answer
 
 - From: David · To: Tomáš · Time: 00:14
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -23,3 +23,5 @@ Found by david-reviewer while reviewing the HPO layer. Not blocking anything tod
 right now since the fallback model doesn't overlap with HPO's mapping table at all).
 
 ## Answer (written by the recipient)
+
+After the DDXPlus model landed, a synthetic state with six HPO-mapped answers took about 60 ms for a full result. In `[Tomas] fixed: skip full results during core interviews`, session creation, answer validation and history use the core's inexpensive red-flag check and question selection. The portal still stops on any triggered rule even if the core would ask a question for a more urgent pending rule. A test verifies that no full result runs on that path.

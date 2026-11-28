@@ -95,8 +95,12 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         return result
 
     def interview_status(state):
-        result = engine_result(state)
-        question = None if result["red_flag"] else engine.next_question(state)
+        if engine is core_engine:
+            # The portal stops on any triggered rule, even if the engine can ask about a more urgent one.
+            red_flag = core_engine._triggered_red_flags(state["answers"], core_engine.load_model().red_flags)
+        else:
+            red_flag = engine.result(state)["red_flag"]
+        question = None if red_flag else engine.next_question(state)
         return {"question": question, "progress": {"answered": len(state.get("answers", {})),
                                                     "done": question is None}}
 
