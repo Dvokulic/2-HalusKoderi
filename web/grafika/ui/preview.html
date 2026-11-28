@@ -10,7 +10,7 @@
   <main class="preview">
     <header class="topline">
       <h1>Consulting room</h1>
-      <p>Interface preview</p>
+      <p>Interface preview · <a href="../patients/preview.html">Patient artwork</a></p>
     </header>
     <div class="playfield">
       <header class="case-strip" aria-label="Example case status">
@@ -49,19 +49,32 @@
       </details>
 
       <details class="notebook">
-        <summary><span class="book-icon" aria-hidden="true"></span>Notebook <span class="note-count" aria-label="2 findings">2</span></summary>
-        <aside class="notebook-paper" aria-label="Example notebook">
-          <header><div><p class="overline">Jana · Case notes</p><h2>Findings</h2></div><span class="paper-counter">02</span></header>
-          <article>
-            <p class="note-type">Patient interview</p>
-            <h3>Symptoms are worse at home</h3>
-            <p>Headaches are strongest in the morning and ease after leaving the house.</p>
-          </article>
-          <article>
-            <p class="note-type">Patient chart</p>
-            <h3>No recent medication changes</h3>
-            <p>The patient reports taking the same medication as last month.</p>
-          </article>
+        <summary><span class="book-icon" aria-hidden="true"></span><span>Medical log<span class="tab-caption">CASE NOTES</span></span><span class="note-count" aria-label="2 entries">2</span></summary>
+        <aside class="notebook-paper" aria-label="Example medical log">
+          <header><div><p class="overline">Consulting room · patient record</p><h2>Medical log</h2></div><span class="paper-counter">§ 02</span></header>
+          <dl class="log-profile">
+            <div><dt>Patient</dt><dd>Jana, 34</dd></div>
+            <div><dt>Recorded by</dt><dd>Dr. Morgan</dd></div>
+            <div><dt>Reason for visit</dt><dd>Recurring morning headaches</dd></div>
+          </dl>
+          <ol class="log-entries">
+            <li>
+              <article>
+                <p class="note-type">08:42 · Patient interview</p>
+                <h3>Symptoms ease away from home</h3>
+                <p>Headaches are strongest in the morning and ease after leaving the house.</p>
+                <p class="log-reason"><strong>Why it matters:</strong> Check for a pattern tied to the home.</p>
+              </article>
+            </li>
+            <li>
+              <article>
+                <p class="note-type">08:47 · Patient chart</p>
+                <h3>No recent medication changes</h3>
+                <p>The patient reports taking the same medication as last month.</p>
+                <p class="log-reason"><strong>Why it matters:</strong> A recent medication change is less likely.</p>
+              </article>
+            </li>
+          </ol>
         </aside>
       </details>
     </div>
