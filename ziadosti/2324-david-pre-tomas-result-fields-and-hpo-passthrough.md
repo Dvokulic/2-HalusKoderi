@@ -1,7 +1,7 @@
 # New result() fields - pass them through (nothing breaks today)
 
 - From: David · To: Tomáš · Time: 23:24
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -28,3 +28,5 @@ improvement by `checkback_days` may raise triage). `confidence_level`/`refine_by
 "we're not fully sure yet, here's what would help" without hiding the differential.
 
 ## Answer (written by the recipient)
+
+Verified that patient results, check-back, clinician reports, and findings preserve the additive result fields and nested HPO metadata. The API preserves the populated differential for low-confidence results. On a red flag it clears refinement questions and omits confidence labels and indicators alongside the existing suppression of the differential. Covered in `[Tomas] added: result metadata coverage for the API` using synthetic engine results, so the tests also run before the HPO data ships.

@@ -81,6 +81,48 @@ def test_synthetic_red_flag_stops_questions_and_hides_routine_result(tmp_path):
         assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409
 
 
+def test_additive_engine_fields_pass_through_until_an_urgent_result(tmp_path, monkeypatch):
+    original_result = mock.result
+
+    def result_with_metadata(state):
+        result = original_result(state)
+        return {
+            **result,
+            "confidence_level": "low",
+            "refine_by": [{"id": "cough", "question": "Synthetic question", "expected_gain": 0.24}],
+            "no_confident_match": True,
+            "rare_watch": [{
+                **result["rare_watch"][0],
+                "source": "hpo",
+                "ai_summary": {"text": "Synthetic description", "source_url": "https://example.test/source"},
+            }],
+        }
+
+    monkeypatch.setattr(mock, "result", result_with_metadata)
+    app = create_app(tmp_path / "demo.db", engine=mock)
+    with TestClient(app) as patient, TestClient(app) as doctor:
+        register(patient, lang="en")
+        register(doctor, "doctor@example.test", role="doctor", lang="en")
+        case = patient.post("/api/sessions").json()
+        path = f"/api/sessions/{case['session_id']}"
+        code = patient.post(path + "/share").json()["code"]
+        report_path = f"/api/doctor/case/{code}"
+        expected = result_with_metadata(mock.new_session({}, "en"))
+        report = doctor.get(report_path).json()
+        assert {key: report[key] for key in expected} == expected
+        assert patient.get(path + "/result").json() == expected
+        assert patient.post(path + "/change", json={"text": "Synthetic follow-up"}).json() == expected
+        assert doctor.post(report_path + "/findings", json={"text": "Synthetic finding"}).json() == expected
+
+        for evidence, value in (("fever", False), ("cough", False), ("chest_pain", True), ("onset", "sudden")):
+            response = patient.post(path + "/answer", json={"evidence_id": evidence, "value": value})
+            assert response.status_code == 200, response.text
+        result = patient.get(path + "/result").json()
+        assert result["triage"] == "112"
+        assert result["refine_by"] == result["missing"] == result["rare_watch"] == []
+        assert "confidence_level" not in result and "no_confident_match" not in result
+
+
 def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp_path, monkeypatch):
     monkeypatch.setattr(model_data, "DATA_DIR", tmp_path / "missing-model")
     app = create_app(tmp_path / "demo.db")
