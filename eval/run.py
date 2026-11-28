@@ -46,9 +46,10 @@ def _load_patients() -> tuple[list[dict], str]:
     return _SYNTHETIC_SAMPLE, "fallback-synthetic (data/test_patients.jsonl not created yet)"
 
 
-def run(n: int | None = None, lang: str = "en", llm: LLM | None = None) -> dict:
-    model = load_model()
-    patients, patients_source = _load_patients()
+def run(n: int | None = None, lang: str = "en", llm: LLM | None = None, model=None,
+        patients: tuple[list[dict], str] | None = None) -> dict:
+    model = model or load_model()
+    patients, patients_source = patients or _load_patients()
     if n:
         patients = patients[:n]
 

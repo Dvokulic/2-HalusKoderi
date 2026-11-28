@@ -50,10 +50,33 @@ def test_expected_info_gain_prefers_discriminative_evidence():
     likelihoods["a"] = dict(likelihoods["a"], useless=0.5)
     likelihoods["b"] = dict(likelihoods["b"], useless=0.5)
     evidences = dict(EVIDENCES_BY_ID, useless=useless)
-    gain_e = bayes.expected_info_gain({}, DISEASES, evidences, likelihoods, evidences["e"])
-    gain_useless = bayes.expected_info_gain({}, DISEASES, evidences, likelihoods, useless)
+    base_scores = bayes.log_scores({}, DISEASES, evidences, likelihoods)
+    base_post = bayes.normalize(base_scores)
+    gain_e = bayes.expected_info_gain(base_post, base_scores, DISEASES, likelihoods, evidences["e"])
+    gain_useless = bayes.expected_info_gain(base_post, base_scores, DISEASES, likelihoods, useless)
     assert gain_e > gain_useless
     assert math.isclose(gain_useless, 0.0, abs_tol=1e-9)
+
+
+def test_expected_info_gain_matches_recomputing_from_scratch():
+    # the incremental base_posterior/base_log_scores path must agree with a plain posterior()
+    # call on the same answers - this is the optimization ziadosti/2235-... asked for.
+    answered = {"cat": "x"}
+    base_scores = bayes.log_scores(answered, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS)
+    base_post = bayes.normalize(base_scores)
+    direct_scores = bayes.log_scores(answered, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS)
+    assert base_scores == direct_scores
+    gain = bayes.expected_info_gain(base_post, base_scores, DISEASES, LIKELIHOODS, EVIDENCES_BY_ID["e"])
+    expected_entropy = 0.0
+    for value in (True, False):
+        combined = dict(answered, e=value)
+        p_value = sum(
+            base_post[d["id"]] * bayes.evidence_prob(LIKELIHOODS[d["id"]], EVIDENCES_BY_ID["e"], value)
+            for d in DISEASES
+        )
+        new_post = bayes.posterior(combined, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS)
+        expected_entropy += p_value * bayes.entropy(new_post)
+    assert math.isclose(gain, bayes.entropy(base_post) - expected_entropy, abs_tol=1e-9)
 
 
 def test_none_answer_is_ignored_not_treated_as_false():

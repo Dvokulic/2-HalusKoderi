@@ -1,9 +1,12 @@
 """eval/ must work on the fallback model too (no API key, no data/test_patients.jsonl yet) -
 CLAUDE.md: without LLM_API_KEY everything must still work. These tests force mock mode via a
 stub instead of relying on the real environment, so they stay deterministic and never hit the
-network even on a machine (like this one) that does have LLM_API_KEY configured."""
+network even on a machine (like this one) that does have LLM_API_KEY configured. They also pin
+the fallback model explicitly (engine.model_data.FALLBACK), rather than relying on
+data/model/*.json not existing on disk, so they stay correct once Patrik's real data is committed
+(ziadosti/2235-patrik-pre-david-real-data-tests-and-speed.md)."""
 
-from engine.model_data import load_model
+from engine.model_data import FALLBACK
 from eval import metrics
 from eval.baseline import llm_baseline_predict, majority_class_predict
 from eval.run import _SYNTHETIC_SAMPLE, run
@@ -41,34 +44,32 @@ def test_match_disease_id_is_case_insensitive_on_id_or_name():
 
 
 def test_simulate_patient_recovers_the_true_disease_on_an_easy_case():
-    model = load_model()
     patient = {"age": 30, "sex": "F", "evidences": ["fever", "cough", "onset=sudden", "duration=short"],
                "initial_evidence": "fever", "pathology": "influenza"}
-    e = simulate_patient(patient, model)
+    e = simulate_patient(patient, FALLBACK)
     assert e["true_id"] == "influenza"
     assert e["ranked_ids"][0] == "influenza"
     assert e["questions_asked"] > 0
 
 
 def test_patient_symptom_text_lists_only_known_evidences():
-    model = load_model()
     patient = {"evidences": ["fever"], "initial_evidence": None}
-    text = patient_symptom_text(patient, model)
+    text = patient_symptom_text(patient, FALLBACK)
     assert "fever" in text.lower()
     assert "cough" not in text.lower()
 
 
 def test_majority_class_predict_picks_highest_prior():
-    model = load_model()
-    assert majority_class_predict(model.diseases) == "influenza"
+    assert majority_class_predict(FALLBACK.diseases) == "influenza"
 
 
 def test_llm_baseline_returns_none_when_mock():
-    assert llm_baseline_predict("fever and cough", load_model().diseases, _MockLLM()) is None
+    assert llm_baseline_predict("fever and cough", FALLBACK.diseases, _MockLLM()) is None
 
 
 def test_run_on_synthetic_sample_produces_a_complete_report():
-    report = run(n=len(_SYNTHETIC_SAMPLE), lang="en", llm=_MockLLM())
+    pinned_patients = (_SYNTHETIC_SAMPLE, "fallback-synthetic (data/test_patients.jsonl not created yet)")
+    report = run(n=len(_SYNTHETIC_SAMPLE), lang="en", llm=_MockLLM(), model=FALLBACK, patients=pinned_patients)
     assert report["n_patients"] == len(_SYNTHETIC_SAMPLE)
     assert report["patients_source"].startswith("fallback-synthetic")
     assert 0.0 <= report["engine"]["top1_accuracy"] <= 1.0

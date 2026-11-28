@@ -45,7 +45,11 @@ def _triggered_red_flags(answers: dict, red_flags: list) -> list:
         for cond in rule["if_all"]:
             if "=" in cond:
                 eid, value = cond.split("=", 1)
-                ok = ok and str(answers.get(eid)) == value
+                current = answers.get(eid)
+                if isinstance(current, list):
+                    ok = ok and value in current  # multi evidence: value among the selected options
+                else:
+                    ok = ok and str(current) == value
             else:
                 ok = ok and answers.get(cond) is True
             if not ok:
@@ -78,16 +82,17 @@ def next_question(state: dict) -> dict | None:
     answers = state["answers"]
     if _triggered_red_flags(answers, model.red_flags):
         return None  # a red flag already fired - stop asking, go straight to the result
-    post = bayes.posterior(answers, model.diseases, model.evidences_by_id, model.likelihoods)
-    if (max(post.values(), default=0.0) >= CONFIDENCE_STOP) or (len(answers) >= MAX_QUESTIONS):
+    base_scores = bayes.log_scores(answers, model.diseases, model.evidences_by_id, model.likelihoods)
+    base_post = bayes.normalize(base_scores)
+    if (max(base_post.values(), default=0.0) >= CONFIDENCE_STOP) or (len(answers) >= MAX_QUESTIONS):
         return None
     unanswered = _askable(model, answers)
     if not unanswered:
         return None
     best = max(
         unanswered,
-        key=lambda e: (bayes.expected_info_gain(answers, model.diseases, model.evidences_by_id,
-                                                  model.likelihoods, e), e["id"]),
+        key=lambda e: (bayes.expected_info_gain(base_post, base_scores, model.diseases, model.likelihoods, e),
+                        e["id"]),
     )
     lang = state["lang"]
     return {"id": best["id"], "type": best.get("type", "binary"), "text": _t(best, "question", lang),
@@ -105,6 +110,13 @@ _FREE_TEXT_FALLBACK = {
     "cough": (True, ["cough", "kaš", "kas"]),
     "chest_pain": (True, ["chest pain", "bolest na hrudi", "bolesť na hrudi", "bolí na hrudi"]),
     "shortness_of_breath": (True, ["short of breath", "dýchavic", "dychavic", "ťažko dých", "tazko dych"]),
+    # DDXPlus evidence ids (Patrik, ziadosti/2235-patrik-pre-david-real-data-tests-and-speed.md) -
+    # same keywords, so free_text's deterministic fallback still works once the real model is live.
+    "E_91": (True, ["fever", "horúčk", "horucka"]),
+    "E_201": (True, ["cough", "kaš", "kas"]),
+    "E_14": (True, ["chest pain", "bolest na hrudi", "bolesť na hrudi", "bolí na hrudi"]),
+    "E_53": (True, ["chest pain", "bolest na hrudi", "bolesť na hrudi", "bolí na hrudi"]),
+    "E_66": (True, ["short of breath", "dýchavic", "dychavic", "ťažko dých", "tazko dych"]),
 }
 
 
@@ -213,7 +225,8 @@ def result(state: dict) -> dict:
         rule = next(r for r in triggered if r["then"] == worst)
         red_flag_msg = _t(rule, "message", lang)
 
-    probability = bayes.posterior(answers, diseases, evidences_by_id, likelihoods, use_prior=True)
+    probability_scores = bayes.log_scores(answers, diseases, evidences_by_id, likelihoods, use_prior=True)
+    probability = bayes.normalize(probability_scores)
     match = bayes.posterior(answers, diseases, evidences_by_id, likelihoods, use_prior=False)
     ranked = sorted(diseases, key=lambda d: probability[d["id"]], reverse=True)
     top_ids = {d["id"] for d in ranked[:3]}
@@ -238,7 +251,7 @@ def result(state: dict) -> dict:
     unanswered = _askable(model, answers)
     missing = sorted(
         unanswered,
-        key=lambda e: bayes.expected_info_gain(answers, diseases, evidences_by_id, likelihoods, e),
+        key=lambda e: bayes.expected_info_gain(probability, probability_scores, diseases, likelihoods, e),
         reverse=True,
     )[:3]
 

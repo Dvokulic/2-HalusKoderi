@@ -1,22 +1,29 @@
 """The real engine must keep the mock's API (PLAN.md 5.2) and respect the non-negotiables
 from CLAUDE.md: red flags before any diagnosis guess, and it must work when llm.mock == True.
 free_text/update tests force mock mode via a stub so they stay deterministic and never hit the
-network, even on a machine (like this one) that does have LLM_API_KEY configured."""
+network, even on a machine (like this one) that does have LLM_API_KEY configured.
+
+Every test here runs against the small hand-made fallback model, pinned explicitly - never the
+real data/model/*.json - so these stay correct once Patrik's real DDXPlus data is committed
+(ziadosti/2235-patrik-pre-david-real-data-tests-and-speed.md). engine/model_data.py's own tests
+(tests/test_model_data.py) cover the disk-based fallback/real switch itself."""
 
 import json
 
 import pytest
 
 from engine import core as engine
-from engine.model_data import ModelData, load_model
+from engine import model_data
+from engine.model_data import ModelData
 
 
 class _MockLLM:
     mock = True
 
 
-def test_fallback_model_is_used_without_patrik_data_files():
-    assert load_model().source == "fallback"
+@pytest.fixture(autouse=True)
+def _pin_fallback_model(monkeypatch):
+    monkeypatch.setattr(engine, "load_model", lambda: model_data.FALLBACK)
 
 
 @pytest.mark.parametrize("lang", ["sk", "en"])
@@ -162,6 +169,28 @@ def test_dont_know_answer_does_not_bias_the_posterior():
     after = engine.result(s2)
     assert after["confidence"] == before["confidence"]
     assert engine.next_question(s2)["id"] != "fever"  # still counts as "asked", just uninformative
+
+
+def test_red_flag_condition_matches_a_selected_option_in_a_multi_evidence(monkeypatch):
+    # Patrik's data note: "E_55=V_101" should mean "V_101 is among the selected options" when
+    # the evidence is a multi-select (e.g. pain location), not just an exact string match.
+    disease = {"name_en": "X", "name_sk": "X", "prior": 1.0, "severity": 1, "triage_default": "home",
+               "checkback_days": 3, "advice_en": [], "advice_sk": [], "source_url": "https://example.com"}
+    model = ModelData(
+        diseases=[{**disease, "id": "x"}],
+        evidences=[{"id": "pain_location", "type": "multi",
+                    "options": [{"value": "chest"}, {"value": "arm"}]}],
+        likelihoods={"x": {"pain_location=chest": 0.5, "pain_location=arm": 0.5}},
+        red_flags=[{"if_all": ["pain_location=chest"], "then": "112",
+                     "message_en": "msg", "message_sk": "sprava", "source_url": "https://example.com"}],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    s = engine.new_session({}, "en")
+    s = engine.answer(s, "pain_location", ["arm"])
+    assert engine.result(s)["triage"] == "home"  # "chest" not selected - rule doesn't fire
+    s2 = engine.answer(s, "pain_location", ["chest", "arm"])
+    assert engine.result(s2)["triage"] == "112"  # "chest" is among the selected options
 
 
 def test_more_answers_increase_confidence_towards_stopping():

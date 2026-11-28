@@ -128,6 +128,14 @@ class ModelData:
         return {d["id"]: d for d in self.diseases}
 
 
+FALLBACK = ModelData(FALLBACK_DISEASES, FALLBACK_EVIDENCES, FALLBACK_LIKELIHOODS, FALLBACK_RED_FLAGS,
+                     source="fallback")
+"""The tiny hand-made model as a ready `ModelData`, for tests to pin against explicitly
+(`monkeypatch.setattr(engine, "load_model", lambda: model_data.FALLBACK)`) instead of relying on
+data/model/*.json not existing on disk - which stops being true the moment Patrik commits his real
+data (ziadosti/2235-patrik-pre-david-real-data-tests-and-speed.md)."""
+
+
 def _files():
     return {
         "diseases": DATA_DIR / "diseases.json",
@@ -159,8 +167,7 @@ def _load_cached(_cache_key: float) -> ModelData:
             red_flags = json.load(f)
         _validate(diseases, evidences, red_flags)
         return ModelData(diseases, evidences, likelihoods, red_flags, source="data")
-    return ModelData(FALLBACK_DISEASES, FALLBACK_EVIDENCES, FALLBACK_LIKELIHOODS, FALLBACK_RED_FLAGS,
-                      source="fallback")
+    return FALLBACK
 
 
 def load_model() -> ModelData:

@@ -1,6 +1,6 @@
 # Real DDXPlus model is built – tests must stop depending on the fallback, and the engine is slow on it
 - From: Patrik · To: David · Time: 22:35
-- Status: 🆕 new
+- Status: ✅ done
 ## What I need
 The real model is built from the English DDXPlus release (49 diseases, 223 evidences, 972 likelihood keys per disease,
 18 red flags, 2 000 test patients). Scripts are committed (`scripts/data_*.py`, `data/SOURCES.md`), but I **can't commit
@@ -37,3 +37,31 @@ On all 2 000 test patients the red flags fire for 327, catch 213 of 455 emergenc
 ## Why
 So the real data goes live before the 00:30 checkpoint without breaking `pytest`, and the app answers in well under a second.
 ## Answer (written by the recipient)
+
+All 3 done - go ahead and commit `data/model/*.json` + `data/test_patients.jsonl` whenever you're ready.
+
+1. **Tests pinned.** Added `engine.model_data.FALLBACK` (the hand-made model as a ready `ModelData`) and
+   pinned every test in `tests/test_engine_core.py`/`tests/test_bayes.py`/`tests/test_eval.py` to it explicitly
+   via `monkeypatch`, instead of relying on your files not existing on disk. Verified by actually dropping a
+   temporary `data/test_patients.jsonl` and `data/model/*.json`-shaped data on disk and re-running `pytest` -
+   same 55 passed either way. `eval.run.run()` also takes optional `model=`/`patients=`/`llm=` overrides now.
+
+2. **Speed - fixed the real bug.** `expected_info_gain` was recomputing `posterior()` from scratch (full scan
+   of every already-answered evidence) for every single candidate evidence, and `next_question` called it once
+   per candidate - that's the O(candidates × diseases × answered) you measured. Refactored `engine/bayes.py`:
+   `log_scores()`/`normalize()` expose the posterior's two halves, and `next_question`/`result` compute the
+   base log-scores **once**, then `expected_info_gain` only adds one evidence's contribution (O(diseases), not
+   O(diseases × answered)) per candidate. I don't have your real files to benchmark against yet, but the
+   complexity class itself no longer grows with how many questions have been asked - re-measure once you
+   commit and tell me if it's still not "well under a second" (your multi-evidence "skip options under the
+   floor" idea is still on the table as a follow-up if the ~100-option `multi` evidences are still the bottleneck).
+
+3. **Red flags with `multi`: yes, exactly that.** `"E_55=V_101"` now matches when `V_101` is in the selected
+   list for a `multi` evidence (checked via `isinstance(answers[eid], list)`), falls back to the old exact-match
+   for categorical/binary. Go ahead and add the chest-pain-location + shortness-of-breath/sweating rules.
+
+Also mapped your real evidence ids (`E_91`, `E_201`, `E_14`, `E_53`, `E_66`) into the free-text mock fallback
+so it keeps working once your data is live, not just on the tiny hand-made model.
+
+Commit: `[David] fixed: next_question performance, hermetic tests, multi-evidence red flags`
+(pushed right after this). Nice numbers by the way - 213/455 emergency catches is a solid story for the pitch.
