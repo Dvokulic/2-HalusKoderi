@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-label="Vstupná ambulancia so zatvorenými dverami a doktorom v strednej časti miestnosti">
+<defs>
+    <linearGradient id="omietka" x2="0" y2="1">
+      <stop stop-color="#a49b77"/><stop offset="1" stop-color="#ded0a5"/>
+    </linearGradient>
+    <linearGradient id="podlaha" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#947050"/><stop offset=".52" stop-color="#b99160"/><stop offset="1" stop-color="#a47955"/>
+    </linearGradient>
+    <linearGradient id="okno" x2="0" y2="1">
+      <stop stop-color="#a2bbb5"/><stop offset="1" stop-color="#d4c8a2"/>
+    </linearGradient>
+    <linearGradient id="svetlo" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fff0b3" stop-opacity=".65"/><stop offset="1" stop-color="#fbd68b" stop-opacity=".15"/>
+    </linearGradient>
+    <linearGradient id="zaclona" x2="1" y2=".8">
+      <stop stop-color="#839e88"/><stop offset="1" stop-color="#607d72"/>
+    </linearGradient>
+    <clipPath id="hranica-podlahy"><path d="M245 462H1195L1440 694V810H0V694Z"/></clipPath>
+    <style>
+      .obrys{stroke:#4e4334;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .tenka{fill:none;stroke:#755f47;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+      .stitok{fill:#f2dfaa;font:bold 16px Georgia,serif;letter-spacing:1.3px;text-anchor:middle}
+    </style>
+  </defs>
+
+  <!-- Členené steny, veľké okno a dve tmavé špalety pre výmenné vrstvy dverí. -->
+  <path d="M0 0H1440V810H0Z" fill="#857955"/>
+  <path d="M0 0H1440L1195 128H245Z" fill="#b6aa82"/>
+  <path d="M245 128H1195V468H245Z" fill="url(#omietka)" class="obrys"/>
+  <path d="M0 0L245 128V472L0 700Z" fill="#aca07a" class="obrys"/>
+  <path d="M1440 0L1195 128V472L1440 700Z" fill="#c3b791" class="obrys"/>
+  <path d="M245 400H1195V470H245ZM0 587L245 400V470L0 698ZM1440 592L1195 400V470L1440 698Z" fill="#829082" class="obrys"/>
+  <path d="M0 597L245 409H1195L1440 602" fill="none" stroke="#b3ba9a" stroke-width="3"/>
+  <path d="M245 454H1195L1440 684V810H0V684Z" fill="url(#podlaha)" class="obrys"/>
+  <g clip-path="url(#hranica-podlahy)" fill="none">
+    <path d="M0 481H1440M0 511H1440M0 548H1440M0 593H1440M0 647H1440M0 711H1440M0 782H1440" stroke="#755338" stroke-width="3" opacity=".66"/>
+    <path d="M0 485H1440M0 515H1440M0 552H1440M0 597H1440M0 651H1440M0 715H1440M0 786H1440" stroke="#e4b684" opacity=".7" stroke-width="2"/>
+    <path d="M349 462L0 746M431 462L111 810M515 462L320 810M592 462L507 810M676 462L643 810M766 462L809 810M848 462L965 810M933 462L1115 810M1012 462L1287 810M1096 462L1440 778" stroke="#794f34" stroke-width="2" opacity=".46"/>
+    <path d="M443 652q124 10 290 0M892 719q133-7 262 0M148 753q58-4 116-4M658 578l106-3M1186 762l123 5" stroke="#edb980" stroke-width="2" opacity=".54"/>
+    <path d="M559 466H861L1114 737 349 690Z" fill="url(#svetlo)"/>
+    <path d="M625 467H645L574 704 538 702ZM728 466H743L826 720 790 718ZM804 466H816L1027 732 995 729Z" fill="#715b43" opacity=".2"/>
+  </g>
+  <path d="M245 453L0 687M1195 453l245 234M245 453h950" fill="none" stroke="#6b543c" stroke-width="8"/>
+  <path d="M247 445L0 675m1193-230 247 230M245 444h950" fill="none" stroke="#b6a680" stroke-width="3"/>
+  <path d="M264 202l17 6-7 17 8 8m312 198 11-7 7 1m346-266 8 13-6 16 14 9m-840 87 10 11-2 15 9 12m1194-90 8 12-5 19" class="tenka" opacity=".6"/>
+  <path d="M512 145l39 1 10 4m-49 10 22-1m450 64 33-1m-24 9 17-1m-907 271 18-8m-9 21 19-8m1184-201 21 14m-33-3 14 10" class="tenka" opacity=".45"/>
+  <path d="M295 239H493V482H295Z" fill="#393a30"/>
+  <path d="M945 239H1143V482H945Z" fill="#353c37"/>
+
+  <!-- Rám okna, parapet, výhľad a pásy svetla na podlahe. -->
+  <path d="M560 206H882V389H560Z" fill="#7c6950" opacity=".4"/>
+  <path d="M547 193H867V375H547Z" fill="#716450" class="obrys"/>
+  <path d="M558 204H856V361H558Z" fill="url(#okno)" class="obrys"/>
+  <path d="M558 338l37-33 31 6 45-38 32 33 43-7 38-30 72 55v37H558Z" fill="#8e9a81"/>
+  <path d="M558 343l43-16 21 13 45-12 36 23 44-14 51 8 58-23v39H558Z" fill="#6c897c"/>
+  <path d="M558 204h59l-59 107Zm252 0h29l-92 157h-27Z" fill="#f0e3bd" opacity=".47"/>
+  <path d="M652 202v163m103-163v163m-198-78h300" fill="none" stroke="#766852" stroke-width="7"/>
+  <path d="M543 361h333l-15 19H547Z" fill="#dbc297" class="obrys"/>
+  <path d="M553 365h308" stroke="#efdbb0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M529 183h354" fill="none" stroke="#5b5747" stroke-width="5" stroke-linecap="round"/>
+  <path d="M536 190q18 8 41 0-7 68-9 112l10 48q-13 12-43 1l10-55Z" fill="url(#zaclona)" class="obrys"/>
+  <path d="M843 191q20 8 38-1l-7 104 12 55q-21 11-44 1l8-54Z" fill="url(#zaclona)" class="obrys"/>
+  <path d="M551 198l5 96-7 39m317-140-6 102 10 43" fill="none" stroke="#a1ad8e" stroke-width="2"/>
+
+  <!-- Pracovný stôl pri ľavej stene, retro monitor a dokumenty. -->
+  <path d="M13 603l297-64 88 34-263 97Z" fill="#513e2e" opacity=".27"/>
+  <path d="M44 518l88-35 203 31-64 42-190 32Z" fill="#b79162" class="obrys"/>
+  <path d="M44 518l37 70v77l-37-58Z" fill="#826347" class="obrys"/>
+  <path d="M81 588l190-32v84l-190 26Z" fill="#9b7555" class="obrys"/>
+  <path d="M271 556l64-42v85l-64 41Z" fill="#725b43" class="obrys"/>
+  <path d="M95 598l149-27v21l-149 25Zm0 28 149-24v21l-149 24Z" fill="#b18b62" class="obrys"/>
+  <path d="M155 599l29-5m-29 32 29-5" fill="none" stroke="#55483a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M105 510l11-58 71-8 26 22-17 50-61 8Z" fill="#9d9a81" class="obrys"/>
+  <path d="M116 452l71-8 26 22-67 13Z" fill="#c0b99a" class="obrys"/>
+  <path d="M146 479l67-13-17 50-61 8Z" fill="#cbc3a2" class="obrys"/>
+  <path d="M151 483l51-10-11 34-49 9Z" fill="#344a41" class="obrys"/>
+  <path d="M152 501l11-2 7-9 6 12 6-7 9-2" fill="none" stroke="#b6c894" stroke-width="2"/>
+  <path d="M216 527l49-23 40 7-51 24Z" fill="#e5d3a6" class="obrys"/>
+  <path d="M228 524l41-17m-28 20 32-13" class="tenka"/>
+  <path d="M43 274l127-49v153L43 434Z" fill="#886c54" class="obrys"/>
+  <path d="M50 280l111-44v132L50 423Z" fill="#be9f74"/>
+  <path d="M64 299l39-18 7 49-40 20Zm57-53 29-10-4 61-28 10Zm-28 112 43-21-3 33-42 20Z" fill="#e6d7b1" class="obrys"/>
+  <path d="M73 306l24-11m-22 21 21-10m30-47 17-7m-17 19 16-6m-41 97 24-13" class="tenka"/>
+  <path d="M81 292h1m50-45h1m-21 105h1" stroke="#84423c" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Vyšetrovacie lôžko a prístroj. Voľný priestor pred nimi je určený na pohyb. -->
+  <path d="M530 535l353-34 86 52-339 68Z" fill="#544735" opacity=".26"/>
+  <path d="M565 518v71m58-109v61m270-58v70m-53-20v55" fill="none" stroke="#596354" stroke-width="9" stroke-linecap="round"/>
+  <path d="M525 485l84-65 279 6-67 73Z" fill="#ded7b3" class="obrys"/>
+  <path d="M525 485l296 14v56l-296-14Z" fill="#829b88" class="obrys"/>
+  <path d="M821 499l67-73v54l-67 75Z" fill="#6e8576" class="obrys"/>
+  <path d="M613 428l256 1-52 61-263-13Z" fill="#99af96" class="obrys"/>
+  <path d="M609 431l71 2-50 44-75-4Z" fill="#e4dab7" class="obrys"/>
+  <path d="M700 442l47 6 39-6m-95 21 44 7 49-6" class="tenka" opacity=".53"/>
+  <path d="M525 483l13 1v58l-13-1zm281 14h15v58l-15-1z" fill="#d4c9a5" class="obrys"/>
+  <path d="M908 382v150m-15 7 15-6 22 5m-22-143 23 6" fill="none" stroke="#586257" stroke-width="5" stroke-linecap="round"/>
+  <path d="M921 401h17v35l-8 9-7-8Z" fill="#bbccc0" class="obrys"/>
+  <path d="M926 423h8v11l-4 6-4-6Z" fill="#cfa96c"/>
+  <path d="M930 445q-5 29-32 28" fill="none" stroke="#797964" stroke-width="2"/>
+
+  <!-- Pravá stena: úložný priestor, rastlina a orientačné označenie. -->
+  <path d="M1264 477l135 64 40-6v140l-40 20-135-82Z" fill="#866b54" class="obrys"/>
+  <path d="M1264 477l46-22 129 80-40 25Z" fill="#bf9d77" class="obrys"/>
+  <path d="M1264 490l135 77v128l-135-82Z" fill="#ab8767" class="obrys"/>
+  <path d="M1277 510l52 30v89l-52-31Zm63 36 46 27v93l-46-27Z" fill="#b99673" class="obrys"/>
+  <path d="M1317 571v17m39 7v17" stroke="#5c5245" stroke-width="4" stroke-linecap="round"/>
+  <path d="M1323 154l82 56v97l-82-47Z" fill="#826e56" class="obrys"/>
+  <path d="M1329 168l70 46v81l-70-41Z" fill="#d5c69f"/>
+  <path d="M1360 206v43m-13-30 30 19" fill="none" stroke="#9a5348" stroke-width="7"/>
+  <path d="M1281 453l-14-39 35 18 32-2-12 43Z" fill="#a57054" class="obrys"/>
+  <path d="M1294 433q-40-16-39-46 26 2 39 32-12-42 5-54 24 18 4 55 17-32 39-20-2 23-39 35Z" fill="#758666" class="obrys"/>
+  <path d="M1299 427l1-47m2 45 29-19m-34 21-32-33" class="tenka"/>
+  <rect x="290" y="201" width="210" height="28" rx="4" fill="#565746" class="obrys"/>
+  <text x="395" y="221" class="stitok">VSTUP PACIENTOV</text>
+  <rect x="937" y="201" width="215" height="28" rx="4" fill="#3d5b54" class="obrys"/>
+  <text x="1044" y="221" class="stitok">ĎALŠIE MIESTNOSTI</text>
+<g transform="translate(282 229)"><path d="M15 248h193l12 20H2Z" fill="#a68d68" stroke="#493e33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="10" width="198" height="237" fill="#413b31" rx="3" stroke="#493e33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="25" y="23" width="174" height="224" fill="#414541" />
+<path d="M26 23h171l-28 38H52Z" fill="#616356" />
+<path d="M26 24l26 37v158l-26 26Zm171 0-28 37v158l28 26Z" fill="#4d5147" />
+<path d="M52 219h117l28 29H26Z" fill="#9b8a6c" />
+<path d="M59 229h112m-125 9h142" fill="none" stroke="#c0aa7f" opacity=".62"/>
+<path d="M52 61h117v158H52Z" fill="#5b6356" />
+<path d="M58 64h107l-6 12H61Z" fill="#b6a77d" opacity=".55"/>
+<path d="M9 250V11l9-8h186l10 8v239h-17V21H28v229Z" fill="#bf9d72" stroke="#493e33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 246V14l6-6h184l7 7v231" fill="none" stroke="#dfc49a" stroke-width="2.2" opacity=".72"/>
+<path d="M24 244V18h177v226" fill="none" stroke="#684c3a" stroke-width="3"/>
+<path d="M28.00 28.00L194.00 28.00L194.00 245.00L28.00 245.00Z" fill="#957451" stroke="#493e33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.28 38.00L180.72 38.00L180.72 129.00L41.28 129.00Z" fill="#b38b60" stroke="#684c3a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M46.26 155.00L175.74 155.00L175.74 228.00L46.26 228.00Z" fill="#b38b60" stroke="#684c3a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M67.84 56.00L154.16 56.00L154.16 103.00L67.84 103.00Z" fill="#6f8072" stroke="#684c3a" stroke-width="2" stroke-linejoin="round"/>
+<path d="M69.50 59.00L94.40 59.00L84.44 100.00L69.50 100.00Z" fill="#d7caaa" opacity=".45"/>
+<path d="M61.20 142.00L139.22 142.00" fill="none" stroke="#684c3a" stroke-width="2" opacity=".5"/>
+<ellipse cx="167.44" cy="139.00" rx="5.50" ry="6" fill="#6d5541" stroke="#483c31" stroke-width="2"/>
+<path d="M149.18 139.00L174.08 139.00" fill="none" stroke="#e5be77" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(932 229)"><g transform="translate(224 0) scale(-1 1)">
+<path d="M15 248h193l12 20H2Z" fill="#a68d68" stroke="#493e33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="10" width="198" height="237" fill="#413b31" rx="3" stroke="#493e33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="25" y="23" width="174" height="224" fill="#414541" />
+<path d="M26 23h171l-28 38H52Z" fill="#616356" />
+<path d="M26 24l26 37v158l-26 26Zm171 0-28 37v158l28 26Z" fill="#4d5147" />
+<path d="M52 219h117l28 29H26Z" fill="#9b8a6c" />
+<path d="M59 229h112m-125 9h142" fill="none" stroke="#c0aa7f" opacity=".62"/>
+<path d="M52 61h117v158H52Z" fill="#5b6356" />
+<path d="M58 64h107l-6 12H61Z" fill="#b6a77d" opacity=".55"/>
+<path d="M9 250V11l9-8h186l10 8v239h-17V21H28v229Z" fill="#85a598" stroke="#493e33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 246V14l6-6h184l7 7v231" fill="none" stroke="#dfc49a" stroke-width="2.2" opacity=".72"/>
+<path d="M24 244V18h177v226" fill="none" stroke="#405b52" stroke-width="3"/>
+<path d="M28.00 28.00L194.00 28.00L194.00 245.00L28.00 245.00Z" fill="#658279" stroke="#493e33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41.28 38.00L180.72 38.00L180.72 129.00L41.28 129.00Z" fill="#86a096" stroke="#405b52" stroke-width="2" stroke-linejoin="round"/>
+<path d="M46.26 155.00L175.74 155.00L175.74 228.00L46.26 228.00Z" fill="#86a096" stroke="#405b52" stroke-width="2" stroke-linejoin="round"/>
+<path d="M67.84 56.00L154.16 56.00L154.16 103.00L67.84 103.00Z" fill="#6f8072" stroke="#405b52" stroke-width="2" stroke-linejoin="round"/>
+<path d="M69.50 59.00L94.40 59.00L84.44 100.00L69.50 100.00Z" fill="#d7caaa" opacity=".45"/>
+<path d="M61.20 142.00L139.22 142.00" fill="none" stroke="#405b52" stroke-width="2" opacity=".5"/>
+<ellipse cx="167.44" cy="139.00" rx="5.50" ry="6" fill="#6d5541" stroke="#483c31" stroke-width="2"/>
+<path d="M149.18 139.00L174.08 139.00" fill="none" stroke="#e5be77" stroke-width="4" stroke-linecap="round"/>
+</g></g>
+<g transform="translate(639 463) scale(1.24)"><style>.ink{stroke:#2a2926;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style><g transform="translate(62 170)">
+    <ellipse cy="0" rx="29" ry="7" fill="#40332c" opacity=".34"/>
+    <g id="facing">
+      <g id="leg-a">
+        <path d="M-12-47l16 2-5 20-5 18-10-1 3-21z" fill="#4e5652" class="ink"/>
+        <path d="M-16-9l10 1 3 5-1 4-22-1-1-4z" fill="#333631" class="ink"/>
+      </g>
+      <g id="leg-b">
+        <path d="M2-47l15-1 3 25-2 16-11 1-1-21z" fill="#59635a" class="ink"/>
+        <path d="M7-8l11-1 5 4 6 1 1 4H8z" fill="#3f3a32" class="ink"/>
+      </g>
+      <path d="M-5-102l-9 4-13 23-2 21 9 4 8-23 9-14z" fill="#adb79e" class="ink"/>
+      <path d="M-29-56l10 3-1 9-4 5-6-4-2-6z" fill="#c48f63" class="ink"/>
+      <path d="M-7-103l18-3 15 9 9 30-12 6 2 28-14 5-5-8-4 8-23-5 7-25-1-27z" fill="#e0d6ae" class="ink"/>
+      <path d="M-4-101L5-82l11-23 4 11-5 14-10-2-7 5-7-16z" fill="#f2e5bd" class="ink"/>
+      <path d="M4-83l3 9-2 29-6 6-5-7 8-29z" fill="#a25242" class="ink"/>
+      <path d="M-15-73l12 1m-12 15 9 1m16-13 12-2v10l-10 2zM-13-46l7-1m20 0 7 1" fill="none" stroke="#8a846b" stroke-width="1.4"/>
+      <path d="M17-98q22 3 21 25l-7 14-10-3 5-16-7-6z" fill="#cdc6a5" class="ink"/>
+      <path d="M29-63l9 2-1 10-8 6-4-5 2-9z" fill="#d6a575" class="ink"/>
+      <path d="M2-121h14v19l-9 6-8-5z" fill="#bd885e" class="ink"/>
+      <path d="M-11-132l5-14 16-5 14 7 2 14 7 6-6 5-3 14-12 5-14-6-6-9z" fill="#dfb282" class="ink"/>
+      <path d="M-12-132q-6-12 4-18l18-4 18 7 3 8-11-2-4 4-8-4-6 14-7-5-3 8z" fill="#4b4134" class="ink"/>
+      <path d="M8-153l-12 7 13-2m8 0 8 3m-38 13q5-4 9 1" fill="none" stroke="#8d7760" stroke-width="1.3"/>
+      <path d="M11-132l7 1m-9 1 1 9 8 1 3-9zm13 1 7 2-2 7-5-1z" fill="none" stroke="#493b33" stroke-width="1.5"/>
+      <path d="M19-111l7 1m-15 3 2 3m5-3 1 2" fill="none" stroke="#905c46" stroke-width="1.25"/>
+      <path d="M-5-120q-5-6-7-1 0 5 5 7" fill="#c9926a" class="ink"/>
+      <path d="M14-96q-8 15-17 17-5 1-4-9m21-7q-2 16 7 16" fill="none" stroke="#536862" stroke-width="1.6"/>
+      <circle cx="21" cy="-78" r="3" fill="#aaa88a" stroke="#526960"/>
+    </g></g></g>
+</svg>

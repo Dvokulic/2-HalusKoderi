@@ -1,5 +1,7 @@
 # Nemocnica pre Tomáša
 
+Pre nový návrh s pevnou kamerou použi [scénu ambulancie](AMBULANCIA.md). Pôdorys s chodbou je popísaný nižšie.
+
 Mapa má 96 × 58 polí po 32 px (3 072 × 1 856 px). Hore je ambulancia, vyšetrovňa a archív. Z chodby sa vchádza aj do zasadačky a kancelárie primára smerom nadol. Všetky miestnosti sa otvárajú z chodby.
 
 - `nemocnica.json` obsahuje obrázkové vrstvy aj mriežku a objekty. Kresba podlahy, stien a rekvizít je v `../grafika/mapa/nemocnica.svg` na súradniciach (0, 0). `../grafika/mapa/nemocnica-nahlad.svg` je celý pôdorys s dverami a doktorom na porovnanie mierky.

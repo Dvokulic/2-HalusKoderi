@@ -1,0 +1,178 @@
+{
+  "id": "ambulancia",
+  "sirka": 1440,
+  "vyska": 810,
+  "pozadie": "../grafika/ambulancia/pozadie.svg",
+  "doktor": {
+    "grafika": "../grafika/postavy/doktor-stoji.svg",
+    "kotva": {
+      "x": 62,
+      "y": 170
+    }
+  },
+  "start": {
+    "x": 716,
+    "y": 674
+  },
+  "pacient_vchod": {
+    "x": 394,
+    "y": 500
+  },
+  "pacient_miesto": {
+    "x": 471,
+    "y": 572
+  },
+  "podlaha": [
+    {
+      "x": 245,
+      "y": 480
+    },
+    {
+      "x": 1195,
+      "y": 480
+    },
+    {
+      "x": 1400,
+      "y": 696
+    },
+    {
+      "x": 1400,
+      "y": 785
+    },
+    {
+      "x": 40,
+      "y": 785
+    },
+    {
+      "x": 40,
+      "y": 695
+    }
+  ],
+  "prekazky": [
+    {
+      "id": "stol",
+      "x": 46,
+      "y": 526,
+      "sirka": 295,
+      "vyska": 137
+    },
+    {
+      "id": "lozko",
+      "x": 526,
+      "y": 474,
+      "sirka": 363,
+      "vyska": 103
+    },
+    {
+      "id": "skrinka",
+      "x": 1258,
+      "y": 535,
+      "sirka": 180,
+      "vyska": 151
+    }
+  ],
+  "dvere": [
+    {
+      "id": "vstup",
+      "pozicia": {
+        "x": 282,
+        "y": 229
+      },
+      "sirka": 224,
+      "vyska": 292,
+      "prah": {
+        "x": 394,
+        "y": 481
+      },
+      "zona": {
+        "x": 302,
+        "y": 475,
+        "sirka": 184,
+        "vyska": 78
+      },
+      "pokojovaSnimka": 0,
+      "snimkyOtvorenia": [
+        "../grafika/ambulancia/vstup/0.svg",
+        "../grafika/ambulancia/vstup/1.svg",
+        "../grafika/ambulancia/vstup/2.svg",
+        "../grafika/ambulancia/vstup/3.svg",
+        "../grafika/ambulancia/vstup/4.svg",
+        "../grafika/ambulancia/vstup/5.svg",
+        "../grafika/ambulancia/vstup/6.svg"
+      ],
+      "snimkyZatvorenia": [
+        "../grafika/ambulancia/vstup/6.svg",
+        "../grafika/ambulancia/vstup/5.svg",
+        "../grafika/ambulancia/vstup/4.svg",
+        "../grafika/ambulancia/vstup/3.svg",
+        "../grafika/ambulancia/vstup/2.svg",
+        "../grafika/ambulancia/vstup/1.svg",
+        "../grafika/ambulancia/vstup/0.svg"
+      ],
+      "msNaSnimku": 58,
+      "ucel": "prichod_pacienta"
+    },
+    {
+      "id": "odchod",
+      "pozicia": {
+        "x": 932,
+        "y": 229
+      },
+      "sirka": 224,
+      "vyska": 292,
+      "prah": {
+        "x": 1044,
+        "y": 481
+      },
+      "zona": {
+        "x": 952,
+        "y": 475,
+        "sirka": 184,
+        "vyska": 78
+      },
+      "pokojovaSnimka": 0,
+      "snimkyOtvorenia": [
+        "../grafika/ambulancia/odchod/0.svg",
+        "../grafika/ambulancia/odchod/1.svg",
+        "../grafika/ambulancia/odchod/2.svg",
+        "../grafika/ambulancia/odchod/3.svg",
+        "../grafika/ambulancia/odchod/4.svg",
+        "../grafika/ambulancia/odchod/5.svg",
+        "../grafika/ambulancia/odchod/6.svg"
+      ],
+      "snimkyZatvorenia": [
+        "../grafika/ambulancia/odchod/6.svg",
+        "../grafika/ambulancia/odchod/5.svg",
+        "../grafika/ambulancia/odchod/4.svg",
+        "../grafika/ambulancia/odchod/3.svg",
+        "../grafika/ambulancia/odchod/2.svg",
+        "../grafika/ambulancia/odchod/1.svg",
+        "../grafika/ambulancia/odchod/0.svg"
+      ],
+      "msNaSnimku": 58,
+      "ucel": "vyber_miestnosti"
+    }
+  ],
+  "zatmenie": {
+    "grafika": "../grafika/ambulancia/zatmenie.svg",
+    "navrhMs": 220
+  },
+  "ciele": [
+    {
+      "id": "vysetrovna",
+      "nazov": "Vyšetrovňa"
+    },
+    {
+      "id": "archiv",
+      "nazov": "Archív"
+    },
+    {
+      "id": "zasadacka",
+      "nazov": "Zasadačka"
+    },
+    {
+      "id": "primar",
+      "nazov": "Primár"
+    }
+  ]
+}
