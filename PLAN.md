@@ -24,8 +24,17 @@ The doctor sees the full differential with sources, **adds findings** (lab resul
 3. **Two numbers per disease:** `probability` (includes how common it is) and `match` (how well the symptoms fit, ignoring prevalence).
    High `match` + low `probability` = the rare case others miss → always visible on the doctor page.
 4. **Everything has a "Why?":** which answers moved the number and by how much, plus the data source.
-5. **Honest uncertainty:** "70 % sure, missing: X". Never "100 %". Shown to patients as "most likely" + "needs to be ruled out".
-6. **Disclaimer everywhere:** "Educational prototype, not a medical device. A doctor decides." Only fake test accounts, no real health data.
+5. **Honest uncertainty, never an empty hand-off.** Low confidence is **never** a reason to stop at "see a doctor" with
+   nothing else. `result()` always returns: the top 3 closest matches (DDXPlus + HPO, section 10) with `probability`/`match`,
+   a plain `confidence_level` ("high"/"medium"/"low"), `why` per evidence (what fits, what doesn't, with its source), and
+   `refine_by` - the question(s)/exam(s) that would sharpen it most (highest expected information gain). Advice/summary are
+   always for the current most-likely option, with its source. While confidence is low, the engine keeps asking the
+   question with the highest expected information gain among the leading candidates (existing stop rule: confidence ≥ 0.8
+   or 20 questions) - it does not short-circuit into a doctor referral just because it isn't sure yet.
+6. **A doctor/emergency referral only comes from:** a red flag (→ 112), the leading disease's own clinical `triage_default`
+   (its real-world severity, independent of how confident we are), or no improvement within `checkback_days` on a check-back.
+   **Low confidence by itself never raises the triage level** - that would hide the differential behind a non-answer.
+7. **Disclaimer everywhere:** "Educational prototype, not a medical device. A doctor decides." Only fake test accounts, no real health data.
 
 ### 2.1 Two languages: Slovak + English
 - Every user-facing text exists in both languages. `lang` is `"sk"` or `"en"`, default `"sk"`, switch in the UI header.
@@ -41,7 +50,8 @@ The doctor sees the full differential with sources, **adds findings** (lab resul
 | Source | Use | License (verify) |
 |---|---|---|
 | **DDXPlus** (Mila, NeurIPS 2022), English release from the official GitHub `mila-iqia/ddxplus` | 49 pathologies, evidences (questions) with hierarchy, ~1.3 M synthetic patients with differential diagnosis → likelihood tables + **evaluation** | CC-BY |
-| Orphanet / HPO (stretch) | extra rare diseases with symptom frequencies | verify |
+| **HPO** (Human Phenotype Ontology, Monarch Initiative, `hp.json` + `phenotype.hpoa`) - layer 2, section 10 | thousands of diseases with phenotype-frequency annotations, for `rare_watch` beyond the 49 | verify (Patrik writes it to `data/SOURCES.md`) |
+| Orphanet / MedlinePlus pages - layer 3, section 10 | pre-fetched, cited source text for the AI summary of an HPO-only disease | verify per page |
 | MedlinePlus (NLM) | patient advice, typical course of the disease (for check-back timing), with links | public domain (verify per page) |
 
 Do **not** commit the full DDXPlus CSVs (large). Commit: conditions + evidences JSON, computed model tables, a test sample (~2 000 patients).
@@ -50,7 +60,7 @@ Do **not** commit the full DDXPlus CSVs (large). Commit: conditions + evidences 
 | Folder | Owner |
 |---|---|
 | `engine/` (model, questions, explanations, triage, check-back logic, LLM parsing), `eval/`, `tests/engine*` | **David** |
-| `data/` (DDXPlus import, model tables, red flags, advice, check-back days, sources), `scripts/data_*` | **Patrik** |
+| `data/` (DDXPlus import, model tables, red flags, advice, check-back days, sources), `data/hpo/` (section 10), `scripts/data_*` | **Patrik** |
 | `app/` (FastAPI, SQLite, accounts, sessions, history, sharing, API), `web/patient/` (patient chat UI), `tests/app*` | **Tomáš** |
 | `web/doctor/` (doctor page), `web/shared/` (styles, logo, virtual-doctor avatar), landing page, screenshots | **Martin** |
 | Shared: `README.md`, `PLAN.md`, `TIM.md`, `AGENTS.md`, `CLAUDE.md`, `requirements.txt` | David |
@@ -77,11 +87,17 @@ engine.free_text(state, text) -> state                           # LLM maps text
 engine.result(state) -> {
   "triage": "112|emergency|doctor|home", "red_flag": str|None,
   "top": [{id, name, probability, match, why: [{evidence, effect}], source_url}],
-  "rare_watch": [{id, name, probability, match, why, rule_out_by}],
-  "confidence": float, "missing": [question ids that would help most],
-  "checkback_days": int, "advice": [str], "summary": str }
+  "rare_watch": [{id, name, probability, match, why, rule_out_by,
+                   source: "ddxplus"|"hpo", ai_summary: {text, source_url}|None}],   # source/ai_summary: section 10, additive
+  "confidence": float, "confidence_level": "high"|"medium"|"low",                    # new - principle 5
+  "missing": [question ids that would help most],                                    # unchanged, kept for compatibility
+  "refine_by": [{id, question, expected_gain}],                                       # new - same ranking as "missing", richer shape
+  "checkback_days": int, "advice": [str], "summary": str,
+  "no_confident_match": bool }                                                        # new - true when nothing fits well; top/advice/summary are still filled in, never empty
 engine.update(state, change_text | findings) -> state            # check-back or doctor findings
 ```
+`confidence_level` thresholds: ≥0.8 high (matches the stop rule), 0.4-0.8 medium, <0.4 low - tune later if the numbers say otherwise.
+All three new fields are additive; existing consumers that only read `triage`/`top`/`missing`/etc. keep working unchanged.
 Until the real engine exists, `engine/mock.py` returns fixed questions and a fixed result, so the UI can start now.
 
 ### 5.3 HTTP API (Tomáš → Martin)
@@ -108,6 +124,9 @@ POST /api/doctor/case/{code}/findings {evidence_id|text, value} -> new result
 4. Eval: N unseen DDXPlus test patients answered automatically → top-1 / top-3 accuracy, avg questions,
    rare-disease recall, **vs. plain LLM baseline** (deepseek with the disease list). Save to `eval/results/`.
 5. Devpost text + 3-minute pitch.
+6. `confidence_level`, `refine_by`, `no_confident_match` in `result()` (section 5.2, principle 5) - never an empty hand-off.
+7. Stretch, after 1-6 are solid: HPO layer 2/3 (section 10) - `engine/hpo_data.py` loader + reusing `engine/bayes.py` on it,
+   once Patrik's `data/hpo/*` exists (same fallback-while-waiting pattern as `engine/model_data.py`).
 > **Prompt:** Read PLAN.md and TIM.md. I am David (engine). Build `engine/` per sections 2, 2.1 and 5.2 (keep the API of `engine/mock.py`):
 > Bayesian posterior over DDXPlus diseases with priors, `match` without priors, next question by expected information gain,
 > red flags first, `why` contributions, JSON state. LLM only via `engine/llm.py` for free text → evidence ids. Tests first
@@ -120,7 +139,8 @@ POST /api/doctor/case/{code}/findings {evidence_id|text, value} -> new result
 3. `red_flags.json` with sources (chest pain + shortness of breath, stroke signs, anaphylaxis signs…), `triage_default`,
    `checkback_days` (≤7) and short `advice` per disease from MedlinePlus with `source_url`.
 4. Prepare 5 demo patients for the pitch (one common, one "needs doctor", one red flag, **one rare** that our engine catches).
-5. Stretch: 5–10 extra rare diseases from Orphanet/HPO mapped to DDXPlus evidences.
+5. Stretch, after 1-4: `data/hpo/*` from HPO (section 10) + the DDXPlus-evidence-to-HP-id mapping table, license check in
+   `data/SOURCES.md`. Then (optional, lower priority) a small pre-fetched Orphanet/MedlinePlus source corpus for layer 3.
 > **Prompt:** Read PLAN.md and TIM.md. I am Patrik (data). Download the English DDXPlus release (official GitHub mila-iqia/ddxplus),
 > don't commit the full CSVs. Produce `data/model/*.json` (with `_en` and `_sk` texts, section 2.1) and `data/test_patients.jsonl` exactly per section 5.1, plus
 > `data/SOURCES.md` with licenses. Then red flags, triage, check-back days and advice with MedlinePlus source links.
@@ -131,6 +151,8 @@ POST /api/doctor/case/{code}/findings {evidence_id|text, value} -> new result
 2. `web/patient/`: login, Akinator chat (one question at a time, Yes / No / Don't know + options + free text),
    progress, result screen (triage, most likely, "needs ruling out", check back in X days, "Why?"),
    **"Something changed"** button, history list, "Share with my doctor" (code + QR).
+3. New in `result()` (additive, section 5.2/10, request coming): `confidence_level`, `refine_by`, `no_confident_match`,
+   and `rare_watch[].source`/`ai_summary`. Pass them through even before you build UI for them - nothing to break today.
 > **Prompt:** Read PLAN.md and TIM.md. I am Tomáš (app). Build `app/` per sections 4, 2.1 and 5.3 with FastAPI + sqlite3, auth with hashed
 > passwords and cookie sessions, history, share codes, calling `engine` (use `engine/mock.py` until the real one is ready).
 > Then `web/patient/` (plain HTML/CSS/JS): login, one-question-at-a-time chat, result screen, "Something changed", history, share.
@@ -142,6 +164,9 @@ POST /api/doctor/case/{code}/findings {evidence_id|text, value} -> new result
 2. `web/doctor/`: open a case by code, report: symptoms in clinical terms, timeline, differential table with **probability + match**,
    **rare watch** section, "Why?" bars per evidence, recommended next questions/tests, sources; **add findings** form → updated result.
 3. Landing page with the disclaimer, screenshots for Devpost.
+4. New in `result()` (request coming): show `confidence_level` plainly, never hide the differential behind a bare "see a
+   doctor" even when `no_confident_match` is true (principle 5) - result/advice/summary are always populated. Distinct
+   visual treatment for `rare_watch[].source == "hpo"` + its `ai_summary` (section 10) vs. the computed DDXPlus numbers.
 > **Prompt:** Read PLAN.md and TIM.md. I am Martin (doctor page + design). Create `web/shared/` styles, `i18n.js` (SK + EN, section 2.1) and the virtual-doctor avatar,
 > then `web/doctor/` per sections 1, 2 and 5.3: case by share code, differential with probability and match, rare-watch section,
 > "Why?" contributions, add-findings form that calls the API and refreshes. Use mock JSON until Tomáš's API exists.
@@ -167,3 +192,32 @@ POST /api/doctor/case/{code}/findings {evidence_id|text, value} -> new result
 ## 9. Pitch (3 min)
 20 s problem (overloaded doctors, embarrassed patients, rare diseases missed) → 90 s live demo
 (patient chat → result → share → doctor adds a finding → rare disease climbs) → 40 s numbers → 30 s how it works + disclaimer.
+
+## 10. Beyond the 49 (stretch layers - built *after* the core works and its tests pass)
+The 49 DDXPlus diseases stay the whole product's statistical backbone (priors, likelihoods, the eval numbers that beat
+a plain LLM). These layers only *add* coverage for everything else - they never replace or slow down the core, and if
+they're not finished in time the app still works exactly as in sections 1-9.
+
+**Layer 2 - thousands of diseases from HPO, computed, not guessed.**
+`data/hpo/diseases.json [{id, name_en, prevalence_class, source_url}]`,
+`data/hpo/phenotypes.json [{id (HP:...), label_en, synonyms_en: [str], parent: id|null}]`,
+`data/hpo/associations.json {disease_id: {hp_id: frequency_weight (0-1)}}` (Patrik, from `hp.json` + `phenotype.hpoa`,
+frequency qualifiers mapped to weights, license written to `data/SOURCES.md`) plus a static mapping table from the
+existing DDXPlus evidence ids to the matching HP ids, for the symptoms both vocabularies share.
+`engine/bayes.py`'s existing functions (`evidence_prob`/`log_scores`/`normalize`) work unchanged on this data - a
+disease+evidence+likelihood table is a disease+evidence+likelihood table. The LLM's only job here is mapping the
+patient's free text to an HP id, constrained to the real list (embeddings search over `phenotypes.json`'s
+labels/synonyms narrows the candidates, the LLM picks among them - never invents an id). Results land in `rare_watch`
+with `source: "hpo"`.
+
+**Layer 3 - AI summary for an HPO-only disease, always cited, never live-guessed.**
+For a `rare_watch` entry with `source: "hpo"` (no curated DDXPlus advice exists for it), the LLM writes a short summary
+*only* from a locally pre-fetched, stored excerpt of its Orphanet/MedlinePlus page (not a live, uncontrolled web call -
+safer and actually buildable tonight). Every sentence keeps its `source_url`. The UI must label it distinctly, e.g.
+"AI summary from [source] - for your doctor to confirm", never mixed visually with the computed percentages.
+
+**When nothing fits well:** never just "see a doctor" with no result (principle 5). Show the top matches anyway, mark
+`no_confident_match: true`, and still give advice for the current most-likely option with its source.
+
+**If time is left:** log doctor-confirmed diagnoses (Tomáš's findings flow) and periodically re-fit the DDXPlus priors
+from them offline (a script, not online learning) - stretch within a stretch, cut first if time runs out.
