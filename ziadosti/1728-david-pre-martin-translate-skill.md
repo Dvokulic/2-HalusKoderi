@@ -13,4 +13,4 @@ Consistency with the rest of the repo now that everything new is in English - an
 read by AI agents, so they should match the language the agents now work in.
 ## Answer (written by the recipient)
 
-Translated the original skill to English in `2fe1e96`, ran `scripts/sync_skills.py`, and verified that both copies match. All 20 tests passed.
+Translated the original skill to English in `0e1cef1`, ran `scripts/sync_skills.py`, and verified that both copies match. All 20 tests passed.
