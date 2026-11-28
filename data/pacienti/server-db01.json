@@ -98,7 +98,7 @@
     },
     {
       "id": "smart",
-      "nazov": "SMART sken diskov",
+      "nazov": "Kontrola diskového poľa",
       "miestnost": "vysetrovna",
       "prop": "smart_sken",
       "cena": 120,
@@ -151,7 +151,7 @@
     {
       "akcia": "vysetrenie",
       "id": "smart",
-      "popis": "Súper robí SMART sken",
+      "popis": "Súper kontroluje diskové pole",
       "istota": 0.95
     },
     {

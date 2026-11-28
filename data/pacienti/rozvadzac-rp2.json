@@ -78,12 +78,12 @@
     },
     {
       "id": "harmonicke",
-      "nazov": "Analyzátor kvality siete",
+      "nazov": "Celodenný záznam siete",
       "miestnost": "vysetrovna",
       "prop": "analyzator",
       "cena": 150,
-      "popis": "Celodenný záznam kvality napätia a prúdu",
-      "vysledok": "THD napätia 3,1 %. THD prúdu fáz 48–62 %! Dominantná 3. harmonická (150 Hz). Prúd v N vodiči 58 A pri fázach ~40 A. Prierez N prívodu iba 10 mm² (fázy 16 mm²).",
+      "popis": "Napätie, prúdy a ich tvar počas celého dňa",
+      "vysledok": "THD napätia 3,1 %. THD prúdu fáz 48–62 %! Dominantná 3. harmonická (150 Hz). Fázové prúdy ~40 A, ďaleko pod 63 A ističa. Nulový vodič záznamník nemeral.",
       "cas": 45
     },
     {
@@ -161,7 +161,7 @@
     {
       "akcia": "vysetrenie",
       "id": "harmonicke",
-      "popis": "Súper meria kvalitu siete",
+      "popis": "Súper robí celodenný záznam siete",
       "istota": 0.95
     },
     {

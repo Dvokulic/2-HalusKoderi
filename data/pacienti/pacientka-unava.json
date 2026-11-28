@@ -79,12 +79,12 @@
     },
     {
       "id": "cohb",
-      "nazov": "Karboxyhemoglobín (COHb)",
+      "nazov": "Krvné plyny",
       "miestnost": "vysetrovna",
       "prop": "laboratorium",
       "cena": 60,
-      "popis": "Podiel hemoglobínu viazaného na oxid uhoľnatý",
-      "vysledok": "COHb 14 % (norma nefajčiar < 3 %)! Hodnota zodpovedá opakovanej expozícii oxidu uhoľnatému.",
+      "popis": "Kyslík, oxid uhličitý a frakcie hemoglobínu v krvi",
+      "vysledok": "pO2, pCO2 a saturácia kyslíkom v norme. Frakcia COHb 14 % (norma pre nefajčiarov < 3 %).",
       "cas": 20
     },
     {
@@ -162,7 +162,7 @@
     {
       "akcia": "vysetrenie",
       "id": "cohb",
-      "popis": "Súper meria karboxyhemoglobín",
+      "popis": "Súper robí krvné plyny",
       "istota": 0.98
     },
     {
