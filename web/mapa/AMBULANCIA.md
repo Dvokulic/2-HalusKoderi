@@ -1,19 +1,19 @@
-# Ambulancia s pevným záberom
+# Consulting room with a fixed view
 
-Scéna má 1 440 × 810 px. Pri zmene veľkosti okna sa kresba, postavy a zóny škálujú spolu. Celá ambulancia je v jednom zábere. Hráč má pred lôžkom a medzi dverami voľný priestor na pohyb.
+The scene is 1,440 × 810 px. On resize, scale the background, characters, and interaction zones together. Players can move between the doors and in front of the exam bed without the camera scrolling.
 
-Súbor [ambulancia.json](ambulancia.json) obsahuje súradnice v pixeloch. Cesty k SVG sú relatívne k tomuto JSON. Pri načítaní zo servera sa vyhodnotia voči `/static/mapa/ambulancia.json`.
+[ambulancia.json](ambulancia.json) defines pixel coordinates. Resolve SVG paths relative to `/static/mapa/ambulancia.json`.
 
-| Vrstva | Zdroj a umiestnenie |
+| Layer | Source and placement |
 |---|---|
-| Ambulancia | `pozadie` polož na (0, 0). |
-| Ľavé dvere | `dvere[id=vstup]` na (282, 229). Začínajú zatvorené. Bod `pacient_vchod` je pred prahom. |
-| Pravé dvere | `dvere[id=odchod]` na (932, 229). Začínajú zatvorené a ich `zona` je miesto pre výber cieľa. |
-| Postavy | V mape sú body pod nohami. Doktor má v stojacej kresbe kotvu (62, 170). |
-| Zatmenie | `zatmenie.grafika` polož na (0, 0) nad celú scénu. Prechod vznikne zmenou priehľadnosti. |
+| Background | Place `pozadie` at (0, 0). |
+| Left door | Place `dvere[id=vstup]` at (282, 229). It starts closed, and `pacient_vchod` is the patient entry point. |
+| Right door | Place `dvere[id=odchod]` at (932, 229). Its `zona` is where the player can choose a destination. |
+| Characters | The points in the map are foot positions. The doctor's idle artwork uses anchor (62, 170). |
+| Fade | Place `zatmenie.grafika` at (0, 0) above the full scene and animate its opacity. |
 
-Každé dvere majú sedem samostatných SVG snímok (224 × 292 px). Prvá je zatvorená, posledná otvorená. Zoznam `snimkyOtvorenia` ich dáva v poradí 0 až 6, `snimkyZatvorenia` v poradí 6 až 0. Pánty a poloha rámu ostávajú počas animácie na mieste. Odporúčané tempo je 58 ms na snímku, na zatmenie 220 ms.
+Each door has seven 224 × 292 SVG frames. The first is closed and the last is open. `snimkyOtvorenia` runs from 0 to 6, and `snimkyZatvorenia` runs from 6 to 0. The hinge and frame stay in the same place. Start with 58 ms per frame and 220 ms for the fade.
 
-Navrhnuté poradie na pravej strane je výber cieľa, otvorenie dverí, prechod hráča, zatvorenie a zatmenie pri výmene scény. Ľavé dvere sa otvoria pred príchodom pacienta a zatvoria po jeho vstupe. Spracovanie vstupu, pohyb a časovanie prechodov zabezpečí engine. Zoznam `ciele` je podklad pre výber miestnosti, ku ktorému pribudnú samostatné grafické scény.
+The right door opens after choosing a destination, then the doctor walks through it. Close the door and fade as the engine swaps scenes. The left door opens on patient arrival and closes after the patient enters.
 
-[Zložený náhľad ambulancie](../grafika/ambulancia/nahlad.svg) zobrazuje zatvorené dvere a mierku doktora.
+[Composed preview](../grafika/ambulancia/nahlad.svg) shows both doors closed and the doctor's scale.

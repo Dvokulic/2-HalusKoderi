@@ -190,7 +190,7 @@
                         {
                          "name":"nazov",
                          "type":"string",
-                         "value":"Clinic"
+                         "value":"Consulting room"
                         },
                         {
                          "name":"pozadie",
@@ -223,7 +223,7 @@
                         {
                          "name":"nazov",
                          "type":"string",
-                         "value":"Examination Room"
+                         "value":"Examination room"
                         },
                         {
                          "name":"pozadie",
@@ -256,7 +256,7 @@
                         {
                          "name":"nazov",
                          "type":"string",
-                         "value":"Records Room"
+                         "value":"Archive"
                         },
                         {
                          "name":"pozadie",
@@ -289,7 +289,7 @@
                         {
                          "name":"nazov",
                          "type":"string",
-                         "value":"Consultation Room"
+                         "value":"Meeting room"
                         },
                         {
                          "name":"pozadie",
@@ -322,7 +322,7 @@
                         {
                          "name":"nazov",
                          "type":"string",
-                         "value":"Chief Physician's Office"
+                         "value":"Chief of Medicine"
                         },
                         {
                          "name":"pozadie",

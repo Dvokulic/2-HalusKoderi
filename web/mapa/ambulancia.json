@@ -160,19 +160,19 @@
   "ciele": [
     {
       "id": "vysetrovna",
-      "nazov": "Vyšetrovňa"
+      "nazov": "Examination room"
     },
     {
       "id": "archiv",
-      "nazov": "Archív"
+      "nazov": "Archive"
     },
     {
       "id": "zasadacka",
-      "nazov": "Zasadačka"
+      "nazov": "Meeting room"
     },
     {
       "id": "primar",
-      "nazov": "Primár"
+      "nazov": "Chief of Medicine"
     }
   ]
 }

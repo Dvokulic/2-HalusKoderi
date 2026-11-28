@@ -503,7 +503,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Porozprávať sa s pacientom"
+              "value": "Talk to the patient"
             }
           ]
         },
@@ -531,7 +531,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Osloviť sprievod"
+              "value": "Talk to the companion"
             }
           ]
         },
@@ -559,7 +559,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Prečítať kartu"
+              "value": "Read the patient chart"
             }
           ]
         },
@@ -587,7 +587,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Osloviť laborantku"
+              "value": "Talk to the lab technician"
             }
           ]
         },
@@ -615,7 +615,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť archívne záznamy"
+              "value": "View archived records"
             }
           ]
         },
@@ -643,7 +643,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Osloviť archivára"
+              "value": "Talk to the archivist"
             }
           ]
         },
@@ -671,7 +671,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Osloviť diagnostika"
+              "value": "Talk to the Diagnostician"
             }
           ]
         },
@@ -699,7 +699,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Osloviť detektíva"
+              "value": "Talk to the Detective"
             }
           ]
         },
@@ -727,7 +727,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Osloviť skeptika"
+              "value": "Talk to the Sceptic"
             }
           ]
         },
@@ -755,7 +755,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť tabuľu"
+              "value": "Check the whiteboard"
             }
           ]
         },
@@ -783,7 +783,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Osloviť primára"
+              "value": "Talk to the Chief of Medicine"
             }
           ]
         },
@@ -811,7 +811,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť správy"
+              "value": "Watch the news"
             }
           ]
         },
@@ -839,7 +839,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť hodiny"
+              "value": "Check the clock"
             }
           ]
         },
@@ -867,7 +867,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť nástenku"
+              "value": "Check the noticeboard"
             }
           ]
         },
@@ -895,7 +895,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť: CT skener"
+              "value": "Inspect: CT scanner"
             }
           ]
         },
@@ -923,7 +923,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť: Laboratórium"
+              "value": "Inspect: Laboratory"
             }
           ]
         },
@@ -951,7 +951,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť: Termokamera"
+              "value": "Inspect: Thermal camera"
             }
           ]
         },
@@ -979,7 +979,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť: SMART skener"
+              "value": "Inspect: Disk scanner"
             }
           ]
         },
@@ -1007,7 +1007,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť: Záznamy"
+              "value": "Inspect: Logs and metrics"
             }
           ]
         },
@@ -1035,7 +1035,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Pozrieť: Analyzátor"
+              "value": "Inspect: Measuring console"
             }
           ]
         },
@@ -1063,7 +1063,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Otvoriť dvere · Ambulancia"
+              "value": "Open door · Consulting room"
             },
             {
               "name": "zatvorene",
@@ -1126,7 +1126,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Otvoriť dvere · Vyšetrovňa"
+              "value": "Open door · Examination room"
             },
             {
               "name": "zatvorene",
@@ -1189,7 +1189,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Otvoriť dvere · Archív"
+              "value": "Open door · Archive"
             },
             {
               "name": "zatvorene",
@@ -1252,7 +1252,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Otvoriť dvere · Zasadačka"
+              "value": "Open door · Meeting room"
             },
             {
               "name": "zatvorene",
@@ -1315,7 +1315,7 @@
             {
               "name": "nazov",
               "type": "string",
-              "value": "Otvoriť dvere · Primár"
+              "value": "Open door · Chief of Medicine"
             },
             {
               "name": "zatvorene",
