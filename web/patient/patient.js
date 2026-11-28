@@ -139,7 +139,8 @@ function sourceLink(value) {
 
 function disease(item) {
   const why = Array.isArray(item.why) ? item.why : [];
-  return `<article class="result-entry"><h3>${escape(item.name)}</h3>${sourceLink(item.source_url)}
+  return `<article class="result-entry"><h3>${escape(item.name)}</h3>
+    ${item.rule_out_by ? `<p>${escape(item.rule_out_by)}</p>` : ""}${sourceLink(item.source_url)}
     ${why.length ? `<details><summary>${escape(t("why"))}</summary><ul>${why.map((entry) => (
       `<li>${escape(entry.evidence)}</li>`
     )).join("")}</ul></details>` : ""}</article>`;
@@ -148,6 +149,7 @@ function disease(item) {
 function renderResult() {
   const urgent = result.red_flag || result.triage === "112" || result.triage === "emergency";
   const [top, ...others] = result.top ?? [];
+  const rareWatch = result.rare_watch ?? [];
   return `<h1>${escape(t("result"))}</h1>
     ${result.mock ? `<p class="muted">${escape(t("mock"))}</p>` : ""}
     <section class="question ${urgent ? "urgent" : ""}" ${urgent ? 'role="status"' : ""}>
@@ -155,7 +157,8 @@ function renderResult() {
       <p>${escape(result.red_flag ?? result.summary)}</p>${sourceLink(result.source_url ?? top?.source_url)}
     </section>
     ${!urgent && top ? `<section><h2>${escape(t("likely"))}</h2>${disease(top)}</section>` : ""}
-    ${!urgent && others.length ? `<section><h2>${escape(t("ruleOut"))}</h2>${others.map(disease).join("")}</section>` : ""}
+    ${!urgent && others.length ? `<section><h2>${escape(t("more"))}</h2>${others.map(disease).join("")}</section>` : ""}
+    ${!urgent && rareWatch.length ? `<section><h2>${escape(t("ruleOut"))}</h2>${rareWatch.map(disease).join("")}</section>` : ""}
     ${!urgent && result.checkback_days ? `<p>${escape(t("checkBack", { days: result.checkback_days }))}</p>` : ""}
     <div class="actions">${button("share", "share")}${button("home", "back", true)}</div>
     ${shareCode ? renderShare() : ""}
