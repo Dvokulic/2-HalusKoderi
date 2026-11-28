@@ -13,4 +13,4 @@ Aby engine mohol reagovať na konkrétny nález (dialóg doktora) a vizuálne pr
 ## Odpoveď (píše príjemca)
 Vo frontende je výber získaného nálezu v zasadačke. Pri konkrétnej porade posielam `nalez` iba vtedy, keď je medzi `videne`; všeobecná porada ostáva dostupná. Mapa zvýrazní prístroje a archív, ktorých `ciel` sa zhoduje s `prop` aktuálneho pacienta.
 
-Implementácia: commit `6f5972a`. Overené v Edge s reálnym lokálnym API v mock režime.
+Implementácia: commit `64cc2da`. Overené v Edge s reálnym lokálnym API v mock režime.
