@@ -11,17 +11,18 @@ preto konflikty vznikajú zriedka. Ukladať treba **často, každých 20 až 30 
 ## Postup
 1. `git status`: skontroluj, čo sa ide commitnúť. Nikdy `.env`, `.venv` ani veľké súbory.
    Ak sú medzi zmenami cudzie súbory (iná rola), upozorni používateľa a necommituj ich bez súhlasu.
-2. `python -m pytest`: testy musia prejsť. Ak neprejdú, oprav to pred commitom. Nikdy necommituj rozbitý main.
-3. Commit so správou podľa formátu nižšie (časť **Commit správy**).
-4. `git pull --rebase`, aby si mal najnovšiu prácu ostatných.
-5. `python -m pytest` znova, lebo kód ostatných sa mohol zmeniť.
-6. `git push`.
+2. Pred commitom skontroluj, či si nevybavil nejakú žiadosť zo `ziadosti/` (pozri `ziadosti/README.md`).
+   Ak áno, zmeň jej Stav na ✅ a napíš Odpoveď (čo a v ktorom commite).
+3. `python -m pytest`: testy musia prejsť. Ak neprejdú, oprav to pred commitom. Nikdy necommituj rozbitý main.
+4. Commit so správou podľa formátu nižšie (časť **Commit správy**).
+5. `git pull --rebase`, aby si mal najnovšiu prácu ostatných.
+6. `python -m pytest` znova, lebo kód ostatných sa mohol zmeniť.
+7. `git push`.
 
 Vo VS Code to isté: Source Control → správa → **Commit** → **Sync Changes**.
 
 ## Nikdy
 - `git push --force`, mazanie cudzích súborov, commit `vysledky/hraci.jsonl`, `.env`, `.venv`, `node_modules`.
-- Spúšťať `python -m hra.autopilot` (prepisuje `data/pacienti/`), kým Patrik nepushol svoje zmeny pacientov.
 
 ## Commit správy (povinný formát)
 Z histórie musí byť jasné, **kto, čo a prečo** zmenil, bez otvárania kódu.

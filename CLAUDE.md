@@ -29,6 +29,14 @@ Tím nechce robiť git ručne. Preto:
   alebo sa spýtaj človeka. Nikdy `--force`, nikdy `reset --hard`.
 - Ak `git push` zlyhá pre sieť alebo práva, povedz to človeku jednou vetou (napr. „klikni Sync Changes“ alebo „povoľ sieť“).
 
+## Žiadosti medzi členmi tímu
+Potrebuješ zmenu v cudzom súbore? Nerob ju sám. Postupuj podľa `ziadosti/README.md`:
+- Na začiatku úlohy, po `git pull --rebase`, pozri `ziadosti/*-pre-<moje-meno>-*.md` so stavom 🆕 alebo 🔄,
+  povedz človeku, čo od neho ostatní chcú, a spýtaj sa, či to má spraviť teraz.
+- Cudzí súbor nemeň. Vytvor žiadosť pre jeho majiteľa (`ziadosti/<HHMM>-<od>-pre-<komu>-<kratky-nazov>.md`) a povedz to človeku.
+- Po vybavení žiadosti pre teba: zmeň jej Stav na ✅ a napíš Odpoveď (čo a v ktorom commite).
+- Commit správy: `[Meno] ziadost: pre Tomáša – …` alebo `[Meno] ziadost: ✅ hotové – …`.
+
 ## Pravidlá
 - Všetci pracujú priamo v `main` (žiadne vetvy). Meň len súbory svojej roly podľa `TIM.md`. Cudzie súbory nemeň bez výslovnej žiadosti.
 - Pred každým commitom musí prejsť `python -m pytest`. Na ukladanie práce použi skill `odovzdanie`.
