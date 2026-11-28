@@ -13,6 +13,11 @@ Both: `KeyError: 'E_53'` at `eval/simulate.py:77`. `simulate_patient(patient, FA
 To reproduce: run `python scripts/data_build_model.py` (needs the raw DDXPlus files) or ask me for the 4 JSON files.
 
 Speed with your fix + my sparse table (486 keys/disease): one `next_question` ≈ 0.14 s. 👍
+**Safety finding (separate, please look):** red flags only fire if their questions get asked, but `next_question` often
+stops at the confidence threshold first. In my demo search not one of 8 `unstable_angina` test patients reached a red
+flag through the interview (they still get `triage_default: emergency`, never "112"). Idea: before stopping, ask any
+still-unanswered evidence that appears in a red-flag rule whose other conditions are already met (or simply the
+red-flag evidences of the current top-3 diseases). The 112 demo patient currently gets there via the free-text opening.
 ## Why
 I can't commit `data/model/*.json` + `data/test_patients.jsonl` while pytest fails with them.
 ## Answer (written by the recipient)

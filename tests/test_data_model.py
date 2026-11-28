@@ -26,3 +26,4 @@ def test_every_disease_has_bilingual_name_and_safe_checkback():
 def test_red_flags_cover_core_emergencies():
     ids = {r["id"] for r in data_validate.load("red_flags")}
     assert {"chest_pain_breathless", "stroke_face", "allergy_breathless"} <= ids
+

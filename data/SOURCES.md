@@ -27,6 +27,23 @@ What we derived (changes made, as required by CC BY):
 - Triage (`home` / `doctor` / `emergency`), `checkback_days` (max 7) and red flags are our own conservative choices, informed by
   these pages. When unsure we chose the more urgent option.
 
+## HPO + Orphanet: rare-disease layer beyond the 49 (`data/hpo/`, `scripts/data_hpo.py`)
+- **Human Phenotype Ontology**, release v2026-09-01 (`hp.json`, `phenotype.hpoa`),
+  https://github.com/obophenotype/human-phenotype-ontology/releases.
+  License: https://human-phenotype-ontology.github.io/license.html (free to use; cite the HPO Consortium, show the
+  version, do not alter HPO content). **Acknowledgement:** *This service/product is using the Human Phenotype Ontology
+  (version 2026-09-01). http://www.human-phenotype-ontology.org*
+  Citation: Köhler S. et al. *The Human Phenotype Ontology project: linking molecular biology and disease through
+  phenotype data.* Nucleic Acids Res. 2014;42(D1):D966–D974. doi:10.1093/nar/gkt1026
+- We copy HPO ids and labels unchanged and only take a subset (terms used by the annotations + their ancestors).
+  Only **ORPHANET** annotation rows are used (OMIM-derived annotations have extra reuse conditions).
+- **Orphanet** (Orphadata `en_product9_prev.xml`, prevalence classes), https://www.orphadata.com/, **CC BY 4.0**.
+  Each disease links its Orphanet page in `source_url`.
+- Frequency weights (our choice): obligate 0.99 · very frequent (80–99 %) 0.895 · frequent (30–79 %) 0.545 ·
+  occasional (5–29 %) 0.17 · very rare (1–4 %) 0.025 · exact n/m or % as given (clipped to [0.01, 0.99]) ·
+  no frequency 0.5 · excluded (0 %) and NOT rows dropped. `prevalence_estimate` = midpoint of the Orphanet class.
+- `data/hpo/ddxplus_to_hpo.json`: 59 shared symptoms, DDXPlus evidence → HPO term, resolved by exact HPO label.
+
 ## Slovak translation
 - Slovak names, questions, options and advice are drafts written with an AI assistant and checked for medical terms by the team.
   Every item carries `"sk_reviewed": false` until a human has reviewed it.
@@ -39,4 +56,5 @@ python scripts/data_curated_diseases.py   # -> data/curated/diseases_curated.jso
 python scripts/data_red_flags.py          # -> data/model/red_flags.json
 python scripts/data_build_model.py        # -> data/model/{diseases,evidences,likelihoods}.json, data/test_patients.jsonl
 python scripts/data_validate.py           # checks the PLAN.md 5.1 contract
+python scripts/data_hpo.py                # -> data/hpo/* (needs hp.json, phenotype.hpoa, en_product9_prev.xml in data/ddxplus/raw/hpo/)
 ```

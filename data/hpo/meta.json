@@ -1,0 +1,23 @@
+{
+  "hpo_version": "2026-09-01",
+  "acknowledgement": "This service/product is using the Human Phenotype Ontology (version 2026-09-01). http://www.human-phenotype-ontology.org",
+  "annotations": "phenotype.hpoa, ORPHANET rows only, aspect P, NOT rows and 'Excluded' frequencies dropped",
+  "frequency_weights": {
+    "HP:0040280": 0.99,
+    "HP:0040281": 0.895,
+    "HP:0040282": 0.545,
+    "HP:0040283": 0.17,
+    "HP:0040284": 0.025,
+    "n/m or x%": "that fraction, clipped to [0.01, 0.99]",
+    "missing": 0.5
+  },
+  "prevalence_estimate": {
+    "<1 / 1 000 000": 5e-07,
+    "1-9 / 1 000 000": 5e-06,
+    "1-9 / 100 000": 5e-05,
+    "1-5 / 10 000": 0.0003,
+    "6-9 / 10 000": 0.00075,
+    ">1 / 1000": 0.0015
+  },
+  "licenses": "HPO: https://human-phenotype-ontology.github.io/license.html · Orphanet: CC BY 4.0"
+}

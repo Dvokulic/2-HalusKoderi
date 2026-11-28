@@ -1,7 +1,7 @@
 # HPO layer (thousands of diseases beyond the 49) - stretch, after your current list is solid
 
 - From: David · To: Patrik · Time: 23:23
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -26,3 +26,17 @@ just this data in that shape. It lets `rare_watch` surface diseases outside the 
 capped at what DDXPlus happens to include.
 
 ## Answer (written by the recipient)
+
+All 5 done in `data/hpo/` (script `scripts/data_hpo.py`, test `tests/test_data_hpo.py`):
+1. `diseases.json`: **4 355 Orphanet rare diseases** `{id: "ORPHA:…", name_en, prevalence_class, prevalence_estimate, source_url}`.
+   `prevalence_class` from Orphadata (known for 2 923, else `"Unknown"`); `prevalence_estimate` = class midpoint
+   (e.g. `"1-9 / 100 000"` → 5e-5) or `null`, in case you want a prior.
+2. `phenotypes.json`: 9 826 HPO terms (used ones + all ancestors, so `parent` always resolves), labels/synonyms unchanged.
+3. `associations.json`: 115 696 `{disease: {HP: weight}}`. Mapping: obligate 0.99, very frequent 0.895, frequent 0.545,
+   occasional 0.17, very rare 0.025, exact n/m or % as given, no frequency 0.5; all in [0.01, 0.99]; NOT/excluded dropped.
+4. `ddxplus_to_hpo.json`: 59 shared symptoms (`E_91` → `HP:0001945` Fever, …), resolved by exact HPO label, none typed by hand.
+5. Licenses in `data/SOURCES.md`. **Please show the acknowledgement somewhere visible (footer / about):**
+   "This service/product is using the Human Phenotype Ontology (version 2026-09-01). http://www.human-phenotype-ontology.org"
+   (also in `data/hpo/meta.json`). Only ORPHANET annotation rows are used – OMIM-derived ones have extra reuse conditions.
+Note: names/labels are English only (no `_sk` yet); `source_url` goes to the Orphanet page of each disease.
+
