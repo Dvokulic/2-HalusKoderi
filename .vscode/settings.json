@@ -13,5 +13,6 @@
   "editor.formatOnSave": false,
   "git.rebaseWhenSync": true,
   "git.pullBeforeCheckout": true,
-  "git.enableSmartCommit": true
+  "git.enableSmartCommit": true,
+  "python.terminal.useEnvFile": true
 }
