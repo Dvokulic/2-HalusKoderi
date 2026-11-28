@@ -4,8 +4,17 @@ stub instead of relying on the real environment, so they stay deterministic and 
 network even on a machine (like this one) that does have LLM_API_KEY configured. They also pin
 the fallback model explicitly (engine.model_data.FALLBACK), rather than relying on
 data/model/*.json not existing on disk, so they stay correct once Patrik's real data is committed
-(ziadosti/2235-patrik-pre-david-real-data-tests-and-speed.md)."""
+(ziadosti/2235-patrik-pre-david-real-data-tests-and-speed.md).
 
+simulate_patient(patient, FALLBACK) only uses that `model` argument for its own bookkeeping
+(evidence lookups, scoring) - the actual engine.next_question/answer/result calls inside it go
+through engine.core's own module-level load_model(), so that must be pinned too, or a real
+data/model/*.json on disk makes next_question return real DDXPlus ids that don't exist in the
+fallback model's evidences_by_id (found by Patrik, ziadosti/2335)."""
+
+import pytest
+
+from engine import core as engine_core
 from engine.model_data import FALLBACK
 from eval import metrics
 from eval.baseline import llm_baseline_predict, majority_class_predict
@@ -15,6 +24,11 @@ from eval.simulate import match_disease_id, patient_symptom_text, simulate_patie
 
 class _MockLLM:
     mock = True
+
+
+@pytest.fixture(autouse=True)
+def _pin_fallback_model(monkeypatch):
+    monkeypatch.setattr(engine_core, "load_model", lambda: FALLBACK)
 
 
 def test_top_k_accuracy():

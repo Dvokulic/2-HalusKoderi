@@ -64,6 +64,39 @@ def _triggered_red_flags(answers: dict, red_flags: list) -> list:
 
 
 _TRIAGE_SEVERITY = {"112": 0, "emergency": 1, "doctor": 2, "home": 3}
+_NOT_YET_TRIGGERED = max(_TRIAGE_SEVERITY.values()) + 1  # no filtering: every real rule qualifies
+
+
+def _red_flag_followups(answers: dict, red_flags: list, min_severity_rank: int = _NOT_YET_TRIGGERED) -> set:
+    """Still-unanswered evidence ids that would complete a red flag rule whose *other* conditions
+    already hold, among rules at least as urgent as `min_severity_rank` (lower rank = more urgent).
+    These jump the queue ahead of the normal info-gain ranking and the confidence stop rule
+    (principle 1: red flags before anything else) - otherwise the interview can reach confidence
+    >= 0.8 and stop one question short of ever checking a red flag that was one answer away from
+    firing (found by Patrik testing real red flag data, ziadosti/2335). The severity filter also
+    stops a less urgent already-triggered rule (e.g. "emergency") from masking a more urgent one
+    (e.g. "112") that's still one answer away - only *more* urgent pending rules get to interrupt
+    an already-triggered one; equally or less urgent pending rules don't delay stopping further."""
+    followups = set()
+    for rule in red_flags:
+        if _TRIAGE_SEVERITY.get(rule["then"], 9) >= min_severity_rank:
+            continue
+        unmet = []
+        contradicted = False
+        for cond in rule["if_all"]:
+            eid, _, value = cond.partition("=")
+            if eid not in answers:
+                unmet.append(eid)
+                continue
+            current = answers[eid]
+            met = (value in current) if isinstance(current, list) else (
+                str(current) == value if value else current is True)
+            if not met:
+                contradicted = True
+                break
+        if not contradicted and unmet:
+            followups.update(unmet)
+    return followups
 
 
 def _worst_triage(triggered: list) -> str | None:
@@ -90,23 +123,38 @@ def _askable(model, answers: dict) -> list:
 def next_question(state: dict) -> dict | None:
     model = load_model()
     answers = state["answers"]
-    if _triggered_red_flags(answers, model.red_flags):
-        return None  # a red flag already fired - stop asking, go straight to the result
+    lang = state["lang"]
+
+    def ask(evidence: dict) -> dict:
+        return {"id": evidence["id"], "type": evidence.get("type", "binary"), "text": _t(evidence, "question", lang),
+                "options": [{"value": o["value"], "label": _t(o, "label", lang)} for o in evidence.get("options", [])]}
+
+    unanswered = _askable(model, answers)
+    triggered = _triggered_red_flags(answers, model.red_flags)
+    # If something already triggered, only a *more* urgent pending rule gets to interrupt it -
+    # otherwise a red flag that's one answer away from firing jumps the queue ahead of the
+    # confidence stop and the usual info-gain ranking (principle 1: red flags before anything
+    # else; ziadosti/2335 - this also stops a less urgent triggered rule from masking a pending,
+    # more urgent one, e.g. "emergency" firing before "112" gets its last evidence asked).
+    min_severity_rank = _TRIAGE_SEVERITY.get(_worst_triage(triggered), 9) if triggered else _NOT_YET_TRIGGERED
+    followup_ids = _red_flag_followups(answers, model.red_flags, min_severity_rank) & {e["id"] for e in unanswered}
+    if followup_ids:
+        return ask(next(e for e in unanswered if e["id"] == min(followup_ids)))  # bypasses MAX_QUESTIONS too, deliberately
+    if triggered:
+        return None  # already triggered and nothing more urgent is pending - stop here
+
+    if not unanswered:
+        return None
     base_scores = bayes.log_scores(answers, model.diseases, model.evidences_by_id, model.likelihoods)
     base_post = bayes.normalize(base_scores)
     if (max(base_post.values(), default=0.0) >= CONFIDENCE_STOP) or (len(answers) >= MAX_QUESTIONS):
-        return None
-    unanswered = _askable(model, answers)
-    if not unanswered:
         return None
     best = max(
         unanswered,
         key=lambda e: (bayes.expected_info_gain(base_post, base_scores, model.diseases, model.likelihoods, e),
                         e["id"]),
     )
-    lang = state["lang"]
-    return {"id": best["id"], "type": best.get("type", "binary"), "text": _t(best, "question", lang),
-            "options": [{"value": o["value"], "label": _t(o, "label", lang)} for o in best.get("options", [])]}
+    return ask(best)
 
 
 def answer(state: dict, evidence_id: str, value) -> dict:

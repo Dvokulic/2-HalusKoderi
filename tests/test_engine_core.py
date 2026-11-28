@@ -302,6 +302,116 @@ def test_hpo_entries_merge_into_rare_watch_and_block_likely_nothing_serious(monk
     assert r["triage"] == "home"  # HPO layer never touches triage (section 10)
 
 
+def test_red_flag_followup_is_asked_even_after_confidence_would_normally_stop(monkeypatch):
+    # Patrik's finding (ziadosti/2335): chest_pain alone can already push confidence past 0.8,
+    # so next_question would stop before ever asking "sweating" - the red flag (needs both) would
+    # then never get the chance to fire. The followup must jump the queue ahead of the stop rule.
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com"}
+    model = ModelData(
+        diseases=[{**disease, "id": "common", "prior": 0.9, "triage_default": "home", "checkback_days": 3},
+                  {**disease, "id": "mi", "prior": 0.1, "triage_default": "emergency", "checkback_days": 1}],
+        evidences=[{"id": "chest_pain", "type": "binary", "options": []},
+                   {"id": "sweating", "type": "binary", "options": []}],
+        likelihoods={"common": {"chest_pain": 0.01, "sweating": 0.1}, "mi": {"chest_pain": 0.99, "sweating": 0.8}},
+        red_flags=[{"if_all": ["chest_pain", "sweating"], "then": "112",
+                     "message_en": "Chest pain with sweating: call 112.", "message_sk": "msg",
+                     "source_url": "https://example.com"}],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    s = engine.answer(engine.new_session({}, "en"), "chest_pain", True)
+    assert engine.result(s)["confidence"] >= engine.CONFIDENCE_STOP  # would normally stop right here
+
+    q = engine.next_question(s)
+    assert q is not None and q["id"] == "sweating"  # red flag followup overrides the stop rule
+
+    s2 = engine.answer(s, "sweating", True)
+    assert engine.next_question(s2) is None  # red flag now fires - stop for real
+    assert engine.result(s2)["triage"] == "112"
+
+
+def test_red_flag_followup_with_three_mixed_conditions(monkeypatch):
+    # Mirrors scripts/data_red_flags.py's real "west_africa_fever_bleeding" shape: 3 conditions,
+    # mixing a plain binary id with an "eid=value" categorical one.
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com", "prior": 1.0, "id": "x", "triage_default": "home",
+               "checkback_days": 3}
+    model = ModelData(
+        diseases=[disease],
+        evidences=[{"id": "chest_pain", "type": "binary", "options": []},
+                   {"id": "onset", "type": "categorical", "options": [{"value": "sudden"}, {"value": "gradual"}]},
+                   {"id": "shortness_of_breath", "type": "binary", "options": []}],
+        likelihoods={"x": {"chest_pain": 0.5, "onset=sudden": 0.5, "onset=gradual": 0.5, "shortness_of_breath": 0.5}},
+        red_flags=[{"if_all": ["chest_pain", "onset=sudden", "shortness_of_breath"], "then": "112",
+                     "message_en": "msg", "message_sk": "msg", "source_url": "https://example.com"}],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+
+    # chest_pain=True and onset=sudden both already hold -> shortness_of_breath is a followup
+    s = engine.answer(engine.answer(engine.new_session({}, "en"), "chest_pain", True), "onset", "sudden")
+    q = engine.next_question(s)
+    assert q is not None and q["id"] == "shortness_of_breath"
+
+    # but if onset was "gradual" instead, the rule is contradicted - no followup for it
+    s2 = engine.answer(engine.answer(engine.new_session({}, "en"), "chest_pain", True), "onset", "gradual")
+    assert engine._red_flag_followups(s2["answers"], model.red_flags) == set()
+
+
+def test_more_severe_pending_red_flag_is_not_masked_by_a_less_severe_triggered_one(monkeypatch):
+    # The exact real-world shape that worried the reviewer: "fever_bleeding" (emergency, 2
+    # conditions) vs. "west_africa_fever_bleeding" (112, same 2 conditions + travel history). If
+    # fever+bleeding fire the emergency rule first, the interview must still ask about travel
+    # before stopping - otherwise the more urgent 112 rule could never get checked.
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com", "prior": 1.0, "id": "x", "triage_default": "home",
+               "checkback_days": 3}
+    model = ModelData(
+        diseases=[disease],
+        evidences=[{"id": "fever", "type": "binary", "options": []},
+                   {"id": "bleeding", "type": "binary", "options": []},
+                   {"id": "travel_west_africa", "type": "binary", "options": []}],
+        likelihoods={"x": {"fever": 0.5, "bleeding": 0.5, "travel_west_africa": 0.5}},
+        red_flags=[
+            {"if_all": ["fever", "bleeding"], "then": "emergency",
+             "message_en": "msg", "message_sk": "msg", "source_url": "https://example.com"},
+            {"if_all": ["fever", "bleeding", "travel_west_africa"], "then": "112",
+             "message_en": "msg", "message_sk": "msg", "source_url": "https://example.com"},
+        ],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+
+    s = engine.answer(engine.answer(engine.new_session({}, "en"), "fever", True), "bleeding", True)
+    assert engine.result(s)["triage"] == "emergency"  # the first rule already fires
+
+    q = engine.next_question(s)
+    assert q is not None and q["id"] == "travel_west_africa"  # but 112 is still worth checking
+
+    s2 = engine.answer(s, "travel_west_africa", True)
+    assert engine.next_question(s2) is None
+    assert engine.result(s2)["triage"] == "112"  # now correctly escalated to the more urgent one
+
+
+def test_red_flag_followup_does_not_fire_when_the_other_condition_is_contradicted(monkeypatch):
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com"}
+    model = ModelData(
+        diseases=[{**disease, "id": "common", "prior": 0.9, "triage_default": "home", "checkback_days": 3},
+                  {**disease, "id": "mi", "prior": 0.1, "triage_default": "emergency", "checkback_days": 1}],
+        evidences=[{"id": "chest_pain", "type": "binary", "options": []},
+                   {"id": "sweating", "type": "binary", "options": []}],
+        likelihoods={"common": {"chest_pain": 0.01, "sweating": 0.1}, "mi": {"chest_pain": 0.99, "sweating": 0.8}},
+        red_flags=[{"if_all": ["chest_pain", "sweating"], "then": "112",
+                     "message_en": "msg", "message_sk": "msg", "source_url": "https://example.com"}],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    s = engine.answer(engine.new_session({}, "en"), "chest_pain", False)  # contradicts the rule outright
+    assert engine.next_question(s) is None  # confidence stop applies normally - no followup to chase
+
+
 def test_more_answers_increase_confidence_towards_stopping():
     s = engine.new_session({}, "en")
     r0 = engine.result(s)
