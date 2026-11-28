@@ -22,9 +22,15 @@
   </header>
   <main class="container workspace">
     <div class="workspace-intro">
-      <p class="eyebrow" data-i18n="workspace">Lekárska konzola</p>
-      <h1 data-i18n="caseTitle">Správa o prípade</h1>
-      <p class="muted" data-i18n="caseIntro">Zadajte kód, ktorý vám pacient zdieľal.</p>
+      <div>
+        <p class="eyebrow" data-i18n="workspace">Lekárska konzola</p>
+        <h1 data-i18n="caseTitle">Správa o prípade</h1>
+        <p class="muted" data-i18n="caseIntro">Zadajte kód, ktorý vám pacient zdieľal.</p>
+      </div>
+      <svg class="workspace-icon" viewBox="0 0 92 92" aria-hidden="true">
+        <rect x="16" y="13" width="62" height="66" rx="9"/>
+        <path d="M33 11h28v13H33zm-7 34h11l5-11 8 20 6-10h11M27 65h31"/>
+      </svg>
     </div>
     <form class="card case-bar" id="case-form">
       <div class="case-field">
@@ -49,9 +55,29 @@
       <p class="notice" id="demo-notice" hidden></p>
       <aside class="notice urgent" id="urgent-report" hidden></aside>
       <aside class="notice" id="uncertainty-report" hidden></aside>
+      <section class="card case-summary" id="report-overview">
+        <h2 data-i18n="overview">Prehľad</h2>
+        <dl id="overview" class="answers"></dl>
+        <div class="overview-details">
+          <div id="overview-notes">
+            <p id="summary" class="section-note"></p>
+            <p id="overview-source" class="section-note" hidden></p>
+          </div>
+          <div id="report-advice" class="report-advice" hidden>
+            <h3 data-i18n="advice">Odporúčania</h3>
+            <ul id="advice-list" class="report-list"></ul>
+          </div>
+        </div>
+      </section>
+      <nav class="report-navigation" data-i18n-label="caseNavigation">
+        <a href="#differential-section" data-i18n="differential">Diferenciálna diagnostika</a>
+        <a href="#symptoms-section" data-i18n="symptoms">Príznaky a odpovede</a>
+        <a href="#timeline-section" data-i18n="timeline">Časová os</a>
+        <a href="#findings-section" data-i18n="findings">Doplniť nález</a>
+      </nav>
       <div class="report-grid">
         <div class="report-main">
-          <section class="card">
+          <section class="card" id="differential-section">
             <h2 data-i18n="differential">Diferenciálna diagnostika</h2>
             <p class="muted section-note" data-i18n="differentialHelp"></p>
             <div id="differential"></div>
@@ -61,31 +87,21 @@
             <p class="muted section-note" data-i18n="rareHelp"></p>
             <div id="rare-watch"></div>
           </section>
-          <section class="card">
+          <section class="card" id="symptoms-section">
             <h2 data-i18n="symptoms">Príznaky a odpovede</h2>
             <dl id="symptoms" class="answers"></dl>
           </section>
-          <section class="card">
+          <section class="card" id="timeline-section">
             <h2 data-i18n="timeline">Časová os</h2>
             <ol id="timeline" class="timeline"></ol>
           </section>
         </div>
         <div class="report-aside">
-          <section class="card case-summary">
-            <h2 data-i18n="overview">Prehľad</h2>
-            <dl id="overview" class="answers"></dl>
-            <p id="summary" class="section-note"></p>
-            <div id="report-advice" class="report-advice" hidden>
-              <h3 data-i18n="advice">Odporúčania</h3>
-              <ul id="advice-list" class="report-list"></ul>
-            </div>
-            <p id="overview-source" class="section-note" hidden></p>
-          </section>
           <section class="card">
             <h2 data-i18n="missing">Čo ešte zistiť</h2>
             <ul id="missing" class="report-list"></ul>
           </section>
-          <section class="card">
+          <section class="card" id="findings-section">
             <h2 data-i18n="findings">Doplniť nález</h2>
             <p class="muted section-note" data-i18n="findingsHelp"></p>
             <form class="finding-form" id="finding-form">

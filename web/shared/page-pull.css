@@ -1,0 +1,11 @@
+.page-pull { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.page-pull-sheet {
+  position: absolute; inset: 0; transform: translateX(112%);
+  border-inline-start: 2px solid #9fb4a7;
+  background: repeating-linear-gradient(0deg, #d5e3d9 0 1px, transparent 1px 34px), #f8f6e9;
+  box-shadow: -15px 0 45px #25423738;
+}
+.page-pull-sheet img { position: absolute; width: clamp(110px, 18vw, 225px); height: auto; left: 0; top: 45%; transform: translate(-58%, -45%); }
+.page-pull-mirrored .page-pull-sheet { transform: translateX(-112%); border-inline-start: 0; border-inline-end: 2px solid #9fb4a7; box-shadow: 15px 0 45px #25423738; }
+.page-pull-mirrored img { left: auto; right: 0; transform: translate(58%, -45%) scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .page-pull { display: none; } }

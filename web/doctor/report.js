@@ -235,7 +235,9 @@ import i18n, { t } from "../shared/i18n.js";
     if (!$("report-advice").hidden) list("advice-list", advice, (item) => node("li", item));
     $("overview-source").hidden = !overviewSource || ($("summary").hidden && $("report-advice").hidden);
     $("overview-source").replaceChildren(...(overviewSource ? [overviewSource] : []));
+    $("overview-notes").hidden = $("summary").hidden && $("overview-source").hidden;
     $("differential").closest("section").hidden = Boolean(urgent);
+    document.querySelector('.report-navigation a[href="#differential-section"]').hidden = Boolean(urgent);
     $("rare-watch").closest("section").hidden = Boolean(urgent);
     $("missing").closest("section").hidden = Boolean(urgent);
     if (!urgent) {

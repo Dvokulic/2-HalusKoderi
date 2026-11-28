@@ -1,0 +1,54 @@
+@import url("./page-pull.css");
+
+:root {
+  --ink: #183b35;
+  --muted: #4c665c;
+  --green: #1d5b4e;
+  --paper: #fffdf5;
+  --line: #c5d6cb;
+  --wash: #e6f1e3;
+}
+body { background: #f5f4ea; }
+.site-header {
+  min-height: 72px;
+  padding-inline: max(1rem, calc((100% - 830px) / 2));
+}
+.brand {
+  display: inline-flex; align-items: center; gap: .7rem;
+  font: 750 1rem "Segoe UI", system-ui, sans-serif;
+}
+.brand::before { content: ""; width: 38px; height: 38px; background: url("./logo.svg") center / contain no-repeat; }
+main, footer, #notice { width: min(830px, calc(100% - 2rem)); }
+main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 5px solid #8cb59e;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px #183b350a;
+}
+.card h1 { font-size: clamp(1.95rem, 5.2vw, 3rem); letter-spacing: -.04em; }
+.card h2 { margin-top: .3rem; }
+.card .question {
+  background: #deebdf; border-radius: 4px 13px 13px 4px;
+  border-inline-start-width: 5px; font-size: clamp(1.05rem, 3vw, 1.23rem); font-weight: 650;
+}
+.card .question.urgent { background: #fce8df; }
+.card .action-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.card .action-list label.choice {
+  min-height: 2.6rem; padding: .45rem .65rem; border: 1px solid var(--line); border-radius: .55rem;
+}
+input:not([type=checkbox]), select, textarea { min-height: 2.65rem; border-radius: .55rem; padding-inline: .75rem; }
+.card button, .site-header button { border-radius: .55rem; min-height: 2.65rem; }
+.profile-fields, .share-panel { border-radius: .7rem; padding: .9rem; }
+.result-entry, .history-entry {
+  margin-top: .65rem; padding: .68rem .85rem;
+  border: 1px solid var(--line); border-radius: .7rem; background: #f5f7ed;
+}
+.result-entry h3 { margin: 0 0 .3rem; }
+footer { padding-top: .65rem; border-top: 1px solid var(--line); }
+@media (max-width: 440px) {
+  .site-header { min-height: 66px; gap: .5rem; }
+  .site-header nav { flex-wrap: nowrap; }
+  .site-header button { min-width: 0; padding-inline: .5rem; }
+}
