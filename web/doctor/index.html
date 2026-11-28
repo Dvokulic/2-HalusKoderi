@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="workspace">Lekárska konzola</title>
+  <link rel="icon" href="../shared/logo.svg">
+  <link rel="stylesheet" href="../shared/styles.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="../shared/i18n.js"></script>
+  <script defer src="./report.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="../"><img src="../shared/logo.svg" alt=""><span data-i18n="brand">HalušKóderi</span></a>
+      <nav class="site-nav">
+        <a href="../patient/" data-i18n="patientPortal">Pre pacienta</a>
+        <a href="./" aria-current="page" data-i18n="doctorPortal">Pre lekára</a>
+      </nav>
+      <div data-language-switch></div>
+    </div>
+  </header>
+  <main class="container workspace">
+    <div class="workspace-intro">
+      <p class="eyebrow" data-i18n="workspace">Lekárska konzola</p>
+      <h1 data-i18n="caseTitle">Správa o prípade</h1>
+      <p class="muted" data-i18n="caseIntro">Zadajte kód, ktorý vám pacient zdieľal.</p>
+    </div>
+    <form class="card case-bar" id="case-form">
+      <div class="case-field">
+        <label for="case-code" data-i18n="shareCode">Zdieľací kód</label>
+        <input id="case-code" name="code" data-i18n-placeholder="codePlaceholder" maxlength="128" autocomplete="off" autocapitalize="off" required>
+      </div>
+      <button class="button" id="open-case" data-i18n="openCase">Otvoriť prípad</button>
+      <button class="button button-secondary" id="demo-case" type="button" data-i18n="demoCase">Ukážkový prípad</button>
+    </form>
+    <p class="status" id="case-status" role="status"></p>
+    <form class="card auth" id="auth-form" hidden>
+      <h2 data-i18n="signIn">Prihlásiť sa</h2>
+      <label><span data-i18n="email">E-mail</span><input name="email" type="email" autocomplete="username" required></label>
+      <label><span data-i18n="password">Heslo</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button" data-i18n="signIn">Prihlásiť sa</button>
+    </form>
+    <article id="report" hidden>
+      <p class="notice" id="demo-notice" hidden></p>
+      <aside class="notice urgent" id="urgent-report" hidden></aside>
+      <div class="report-grid">
+        <div class="report-main">
+          <section class="card">
+            <h2 data-i18n="differential">Diferenciálna diagnostika</h2>
+            <p class="muted section-note" data-i18n="differentialHelp"></p>
+            <div id="differential"></div>
+          </section>
+          <section class="card rare-sector">
+            <h2 data-i18n="rareWatch">Zriedkavé možnosti</h2>
+            <p class="muted section-note" data-i18n="rareHelp"></p>
+            <div id="rare-watch"></div>
+          </section>
+          <section class="card">
+            <h2 data-i18n="symptoms">Príznaky a odpovede</h2>
+            <dl id="symptoms" class="answers"></dl>
+          </section>
+          <section class="card">
+            <h2 data-i18n="timeline">Časová os</h2>
+            <ol id="timeline" class="timeline"></ol>
+          </section>
+        </div>
+        <div class="report-aside">
+          <section class="card case-summary">
+            <h2 data-i18n="overview">Prehľad</h2>
+            <dl id="overview" class="answers"></dl>
+            <p id="summary" class="section-note"></p>
+          </section>
+          <section class="card">
+            <h2 data-i18n="missing">Čo ešte zistiť</h2>
+            <ul id="missing" class="report-list"></ul>
+          </section>
+          <section class="card">
+            <h2 data-i18n="findings">Doplniť nález</h2>
+            <p class="muted section-note" data-i18n="findingsHelp"></p>
+            <form class="finding-form" id="finding-form">
+              <label for="finding" data-i18n="finding">Nový nález</label>
+              <textarea id="finding" name="finding" rows="3" maxlength="1000" data-i18n-placeholder="findingPlaceholder" required></textarea>
+              <button class="button" data-i18n="addFinding">Pridať a prepočítať</button>
+            </form>
+            <p class="status" id="finding-status" role="status"></p>
+          </section>
+          <section class="card">
+            <h2 data-i18n="sources">Zdroje</h2>
+            <ul id="sources" class="report-list"></ul>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer class="disclaimer"><p class="container" data-i18n="disclaimer">Edukačný prototyp, nie zdravotnícka pomôcka. Rozhoduje lekár.</p></footer>
+</body>
+</html>

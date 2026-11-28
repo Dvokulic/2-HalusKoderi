@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="product">Virtuálna ambulancia</title>
+  <link rel="icon" href="./shared/logo.svg">
+  <link rel="stylesheet" href="./shared/styles.css">
+  <script defer src="./shared/i18n.js"></script>
+  <style>
+    .landing { padding-block: clamp(2rem, 7vw, 6rem); }
+    .hero { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 2rem; }
+    .hero h1 { margin: .7rem 0 1rem; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.02; letter-spacing: -.055em; }
+    .hero .muted { max-width: 44ch; font-size: 1.12rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.5rem; }
+    .hero-art { display: grid; place-items: center; background: #dcebe0; border-radius: 24px; min-height: 16rem; }
+    .hero-art img { width: min(100%, 26rem); }
+    .landing-detail { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1.4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .landing-detail h2 { margin-top: .35rem; }
+    @media (max-width: 700px) { .hero, .landing-detail { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="./"><img src="./shared/logo.svg" alt=""><span data-i18n="brand">HalušKóderi</span></a>
+      <nav class="site-nav">
+        <a href="./patient/" data-i18n="patientPortal">Pre pacienta</a>
+        <a href="./doctor/" data-i18n="doctorPortal">Pre lekára</a>
+      </nav>
+      <div data-language-switch></div>
+    </div>
+  </header>
+  <main class="container landing">
+    <section class="hero">
+      <div>
+        <p class="eyebrow" data-i18n="welcome">Virtuálna ambulancia</p>
+        <h1 data-i18n="landingTitle">Od prvého príznaku k lepším otázkam.</h1>
+        <p class="muted" data-i18n="landingIntro">Prejdite rozhovorom o príznakoch a zdieľajte prehľad s lekárom cez kód.</p>
+        <div class="hero-actions">
+          <a class="button" href="./patient/" data-i18n="patientAction">Začať rozhovor</a>
+          <a class="button button-secondary" href="./doctor/" data-i18n="doctorAction">Otvoriť správu</a>
+        </div>
+      </div>
+      <div class="hero-art"><img src="./shared/doctor-avatar.svg" alt=""></div>
+    </section>
+    <section class="landing-detail">
+      <div>
+        <p class="eyebrow" data-i18n="landingDoctor">Pre ambulanciu</p>
+        <h2 data-i18n="landingDoctorTitle">Vysvetlenie za každým odhadom.</h2>
+      </div>
+      <p class="muted" data-i18n="landingDoctorText">V správe sú odpovede pacienta, možné diagnózy, ich zdroje a priestor na doplnenie nálezu.</p>
+    </section>
+  </main>
+  <footer class="disclaimer"><p class="container" data-i18n="disclaimer">Edukačný prototyp, nie zdravotnícka pomôcka. Rozhoduje lekár.</p></footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+.workspace { padding-block: clamp(1.7rem, 5vw, 3.2rem); }
+.workspace-intro h1 { font-size: clamp(2.15rem, 5vw, 3.65rem); letter-spacing: -.055em; margin: .25rem 0 .5rem; }
+.case-bar { display: flex; align-items: end; gap: .7rem; margin-top: 1.3rem; }
+.case-field { flex: 1; min-width: 0; }
+.case-field input { margin-top: .25rem; }
+.case-bar button { flex-shrink: 0; }
+.status { color: var(--muted); font-size: .9rem; }
+.status:not(:empty) { padding-top: .5rem; }
+.status[data-error="true"] { color: #893b28; }
+.auth, #report { margin-top: 1rem; }
+.auth { display: grid; gap: .75rem; max-width: 28rem; }
+.auth input { display: block; margin-top: .25rem; }
+.report-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1rem; }
+.report-main, .report-aside { display: grid; align-content: start; gap: 1rem; min-width: 0; }
+#report > .notice { margin-bottom: .75rem; }
+.urgent { border-color: #d69375; background: #fae7db; color: #782b1d; }
+.report-grid h2 { font-size: 1.22rem; }
+.section-note { margin-top: .45rem; font-size: .91rem; }
+.table-scroll { margin-top: 1rem; overflow-x: auto; }
+.differential-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.differential-table th, .differential-table td { padding: .75rem .55rem; border-bottom: 1px solid var(--line); text-align: left; }
+.differential-table th:first-child, .differential-table td:first-child { padding-left: 0; }
+.differential-table thead th { padding-top: .35rem; color: var(--muted); font-size: .79rem; }
+.differential-table tbody tr:last-child > * { border-bottom: 0; }
+.diagnosis-label { font-weight: 720; }
+.term { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; }
+.metric { min-width: 4.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.metric-track { display: block; width: 100%; height: .32rem; background: #e4ede6; border-radius: 8px; overflow: hidden; }
+.metric-fill { display: block; height: 100%; background: #267765; }
+.metric-match .metric-fill { background: #688451; }
+.why-cell { padding-top: 0 !important; }
+.why-details summary { color: var(--green-dark); cursor: pointer; font-weight: 680; }
+.why-content { padding: .55rem 0 .2rem; }
+.impact-list { list-style: none; margin: 0; padding: 0; }
+.impact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(2rem, .75fr) auto; gap: .45rem; align-items: center; margin-bottom: .34rem; }
+.impact-track { background: #e4ede6; height: .32rem; border-radius: 8px; overflow: hidden; }
+.impact-track > span { display: block; height: 100%; background: #3c8b73; }
+.impact-track > .negative { background: #a96043; }
+.rare-sector { border-top: 3px solid #b79a52; }
+.rare-item { margin-top: .75rem; background: #faf7ec; border: 1px solid #ebdfc2; border-radius: 10px; padding: .8rem; }
+.rare-item h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.rare-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .55rem 0; }
+.rare-metrics dt { color: var(--muted); font-size: .77rem; }
+.rare-metrics dd { margin: 0; }
+.rare-item .why-details { margin-top: .4rem; }
+.case-summary { background: #e5f0e8; }
+.answers { margin: .6rem 0 0; }
+.answer-row { display: flex; justify-content: space-between; gap: .75rem; padding: .48rem 0; border-bottom: 1px solid var(--line); }
+.answer-row dt { min-width: 0; overflow-wrap: anywhere; }
+.answer-row dd { margin: 0; text-align: end; font-weight: 650; overflow-wrap: anywhere; min-width: 0; }
+.report-list, .timeline { margin: .65rem 0 0; padding-inline-start: 1.15rem; overflow-wrap: anywhere; }
+.report-list li + li, .timeline li + li { margin-top: .4rem; }
+.timeline time { display: block; color: var(--muted); font-size: .8rem; }
+.finding-form { display: grid; gap: .45rem; margin-top: .75rem; }
+.finding-form button { justify-self: start; }
+@media (max-width: 790px) { .report-grid { grid-template-columns: 1fr; } }
+@media (max-width: 660px) {
+  .case-bar { display: grid; grid-template-columns: 1fr 1fr; }
+  .case-field { grid-column: 1 / -1; }
+  .case-bar button { padding-inline: .4rem; }
+}
+@media (max-width: 370px) { .case-bar { grid-template-columns: 1fr; } }

@@ -1,0 +1,222 @@
+{
+  "sk": {
+    "result": {
+      "mock": true,
+      "triage": "home",
+      "red_flag": null,
+      "top": [
+        {
+          "id": "influenza",
+          "name": "Chrípka",
+          "probability": 0.72,
+          "match": 0.81,
+          "why": [
+            {
+              "evidence": "fever",
+              "effect": 0.25
+            },
+            {
+              "evidence": "cough",
+              "effect": 0.12
+            }
+          ],
+          "source_url": "https://medlineplus.gov/flu.html",
+          "name_en": "Influenza"
+        },
+        {
+          "id": "urti",
+          "name": "Infekcia horných dýchacích ciest",
+          "probability": 0.18,
+          "match": 0.55,
+          "why": [
+            {
+              "evidence": "cough",
+              "effect": 0.08
+            }
+          ],
+          "source_url": "https://medlineplus.gov/commoncold.html",
+          "name_en": "Upper respiratory tract infection"
+        },
+        {
+          "id": "pneumonia",
+          "name": "Zápal pľúc",
+          "probability": 0.07,
+          "match": 0.6,
+          "why": [
+            {
+              "evidence": "fever",
+              "effect": 0.25
+            }
+          ],
+          "source_url": "https://medlineplus.gov/pneumonia.html",
+          "name_en": "Pneumonia"
+        }
+      ],
+      "rare_watch": [
+        {
+          "id": "sarcoidosis",
+          "name": "Sarkoidóza",
+          "probability": 0.01,
+          "match": 0.42,
+          "why": [
+            {
+              "evidence": "cough",
+              "effect": 0.05
+            }
+          ],
+          "source_url": "https://medlineplus.gov/sarcoidosis.html",
+          "rule_out_by": "RTG hrudníka",
+          "name_en": "Sarcoidosis"
+        }
+      ],
+      "confidence": 0.72,
+      "missing": [
+        "onset"
+      ],
+      "checkback_days": 3,
+      "advice": [
+        "Oddychujte a pite veľa tekutín.",
+        "Pri horúčke paracetamol podľa príbalového letáku."
+      ],
+      "summary": "Najpravdepodobnejšie ide o chrípku. Ak sa do 3 dní nezlepšíte alebo sa stav zhorší, ozvite sa."
+    },
+    "answers": {
+      "fever": true,
+      "cough": true,
+      "chest_pain": false
+    },
+    "evidence_en": {
+      "fever": "Fever",
+      "cough": "Cough",
+      "chest_pain": "Chest pain",
+      "onset": "Symptom onset"
+    },
+    "timeline": [
+      {
+        "evidence_id": "fever",
+        "value": true,
+        "at": "2026-11-28T09:00:00+01:00"
+      },
+      {
+        "evidence_id": "cough",
+        "value": true,
+        "at": "2026-11-28T09:01:00+01:00"
+      },
+      {
+        "evidence_id": "chest_pain",
+        "value": false,
+        "at": "2026-11-28T09:02:00+01:00"
+      }
+    ]
+  },
+  "en": {
+    "result": {
+      "mock": true,
+      "triage": "home",
+      "red_flag": null,
+      "top": [
+        {
+          "id": "influenza",
+          "name": "Influenza",
+          "probability": 0.72,
+          "match": 0.81,
+          "why": [
+            {
+              "evidence": "fever",
+              "effect": 0.25
+            },
+            {
+              "evidence": "cough",
+              "effect": 0.12
+            }
+          ],
+          "source_url": "https://medlineplus.gov/flu.html",
+          "name_en": "Influenza"
+        },
+        {
+          "id": "urti",
+          "name": "Upper respiratory tract infection",
+          "probability": 0.18,
+          "match": 0.55,
+          "why": [
+            {
+              "evidence": "cough",
+              "effect": 0.08
+            }
+          ],
+          "source_url": "https://medlineplus.gov/commoncold.html",
+          "name_en": "Upper respiratory tract infection"
+        },
+        {
+          "id": "pneumonia",
+          "name": "Pneumonia",
+          "probability": 0.07,
+          "match": 0.6,
+          "why": [
+            {
+              "evidence": "fever",
+              "effect": 0.25
+            }
+          ],
+          "source_url": "https://medlineplus.gov/pneumonia.html",
+          "name_en": "Pneumonia"
+        }
+      ],
+      "rare_watch": [
+        {
+          "id": "sarcoidosis",
+          "name": "Sarcoidosis",
+          "probability": 0.01,
+          "match": 0.42,
+          "why": [
+            {
+              "evidence": "cough",
+              "effect": 0.05
+            }
+          ],
+          "source_url": "https://medlineplus.gov/sarcoidosis.html",
+          "rule_out_by": "chest X-ray",
+          "name_en": "Sarcoidosis"
+        }
+      ],
+      "confidence": 0.72,
+      "missing": [
+        "onset"
+      ],
+      "checkback_days": 3,
+      "advice": [
+        "Rest and drink plenty of fluids.",
+        "For fever, paracetamol as directed on the label."
+      ],
+      "summary": "Most likely this is influenza. If you are not better within 3 days or you get worse, check back."
+    },
+    "answers": {
+      "fever": true,
+      "cough": true,
+      "chest_pain": false
+    },
+    "evidence_en": {
+      "fever": "Fever",
+      "cough": "Cough",
+      "chest_pain": "Chest pain",
+      "onset": "Symptom onset"
+    },
+    "timeline": [
+      {
+        "evidence_id": "fever",
+        "value": true,
+        "at": "2026-11-28T09:00:00+01:00"
+      },
+      {
+        "evidence_id": "cough",
+        "value": true,
+        "at": "2026-11-28T09:01:00+01:00"
+      },
+      {
+        "evidence_id": "chest_pain",
+        "value": false,
+        "at": "2026-11-28T09:02:00+01:00"
+      }
+    ]
+  }
+}
