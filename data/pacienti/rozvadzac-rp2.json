@@ -83,7 +83,7 @@
       "prop": "analyzator",
       "cena": 150,
       "popis": "Voltage, currents and their waveform throughout the day",
-      "vysledok": "Voltage THD 3.1 %. Phase current THD 48–62 %! Dominant 3rd harmonic (150 Hz). Phase currents ~40 A, far below the 63 A breaker. The recorder did not measure the neutral conductor.",
+      "vysledok": "Phase current waveforms are strongly distorted – narrow, peaky pulses instead of a clean sine wave. Phase currents ~40 A, well below the 63 A breaker. Voltage stable. The recorder did not measure the neutral conductor.",
       "cas": 45
     },
     {
@@ -175,10 +175,8 @@
     "pricina": "Third-harmonic currents from non-linear loads (LED drivers without PFC, 42 new PCs) add up in the neutral conductor. The neutral current (58 A) exceeds the phase currents and the undersized neutral overheats. The phases are not overloaded.",
     "falosna_stopa": "Overload from heaters because of the cold → bigger breaker (dangerous!)",
     "kluc_slova": [
-      "harmonic",
       "neutral",
-      "THD",
-      "harmonick",
+      "N conductor",
       "nulov",
       "N vodic"
     ],
