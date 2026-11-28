@@ -1,10 +1,9 @@
 const TRANSITIONS_URL = "/static/mapa/prechody.json";
 const PATIENT_ROOM_URL = "/static/mapa/ambulancia.json";
-const PATIENT_ART_URL = "/static/grafika/patients/manifest.json";
 
 async function createFixedRoomGame({ patientId, patient, examinations, openInteraction, chooseRoom, chooseChairAction, isDialogOpen }) {
   const [mapData, patientRoomData, patientArt] = await Promise.all([
-    api(TRANSITIONS_URL), api(PATIENT_ROOM_URL), api(PATIENT_ART_URL).catch(() => null),
+    api(TRANSITIONS_URL), api(PATIENT_ROOM_URL), loadPatientArtwork(),
   ]);
   const readProperties = (object) => Object.fromEntries((object.properties ?? []).map(({ name, value }) => [name, value]));
   const readObjects = (layer) => mapData.layers.find(({ name }) => name === layer).objects
@@ -374,6 +373,7 @@ async function createFixedRoomGame({ patientId, patient, examinations, openInter
   }
 
   return {
+    get roomId() { return currentRoom?.id; },
     get isTransitioning() { return doctorEntering || isTransitioning; },
     interact() {
       if (!player || doctorEntering || isTransitioning || isDialogOpen()) return;

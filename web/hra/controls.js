@@ -10,17 +10,13 @@
   const findings = $("#zapisnik");
   const logTab = $("#medical-log-tab");
   const logCount = $("#medical-log-count");
-  const logDetails = $("#medical-log-details");
   const gameError = $("#game-error");
-  const emptyNotebook = document.createElement("p");
-  emptyNotebook.className = "empty-notebook male";
-  notebook.append(emptyNotebook);
   const findingNotice = document.createElement("p");
   findingNotice.className = "male finding-notice";
   findingNotice.setAttribute("role", "status");
   dialogue.append(findingNotice);
   const roomPicker = document.createElement("dialog");
-  roomPicker.className = "game-dialog room-picker";
+  roomPicker.className = "game-dialog room-picker clinical-panel";
   roomPicker.setAttribute("aria-label", "Where would you like to go?");
   $("#hra").append(roomPicker);
   let roomGame;
@@ -31,19 +27,34 @@
   $("#game-world").hidden = false;
   gameDialog.append(sceneContent, notebook, dialogue);
 
-  const renderTeamRoom = MIESTNOSTI.zasadacka;
-  MIESTNOSTI.zasadacka = () => {
-    const availableFindings = [...S.p.otazky, ...S.p.vysetrenia].filter(({ id }) => S.akcie.includes(id));
-    const options = availableFindings.map(({ id, nazov: title, otazka: question }) =>
-      `<option value="${esc(id)}" ${id === S.selectedFinding ? "selected" : ""}>${esc(title ?? question)}</option>`);
-    return `<label class="finding-picker" for="consultation-finding">Show the doctor a finding
-        <select id="consultation-finding" ${availableFindings.length ? "" : "disabled"}>
-          <option value="">General consultation</option>${options.join("")}
-        </select>
-      </label>${renderTeamRoom()}`;
-  };
+  gameDialog.classList.add("clinical-panel");
+  MIESTNOSTI.ambulancia = () => renderPatientInterview(S.p.pacient, S.caseArtwork, S.p.otazky, S.p.cas_otazka);
+  MIESTNOSTI.zasadacka = () => renderClinicalTeam(S);
   sceneContent.addEventListener("change", (event) => {
     if (event.target.id === "consultation-finding") S.selectedFinding = event.target.value;
+    if (event.target.name === "specialist") S.selectedSpecialist = event.target.value;
+  });
+  sceneContent.addEventListener("input", (event) => {
+    if (event.target.id === "hypoteza") S.hypoteza = event.target.value;
+  });
+  sceneContent.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || isBusy) return;
+    if (button.hasAttribute("data-question")) akcia(button.dataset.question);
+    if (button.hasAttribute("data-free-question")) volnaOtazka();
+    if (button.hasAttribute("data-depth")) {
+      S.selectedDepth = Number(button.dataset.depth);
+      sceneContent.querySelectorAll("[data-depth]").forEach((option) => {
+        option.setAttribute("aria-pressed", String(option === button));
+      });
+      porada(S.selectedSpecialist, S.selectedDepth);
+    }
+  });
+  sceneContent.addEventListener("keydown", (event) => {
+    if (event.target.id === "volna-text" && event.key === "Enter") {
+      event.preventDefault();
+      volnaOtazka();
+    }
   });
 
   const baseApi = api;
@@ -64,7 +75,6 @@
   const appendFinding = pridajNalez;
   pridajNalez = (type, title, text) => {
     appendFinding(type, title, text);
-    findings.append(findings.firstElementChild);
     logCount.textContent = findings.childElementCount;
     findingNotice.textContent = pickCopy(gameCopy.zapisnik?.novy_nalez, "New entry: {nazov}", { nazov: title });
   };
@@ -79,16 +89,19 @@
     const isNotebook = roomId === "zapisnik";
     stationFilter = filter;
     if (!isNotebook) renderRoom(roomId);
-    $("#dialog-heading").textContent = isNotebook ? "Medical log" : filter?.label ?? getRoomName(roomId);
+    const panelTitles = { ambulancia: "Patient interview", zasadacka: "Consult the medical team",
+      diagnoza: "Submit a diagnosis" };
+    $("#dialog-heading").textContent = isNotebook ? "Medical log"
+      : filter?.label ?? panelTitles[roomId] ?? getRoomName(roomId);
     gameDialog.classList.toggle("medical-log-dialog", isNotebook);
     logTab.setAttribute("aria-expanded", String(isNotebook));
-    logDetails.hidden = !isNotebook;
     if (isNotebook) {
       $("#log-patient").textContent = S.p.pacient.meno;
       $("#log-doctor").textContent = S.hrac;
+      $("#log-location").textContent = getRoomName(roomGame.roomId);
+      $("#log-elapsed").textContent = `${S.cas} min`;
       $("#log-reason").textContent = S.p.pacient.uvod;
     }
-    emptyNotebook.textContent = pickCopy(gameCopy.zapisnik?.prazdny, "Your notebook is empty.");
     sceneContent.hidden = isNotebook;
     dialogue.hidden = isNotebook;
     notebook.hidden = !isNotebook;
@@ -97,7 +110,29 @@
 
   const baseRenderRoom = chod;
   function renderRoom(roomId) {
+    const chartOpen = sceneContent.querySelector(".clinical-chart")?.open;
+    const wasAsking = document.activeElement?.id === "volna-text" || document.activeElement?.hasAttribute("data-free-question");
+    const answeredQuestion = document.activeElement?.dataset.question;
     baseRenderRoom(roomId);
+    const replySlot = sceneContent.querySelector("[data-reply-slot]");
+    if (replySlot) replySlot.append(dialogue);
+    else if (dialogue.parentElement !== gameDialog) gameDialog.append(dialogue);
+    if (roomId === "ambulancia") {
+      sceneContent.querySelector(".clinical-chart").open = Boolean(chartOpen);
+      const portrait = sceneContent.querySelector(".clinical-portrait img");
+      if (portrait) {
+        const showFallback = () => {
+          portrait.hidden = true;
+          portrait.nextElementSibling.hidden = false;
+        };
+        if (portrait.complete && !portrait.naturalWidth) showFallback();
+        else portrait.addEventListener("error", showFallback, { once: true });
+      }
+      if (gameDialog.open && (wasAsking || answeredQuestion)) {
+        const nextQuestion = answeredQuestion && sceneContent.querySelector("[data-question]:not(:disabled)");
+        (nextQuestion || $("#volna-text")).focus();
+      }
+    }
     const roomCopy = gameCopy.miestnosti?.[roomId];
     const heading = sceneContent.querySelector("h2");
     if (heading) {
@@ -158,8 +193,11 @@
   const baseStartGame = zacni;
   zacni = serializeAction(async (patientId) => {
     S.selectedFinding = "";
+    S.selectedSpecialist = "diagnostik";
+    S.selectedDepth = null;
     stationFilter = null;
-    await loadGameCopy();
+    const [, art] = await Promise.all([loadGameCopy(), loadPatientArtwork()]);
+    S.caseArtwork = art?.patients?.[patientId];
     await baseStartGame(patientId);
     logCount.textContent = findings.childElementCount;
     roomGame = await createFixedRoomGame({

@@ -133,7 +133,6 @@ td,th{padding:6px 8px;border-bottom:1px solid #2a3a4d;text-align:left}
 }
 .dialog-header h2{margin:0;font-size:1rem}
 .game-dialog .zapisnik{border:0;padding:16px}
-.game-dialog .zapisnik h3{display:none}
 .medical-log-tab{
   position:absolute;z-index:1;right:clamp(8px,3vw,36px);bottom:34px;
   min-width:156px;padding:12px 18px;
@@ -144,21 +143,7 @@ td,th{padding:6px 8px;border-bottom:1px solid #2a3a4d;text-align:left}
 .medical-log-tab:hover{background-color:transparent;filter:brightness(1.18);transform:none}
 .medical-log-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .medical-log-count{min-width:1.4em;padding:2px 4px;border-radius:4px;background:#071d29;text-align:center}
-.medical-log-dialog .zapisnik{
-  background:repeating-linear-gradient(#f3efdc 0 27px,#d7ded1 27px 28px);
-  color:#243b37;min-height:160px
-}
-.medical-log-details{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:0 0 12px}
-.medical-log-details div:last-child{grid-column:1/-1}
-.medical-log-details dt{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.medical-log-details dd{margin:2px 0 0;overflow-wrap:break-word}
-.medical-log-dialog .zapisnik .nalez{background:#fffcf0;color:#243b37}
-.medical-log-dialog .empty-notebook{color:#506a63}
-.zapisnik:has(.nalez) .empty-notebook,.finding-notice:empty{display:none}
+.finding-notice:empty{display:none}
 .finding-notice{margin:8px 0 0}
 .game-note{font-size:.88em;color:var(--muted)}
-.finding-picker{display:grid;gap:6px;margin-top:16px}
-.finding-picker select{
-  padding:8px;color:var(--text);background:#0b121a;border:1px solid #456779;border-radius:8px
-}
 #game-error{position:fixed;inset:auto 16px 12px;margin:0;padding:12px;background:#401e27;color:#fff}

@@ -107,10 +107,20 @@ function mozemKonat() {
 
 // ------------------------------------------------------------------ Actions
 function pridajNalez(typ, nazov, text) {
-  const d = document.createElement("div");
-  d.className = `nalez ${typ}`;
-  d.innerHTML = `<b>${esc(nazov)}</b>${esc(text)}`;
-  $("#zapisnik").prepend(d);
+  const entry = document.createElement("li");
+  const article = document.createElement("article");
+  const source = document.createElement("p");
+  const title = document.createElement("h4");
+  const finding = document.createElement("p");
+  entry.classList.add("nalez", typ);
+  source.className = "entry-source";
+  source.textContent = { otazka: "Patient interview", vysetrenie: "Examination",
+    archiv: "Archive record", rada: "Team consultation" }[typ] ?? "";
+  title.textContent = nazov;
+  finding.textContent = text;
+  article.append(source, title, finding);
+  entry.append(article);
+  $("#zapisnik").append(entry);
 }
 
 async function akcia(id) {
@@ -240,6 +250,7 @@ function ukazVysledok(v) {
   const ja = v.ty, sup = v.super, opt = v.optimum;
   const porazilAI = v.spravne && (!sup.spravne || ja.body > sup.body);
   $("#vysledok-obsah").innerHTML = `
+    <header class="case-review-heading"><h2>Outcome and evidence</h2></header>
     <div class="verdikt ${v.spravne ? "ok" : "zle"}">${v.spravne ? "✅ Correct diagnosis!" : "❌ Incorrect diagnosis."}</div>
     ${porazilAI ? `<div class="verdikt ok">🏆 You beat St. Moriarty’s Hospital!</div>` : ""}
     <p class="male">${esc(v.komentar)}</p>

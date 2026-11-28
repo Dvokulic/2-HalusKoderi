@@ -6,6 +6,8 @@
 <title>HalušKóderi Hospital – Dr. House</title>
 <meta name="application-name" content="Nemocnica HalušKóderi">
 <link rel="stylesheet" href="/static/styl.css">
+<link rel="stylesheet" href="/static/grafika/ui/visit-log.css">
+<link rel="stylesheet" href="/static/hra/clinical.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏥</text></svg>">
 </head>
 <body>
@@ -63,19 +65,24 @@
 
   <main id="scena" class="scena"></main>
 
-  <aside class="zapisnik">
-    <h3>📓 Notebook</h3>
-    <dl id="medical-log-details" class="medical-log-details" hidden>
+  <aside class="zapisnik visit-log">
+    <header class="visit-heading"><p>HalušKóderi Hospital</p><h2>Doctor’s Visit Log</h2></header>
+    <dl id="medical-log-details" class="visit-fields">
       <div><dt>Patient</dt><dd id="log-patient"></dd></div>
       <div><dt>Doctor</dt><dd id="log-doctor"></dd></div>
-      <div><dt>Reason for visit</dt><dd id="log-reason"></dd></div>
+      <div><dt>Location</dt><dd id="log-location"></dd></div>
+      <div><dt>Elapsed time</dt><dd id="log-elapsed"></dd></div>
+      <div class="wide"><dt>Reason for visit</dt><dd id="log-reason"></dd></div>
     </dl>
-    <div id="zapisnik"></div>
+    <section class="visit-section" aria-labelledby="recorded-findings">
+      <h3 id="recorded-findings">Recorded findings</h3>
+      <ol id="zapisnik" class="visit-entries"></ol>
+    </section>
   </aside>
 
   <footer class="dialog">
     <div id="dialog-kto" class="dialog-kto"></div>
-    <div id="dialog-text" class="dialog-text"></div>
+    <div id="dialog-text" class="dialog-text" aria-live="polite"></div>
   </footer>
 </section>
 
@@ -94,6 +101,7 @@
 <script src="/static/hra.js"></script>
 <script src="/static/lib/phaser.min.js"></script>
 <script src="/static/hra/copy.js"></script>
+<script src="/static/hra/clinical.js"></script>
 <script src="/static/hra/rooms.js"></script>
 <script src="/static/hra/controls.js"></script>
 </body>
