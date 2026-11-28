@@ -146,19 +146,34 @@ function disease(item) {
     )).join("")}</ul></details>` : ""}</article>`;
 }
 
+function renderUncertainty() {
+  const levels = { high: "confidenceHigh", medium: "confidenceMedium", low: "confidenceLow" };
+  const level = Object.hasOwn(levels, result.confidence_level) ? t(levels[result.confidence_level]) : "";
+  if (!level && !result.no_confident_match) return "";
+  return `<section>
+    ${level ? `<h2>${escape(t("confidence"))}</h2><p>${escape(level)}</p>` : ""}
+    ${result.no_confident_match ? `<p>${escape(t("noConfidentMatch"))}</p>` : ""}
+  </section>`;
+}
+
 function renderResult() {
   const urgent = result.red_flag || result.triage === "112" || result.triage === "emergency";
   const [top, ...others] = result.top ?? [];
   const rareWatch = result.rare_watch ?? [];
+  const refinement = (result.refine_by ?? []).filter((item) => item.question?.trim());
   return `<h1>${escape(t("result"))}</h1>
     ${result.mock ? `<p class="muted">${escape(t("mock"))}</p>` : ""}
     <section class="question ${urgent ? "urgent" : ""}" ${urgent ? 'role="status"' : ""}>
       <h2>${escape(t("nextStep"))}</h2><strong>${escape(t(`triage_${result.triage}`))}</strong>
       <p>${escape(result.red_flag ?? result.summary)}</p>${sourceLink(result.source_url ?? top?.source_url)}
     </section>
+    ${urgent ? "" : renderUncertainty()}
     ${!urgent && top ? `<section><h2>${escape(t("likely"))}</h2>${disease(top)}</section>` : ""}
     ${!urgent && others.length ? `<section><h2>${escape(t("more"))}</h2>${others.map(disease).join("")}</section>` : ""}
     ${!urgent && rareWatch.length ? `<section><h2>${escape(t("ruleOut"))}</h2>${rareWatch.map(disease).join("")}</section>` : ""}
+    ${!urgent && refinement.length ? `<section><h2>${escape(t("refineResult"))}</h2><ul>${refinement.map((item) => (
+      `<li>${escape(item.question)}</li>`
+    )).join("")}</ul></section>` : ""}
     ${!urgent && result.checkback_days ? `<p>${escape(t("checkBack", { days: result.checkback_days }))}</p>` : ""}
     <div class="actions">${button("share", "share")}${button("home", "back", true)}</div>
     ${shareCode ? renderShare() : ""}
