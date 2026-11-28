@@ -18,6 +18,7 @@ LANGS = ("sk", "en")
 MAX_QUESTIONS = 20
 CONFIDENCE_STOP = 0.8
 DEFAULT_CHECKBACK_DAYS = 3
+NO_MATCH_THRESHOLD = 0.3  # best disease's match (symptom fit alone) below this -> "nothing fits well" (principle 5)
 
 _llm = None
 
@@ -249,16 +250,19 @@ def result(state: dict) -> dict:
     triage = _worst_triage(triggered) or top_disease.get("triage_default", "home")
 
     unanswered = _askable(model, answers)
-    missing = sorted(
-        unanswered,
-        key=lambda e: bayes.expected_info_gain(probability, probability_scores, diseases, likelihoods, e),
-        reverse=True,
-    )[:3]
+    gains = [(e, bayes.expected_info_gain(probability, probability_scores, diseases, likelihoods, e))
+             for e in unanswered]
+    gains.sort(key=lambda pair: pair[1], reverse=True)
+    top_gains = gains[:3]
 
     checkback_days = max(1, min(7, top_disease.get("checkback_days", DEFAULT_CHECKBACK_DAYS)))
     advice = top_disease.get(f"advice_{lang}") or top_disease.get("advice_en", [])
     confidence = round(probability[top_disease["id"]], 4)
     confidence_pct = min(99, round(confidence * 100))  # CLAUDE.md: never say "100 %"
+    confidence_level = "high" if confidence >= CONFIDENCE_STOP else ("medium" if confidence >= 0.4 else "low")
+    # "nothing fits well" uses match (symptom fit alone), not probability - principle 5: this never hides
+    # the differential, it's just an honest flag alongside the (still fully populated) top/advice/summary.
+    no_confident_match = max(match.values(), default=0.0) < NO_MATCH_THRESHOLD
 
     summary_templates = {
         "sk": f"Najpravdepodobnejšie ide o {_t(top_disease, 'name', 'sk')} ({confidence_pct} % istota). "
@@ -273,8 +277,12 @@ def result(state: dict) -> dict:
         "top": top,
         "rare_watch": rare_watch,
         "confidence": confidence,
-        "missing": [e["id"] for e in missing],
+        "confidence_level": confidence_level,
+        "missing": [e["id"] for e, _ in top_gains],
+        "refine_by": [{"id": e["id"], "question": _t(e, "question", lang), "expected_gain": round(gain, 3)}
+                      for e, gain in top_gains],
         "checkback_days": checkback_days,
         "advice": list(advice),
         "summary": summary_templates[lang],
+        "no_confident_match": no_confident_match,
     }

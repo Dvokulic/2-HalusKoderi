@@ -193,6 +193,57 @@ def test_red_flag_condition_matches_a_selected_option_in_a_multi_evidence(monkey
     assert engine.result(s2)["triage"] == "112"  # "chest" is among the selected options
 
 
+def test_confidence_level_and_refine_by_match_missing(monkeypatch):
+    s = engine.new_session({}, "en")
+    r = engine.result(s)
+    assert r["confidence_level"] in ("high", "medium", "low")
+    assert [item["id"] for item in r["refine_by"]] == r["missing"]
+    for item in r["refine_by"]:
+        assert item["question"] and isinstance(item["expected_gain"], float)
+
+
+def test_confidence_level_thresholds(monkeypatch):
+    # 3 diseases (not 2!) so the top disease's probability can actually land below 0.5 - with
+    # only 2, the winner is mathematically always >= 0.5 and "low" would be unreachable.
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "triage_default": "home",
+               "checkback_days": 3, "advice_en": ["a"], "advice_sk": ["a"], "source_url": "https://example.com"}
+
+    def model_with_priors(priors: list[float]) -> ModelData:
+        diseases = [{**disease, "id": f"d{i}", "prior": p} for i, p in enumerate(priors)]
+        return ModelData(diseases=diseases, evidences=[], likelihoods={d["id"]: {} for d in diseases},
+                          red_flags=[], source="fallback")
+
+    monkeypatch.setattr(engine, "load_model", lambda: model_with_priors([0.9, 0.05, 0.05]))
+    assert engine.result(engine.new_session({}, "en"))["confidence_level"] == "high"
+    monkeypatch.setattr(engine, "load_model", lambda: model_with_priors([0.6, 0.2, 0.2]))
+    assert engine.result(engine.new_session({}, "en"))["confidence_level"] == "medium"
+    monkeypatch.setattr(engine, "load_model", lambda: model_with_priors([0.34, 0.33, 0.33]))
+    assert engine.result(engine.new_session({}, "en"))["confidence_level"] == "low"
+
+
+def test_no_confident_match_never_hides_the_result(monkeypatch):
+    # 5 diseases, all equally (un)informative for the evidence - the best match is capped at
+    # 1/5 = 0.2, well below the "nothing fits well" threshold - but the differential, advice and
+    # summary must still be fully populated (PLAN.md principle 5).
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "triage_default": "home",
+               "checkback_days": 3, "advice_en": ["rest"], "advice_sk": ["odpocinok"],
+               "source_url": "https://example.com"}
+    diseases = [{**disease, "id": f"d{i}", "prior": 0.2} for i in range(5)]
+    model = ModelData(
+        diseases=diseases,
+        evidences=[{"id": "e", "type": "binary", "options": []}],
+        likelihoods={d["id"]: {"e": 0.5} for d in diseases},
+        red_flags=[],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    s = engine.answer(engine.new_session({}, "en"), "e", True)
+    r = engine.result(s)
+    assert r["no_confident_match"] is True
+    assert r["top"] and r["advice"] and r["summary"]
+    assert r["triage"] == "home"  # low match alone never raises triage (principle 6)
+
+
 def test_more_answers_increase_confidence_towards_stopping():
     s = engine.new_session({}, "en")
     r0 = engine.result(s)
