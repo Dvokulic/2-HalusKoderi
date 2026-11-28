@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hospital interface preview</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <main class="preview">
+    <header class="topline">
+      <h1>Consulting room</h1>
+      <p>Interface preview</p>
+    </header>
+    <div class="playfield">
+      <header class="case-strip" aria-label="Example case status">
+        <div class="doctor-badge">
+          <span class="medical-mark" aria-hidden="true">+</span>
+          <div><span class="overline">On duty</span><strong>Dr. Morgan</strong></div>
+        </div>
+        <dl class="case-stats">
+          <div><dt>Moves</dt><dd>04</dd></div>
+          <div><dt>Spent</dt><dd>€40</dd></div>
+          <div><dt>Consults</dt><dd>01</dd></div>
+          <div class="clock"><dt>Time elapsed</dt><dd>38 <small>/ 120 min</small></dd><progress value="38" max="120" aria-label="Time elapsed"></progress></div>
+        </dl>
+        <div class="rival">
+          <span class="overline">St. Moriarty’s Hospital</span>
+          <strong>Reviewing the chart</strong>
+          <div><progress value="32" max="100" aria-label="Rival progress"></progress><span>32%</span></div>
+        </div>
+      </header>
+
+      <div class="room-art">
+        <img src="../ambulancia/nahlad.svg" alt="Illustrated consulting room with two chairs facing one another">
+      </div>
+
+      <details class="conversation" open>
+        <summary><span class="speaker-mark" aria-hidden="true">P</span><span><small>Patient</small><strong>Jana</strong></span><span class="minimise" aria-hidden="true"></span></summary>
+        <div class="conversation-body">
+          <p class="patient-line">“The headaches are worse in the morning. By lunchtime I usually feel a bit better.”</p>
+          <p class="field-label">Ask a question</p>
+          <ul class="question-list" aria-label="Example questions">
+            <li>When did it start?</li>
+            <li>Does it get better when you leave home?</li>
+          </ul>
+          <div class="custom-question"><span>Ask in your own words…</span><span class="ask">Ask</span></div>
+        </div>
+      </details>
+
+      <details class="notebook">
+        <summary><span class="book-icon" aria-hidden="true"></span>Notebook <span class="note-count" aria-label="2 findings">2</span></summary>
+        <aside class="notebook-paper" aria-label="Example notebook">
+          <header><div><p class="overline">Jana · Case notes</p><h2>Findings</h2></div><span class="paper-counter">02</span></header>
+          <article>
+            <p class="note-type">Patient interview</p>
+            <h3>Symptoms are worse at home</h3>
+            <p>Headaches are strongest in the morning and ease after leaving the house.</p>
+          </article>
+          <article>
+            <p class="note-type">Patient chart</p>
+            <h3>No recent medication changes</h3>
+            <p>The patient reports taking the same medication as last month.</p>
+          </article>
+        </aside>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
