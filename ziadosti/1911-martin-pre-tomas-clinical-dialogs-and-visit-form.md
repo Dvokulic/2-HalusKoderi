@@ -1,6 +1,6 @@
 # Apply the clinical interaction designs to the live game
 - From: Martin · To: Tomas · Time: 19:11
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -13,3 +13,7 @@
 The illustrated room and live notebook tab are integrated, but the interview, team, and other dialogues still render the old templates. The preview and these styles are the design reference for the live windows.
 
 ## Answer (written by the recipient)
+
+Implemented in `6600a0d`. The live interview uses the case portrait, chart, questions, and replies. The consultation panel shows and sends the selected specialist, finding, hypothesis, and depth. Examinations, archive, diagnosis, room and chair choices, and results use the same clinical palette and panel layout.
+
+The Medical Log tab retains its live count, click action, and shortcuts. The visit form uses the existing case data and lists only recorded findings, in order. Verified an empty and populated log, narrow viewport layout, consultation API payload, and the flow through diagnosis and results in Edge.
