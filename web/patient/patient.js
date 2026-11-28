@@ -1,4 +1,5 @@
 import { loadSharedCopy, translate } from "./patient-copy.js";
+import { qrcode } from "./vendor/qrcode.mjs";
 
 const app = document.querySelector("#app");
 const notice = document.querySelector("#notice");
@@ -145,11 +146,40 @@ function renderResult() {
     ${!urgent && others.length ? `<section><h2>${escape(t("ruleOut"))}</h2>${others.map(disease).join("")}</section>` : ""}
     ${!urgent && result.checkback_days ? `<p>${escape(t("checkBack", { days: result.checkback_days }))}</p>` : ""}
     <div class="actions">${button("share", "share")}${button("home", "back", true)}</div>
-    ${shareCode ? `<p class="question" aria-live="polite">${escape(t("shareCode"))}: <strong>${escape(shareCode)}</strong></p>` : ""}
+    ${shareCode ? renderShare() : ""}
     ${!urgent ? `<details><summary>${escape(t("changed"))}</summary><form data-form="change">
       <label>${escape(t("describeChange"))}<textarea name="text" required maxlength="2000"></textarea></label>
       <button type="submit">${escape(t("save"))}</button>
     </form></details>` : ""}`;
+}
+
+function renderShare() {
+  const url = new URL("/doctor/", location.origin);
+  url.searchParams.set("code", shareCode);
+  url.searchParams.set("lang", lang);
+  const qr = qrcode(0, "M");
+  qr.addData(url.href);
+  qr.make();
+  const svg = encodeURIComponent(qr.createSvgTag(5, 20));
+  return `<section class="share-panel">
+    <div>
+      <h2>${escape(t("shareCode"))}</h2>
+      <strong class="share-code">${escape(shareCode)}</strong>
+      <a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer">${escape(t("shareLink"))}</a>
+    </div>
+    <img src="data:image/svg+xml,${svg}" alt="" width="185" height="185">
+  </section>`;
+}
+
+function renderDoctorFindings(entry) {
+  const findings = entry.timeline.filter(({ kind }) => kind === "finding");
+  if (!findings.length) return "";
+  return `<details><summary>${escape(t("doctorFindings"))} (${findings.length})</summary>
+    <ul>${findings.map((finding) => {
+      const value = Array.isArray(finding.value) ? finding.value.join(", ") : finding.value;
+      const description = finding.text ?? [finding.evidence_id, value].filter((part) => part != null).join(": ");
+      return `<li>${escape(description)}</li>`;
+    }).join("")}</ul></details>`;
 }
 
 function renderHistory() {
@@ -158,6 +188,7 @@ function renderHistory() {
       <p>${escape(t(entry.progress.done ? "result" : "incomplete"))} · ${escape(t("date"))}:
       ${escape(new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" })
         .format(new Date(entry.updated_at.replace(" ", "T") + "Z")))}</p>
+      ${renderDoctorFindings(entry)}
       <button type="button" data-case="${index}">${escape(t("openCase"))}</button></article>`).join("")
     : `<p>${escape(t("noHistory"))}</p>`}
     ${button("home", "back", true)}`;
