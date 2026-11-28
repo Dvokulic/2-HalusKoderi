@@ -1,6 +1,8 @@
 # 🏥 Nemocnica HalušKóderi: návrh hry
 
 > Živý dokument. Upravujte ho, keď sa niečo zmení. **✅ = už je v hre**, **🔲 = nápad / treba spraviť.**
+>
+> 🎨 **Vzhľad a ovládanie v štýle Polda (scény, hotspoty, inventár) plánujeme v [`POLDA.md`](POLDA.md).**
 
 ## Jednou vetou
 Point-and-click hra v štýle Poldu: si doktor v nemocnici, kde sa lieči **čokoľvek** (ľudia, servery,

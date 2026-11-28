@@ -3,6 +3,10 @@
 Repozitár: `2-HalusKoderi` · Devpost submission: `2 - HalušKóderi`
 Čo staviame: **[`HRA.md`](HRA.md)** (návrh hry) · technika: **[`PLAN.md`](PLAN.md)**
 
+> ⚠️ **Plánujeme prechod na štýl Polda** s novým rozdelením úloh: A = AI a backend, B = obsah a humor,
+> C = scénový engine, D = grafika. Pozri **[`POLDA.md`](POLDA.md)**. Platí, keď sa tím dohodne.
+> Dovtedy platí rozdelenie nižšie.
+
 ## Princíp
 ```
                  GitHub repo, vetva main ← jediný zdroj pravdy
