@@ -1,0 +1,32 @@
+{
+  "optimalny_postup": [
+    "cohb"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "otazka",
+      "id": "mimo_domu",
+      "popis": "Súper sa pýta pacientky, či bola niekde preč z domu a ako jej tam bolo.",
+      "istota": 0.35
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "cohb",
+      "popis": "Súper vyšetruje podiel karboxyhemoglobínu v krvi.",
+      "istota": 0.7
+    },
+    {
+      "akcia": "otazka",
+      "id": "ostatni",
+      "popis": "Súper sa pýta, či má doma niekto podobné ťažkosti.",
+      "istota": 0.85
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Chronická otrava oxidom uhoľnatým (CO) pri opakovanej expozícii v domácnosti, pravdepodobne z chybného plynového kúrenia/ohrievača vody alebo iného spaľovacieho zariadenia. COHb 14 % u nefajčiarky, ústup ťažkostí mimo domu a podobné príznaky u priateľa aj mačky to potvrdzujú.",
+      "spravne": true,
+      "istota": 1.0,
+      "popis": "Súper stanovuje diagnózu"
+    }
+  ]
+}

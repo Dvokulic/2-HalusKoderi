@@ -1,0 +1,32 @@
+{
+  "optimalny_postup": [
+    "smart"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "archiv",
+      "id": "cron",
+      "popis": "Súper kontroluje zoznam plánovaných nočných a ranných úloh.",
+      "istota": 0.15
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "io_metriky",
+      "popis": "Súper robí diskové IO metriky za týždeň.",
+      "istota": 0.6
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "smart",
+      "popis": "Súper spustí SMART sken všetkých diskov v RAID poli.",
+      "istota": 0.62
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Degradácia disku sdc v RAID 10: rastúce realokované sektory (0 → 1 842) a čakajúce sektory (112) spôsobujú opakované čítania/retry a vysoký IO wait. Nočný pg_dump sa preto naťahuje z 35 minút na 4–6 hodín a do rannej špičky zostáva diskové pole vyťažené; latencia čítania stúpa na 40–120 ms. RAID síce hlási OPTIMAL, ale výkon je degradovaný. Nasadenie verzie 4.12 je pravdepodobne časová zhoda, nie príčina.",
+      "spravne": true,
+      "istota": 1.0,
+      "popis": "Súper stanovuje diagnózu"
+    }
+  ]
+}

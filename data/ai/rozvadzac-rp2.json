@@ -1,0 +1,32 @@
+{
+  "optimalny_postup": [
+    "harmonicke"
+  ],
+  "superova_cesta": [
+    {
+      "akcia": "otazka",
+      "id": "kde_bolest",
+      "popis": "Súper sa pýta rozvádzača, kde presne ho to pečie.",
+      "istota": 0.15
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "termovizia",
+      "popis": "Súper robí termovíziu rozvádzača.",
+      "istota": 0.15
+    },
+    {
+      "akcia": "vysetrenie",
+      "id": "harmonicke",
+      "popis": "Súper pripája analyzátor kvality siete na celodenný záznam prúdov a napätí vrátane neutrálneho vodiča.",
+      "istota": 0.6
+    },
+    {
+      "akcia": "diagnoza",
+      "text": "Harmonické preťaženie nulového vodiča: nelineárne záťaže generujú dominantne 3. harmonickú (150 Hz), ktorej prúdy sa v N vodiči sčítajú. N prívod má len 10 mm² oproti 16 mm² fázam, preto sa prípojnica N prehrieva na 78 °C, poškodzuje izoláciu a spôsobuje teplotné namáhanie/výpadky. Nejde o jednoduché preťaženie fáz ani o riešenie výmenou ističa na 80 A.",
+      "spravne": true,
+      "istota": 1.0,
+      "popis": "Súper stanovuje diagnózu"
+    }
+  ]
+}

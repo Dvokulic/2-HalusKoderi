@@ -1,7 +1,7 @@
 # Devpost – 2 - HalušKóderi
 
-> Pracovná verzia pre prvý submit (17:00). Čísla v sekcii „Results“ sú zatiaľ z MOCK režimu
-> (ručne zadané cesty súpera, nie živé AI). Po napojení na Perun ich nahradiť výstupom `python -m hra.eval`.
+> Pracovná verzia pre prvý submit (17:00). Čísla v sekcii „Results“ sú z živého evalu na Perune
+> (`python -m hra.eval --behy 3`, 3 pacienti × 3 behy), nie z mocku.
 
 Repo: https://github.com/Dvokulic/2-HalusKoderi
 
@@ -41,11 +41,9 @@ answers that can be lies, and paid tests (money + time), some of which are false
 | Metric | Value |
 |---|---|
 | Patients (domains) | 3 (human, server, switchboard) |
-| AI rival correct | 3/3 *(mock, scripted paths)* |
-| Average steps AI vs. optimum | 5.0 vs. 3.0 |
-| False leads taken by AI | 5 in total (2 + 1 + 2) |
-
-*To be replaced with the live Perun eval.*
+| AI rival correct | 9/9 (100 %) *(live Perun eval, 3 runs)* |
+| Average steps AI vs. optimum | 3.3 vs. 1.0 |
+| False leads taken by AI | 1 in total (out of 9 runs) |
 
 ### What's next
 More patients and domains, the full 2D hospital, and the AI rival and optimum generated live by models on Perun.
@@ -85,11 +83,9 @@ ktorý tlačí na zrejmú, no zlú diagnózu, odpovede, ktoré môžu byť klams
 | Metrika | Hodnota |
 |---|---|
 | Pacienti (domény) | 3 (človek, server, rozvádzač) |
-| AI súper správne | 3/3 *(mock, ručne zadané cesty)* |
-| Priemer krokov AI vs. optimum | 5,0 vs. 3,0 |
-| Falošné stopy, na ktoré AI naletela | spolu 5 (2 + 1 + 2) |
-
-*Nahradiť živým evalom na Perune.*
+| AI súper správne | 9/9 (100 %) *(živý eval na Perune, 3 behy)* |
+| Priemer krokov AI vs. optimum | 3,3 vs. 1,0 |
+| Falošné stopy, na ktoré AI naletela | spolu 1 (z 9 behov) |
 
 ### Čo ďalej
 Viac pacientov a domén, celá 2D nemocnica a súper aj optimum generované naživo modelmi na Perune.
