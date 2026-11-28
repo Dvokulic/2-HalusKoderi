@@ -1,0 +1,47 @@
+# Požiadavky od Patrika (rola B) pre ostatných
+
+Patrik doplnil do pacientov a textov nové veci. Aby sa ukázali v hre, treba pár zmien
+v súboroch ostatných. Keď niečo spravíš, zaškrtni to (`[x]`) alebo to napíš Patrikovi.
+
+Nové polia v `data/pacienti/*.json` (všetky tri pacienti ich už majú):
+
+| Pole | Kde | Čo to je |
+|---|---|---|
+| `prop` | v každom vyšetrení | ktorý prístroj alebo skriňa na mape robí vyšetrenie (`termokamera`, `skrina_a`…) |
+| `povaha` | hore, hneď za `pacient` | 1–2 vety, ako pacient rozpráva (pre prompt AI pacienta) |
+| `nevie` | hore, za `povaha` | zoznam vecí, ktoré pacient nevie (pre prompt AI pacienta) |
+| `sprievod_reakcie` | hore, za `nevie` | `{ "id otázky alebo vyšetrenia": "hláška sprievodu" }`, povie sa hneď po tej akcii |
+
+Nové texty vo `web/texty/hlasky.json`: výzvy [E], názvy prístrojov (`pristroje`), hlášky NPC,
+TV správy, `pacient_nevie` podľa typu pacienta.
+
+---
+
+## Dávid (A – backend a AI)
+- [ ] **`prop` do verejného pohľadu:** `hra/pripady.py`, `verejny_pohlad` – pridať `"prop"` do vyšetrení
+      (`("id", "nazov", "miestnost", "cena", "popis")` → aj `"prop"`). Bez toho engine nevie, ktoré prístroje zasvietiť.
+- [ ] **Reakcia sprievodu v odpovediach:** v `/api/akcia` a `/api/otazka` vrátiť navyše
+      `"sprievod": p.get("sprievod_reakcie", {}).get(id)` (môže byť `null`). Pri `/api/otazka` podľa `otazka_id`.
+- [ ] **Povaha a „neviem“ v prompte pacienta:** `hra/ai.py`, `_pacient_kontext` – pridať riadky
+      `Povaha: {p["povaha"]}` a `Nevieš: {", ".join(p["nevie"])}` (cez `p.get`, nie každý pacient ich musí mať).
+- [ ] **Mock odpoveď „neviem“:** `hra/ai.py`, posledný `return` v `odpoved_pacienta` – namiesto pevného textu
+      náhodná hláška z `web/texty/hlasky.json` → `pacient_nevie[typ]` (inak `pacient_nevie["iny"]`).
+- [ ] **`TIM.md` – Rozhrania, Pacient:** doplniť nové polia `povaha`, `nevie`, `sprievod_reakcie`
+      a pole `prop` vo vyšetreniach (pravidlo z `CLAUDE.md`: zmena formátu pacienta = úprava `TIM.md`; `TIM.md` mení Dávid).
+- [ ] **Autopilot:** keď Patrik pushne, spustiť `python -m hra.autopilot` (Jana má novú otázku `technika`).
+
+## Tomáš (C – herný engine)
+- [ ] **Aktívne prístroje:** na mape zasvietiť a sprístupniť len objekty, ktorých `ciel` sa rovná `prop`
+      niektorého vyšetrenia aktuálneho pacienta. Ostatné: hláška `vyzvy.neaktivny_pristroj`.
+- [ ] **Výzvy [E]:** texty z `hlasky.json` → `vyzvy` (zástupné znaky `{nazov}` atď.), názov prístroja z `pristroje[prop]`.
+- [ ] **Reakcia sprievodu:** keď odpoveď z API obsahuje `sprievod` (nie `null`), zobraziť ju po odpovedi
+      žltou kurzívou ako doteraz hlášku sprievodu.
+- [ ] **Hlášky NPC a TV:** laborantka, archivár, primár, TV (`tv.<akcia>` so `{popis}` a `{istota}` zo súperovho ťahu),
+      hodiny, stav pacienta – vybrať náhodnú hlášku zo zoznamu.
+
+## Martin (D – grafika a mapa)
+- [ ] **Prístroje na mape:** objekty vo vrstve `interakcie` s `typ: pristroj` (alebo `archiv`) a `ciel` = presne tieto hodnoty:
+  - vyšetrovňa: `laboratorium`, `co_oxymeter`, `ct`, `ekg`, `elektromer`, `termokamera`, `analyzator`,
+    `merac_izolacie`, `monitoring`, `diskovy_monitor`, `smart_sken`, `profiler`
+  - archív: `skrina_a`, `skrina_b`, `skrina_c`
+- [ ] Ak je prístrojov priveľa, povedz Patrikovi – vie ich zlúčiť (napr. viac monitorov ako jeden sprite).

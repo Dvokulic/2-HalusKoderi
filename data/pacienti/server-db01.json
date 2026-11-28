@@ -15,6 +15,21 @@
     ],
     "sprievod": "Vývojár Maťo: „Začalo to v týždni, keď sme nasadili novú verziu 4.12. Treba ju vrátiť späť.“"
   },
+  "povaha": "Unavený korporátny zamestnanec na nočnej zmene. Sťažuje sa na vývojárov a hovorí IT slangom.",
+  "nevie": [
+    "presné čísla a metriky (na to treba monitoring)",
+    "čo s ním admini robili počas sťahovania",
+    "detaily o fyzickom stave svojho hardvéru"
+  ],
+  "sprievod_reakcie": {
+    "zmeny": "Maťo: „Sťahovanie? Veď normálne nabehol. Je to verzia 4.12, vravím.“",
+    "cpu": "Maťo: „CPU v pohode, takže je to určite nejaký pomalý dopyt v novej verzii.“",
+    "alarmy": "Maťo: „Vidíte, žiadne alarmy. Hardvér je v pohode, je to softvér.“",
+    "deploy_log": "Maťo: „V pondelok nasadenie, odvtedy problém. Rollback a hotovo.“",
+    "sql_profil": "Maťo: „Nové SQL je v norme? To bude nejaká chyba merania.“",
+    "cron": "Maťo: „Záloha? Tú nikdy neriešime, to je vec adminov.“",
+    "smart": "Maťo: „Disk? Ja som vývojár, disky nevidím. …Ale tá verzia mi stále nesedí.“"
+  },
   "otazky": [
     {
       "id": "kedy",
@@ -44,6 +59,7 @@
       "id": "deploy_log",
       "nazov": "Deploy log",
       "miestnost": "archiv",
+      "prop": "skrina_a",
       "cena": 10,
       "popis": "Nasadenia za 2 týždne",
       "vysledok": "Po 9:40 v4.12.0 (nový košík, upravené SQL). Ut 14:00 v4.12.1 (texty). Odvtedy nič. Výkonnostné testy v4.12 na stagingu: p95 180 ms.",
@@ -54,6 +70,7 @@
       "id": "navstevnost",
       "nazov": "Graf návštevnosti",
       "miestnost": "vysetrovna",
+      "prop": "monitoring",
       "cena": 30,
       "popis": "Požiadavky za minútu podľa hodín",
       "vysledok": "6:00–8:00: 300–450 req/min (rovnako ako minulý mesiac). Večerná špička 2 100 req/min a latencia vtedy v norme (p95 240 ms).",
@@ -63,6 +80,7 @@
       "id": "io_metriky",
       "nazov": "Diskové metriky (IO)",
       "miestnost": "vysetrovna",
+      "prop": "diskovy_monitor",
       "cena": 60,
       "popis": "IO wait a latencia disku za týždeň",
       "vysledok": "IO wait bežne 2 %, od ~2:10 rastie, ráno až 70 %, po 8:30 klesá. Latencia čítania disku: bežne 1 ms, ráno 40–120 ms.",
@@ -72,6 +90,7 @@
       "id": "cron",
       "nazov": "Plánované úlohy (cron)",
       "miestnost": "archiv",
+      "prop": "skrina_b",
       "cena": 10,
       "popis": "Zoznam nočných úloh",
       "vysledok": "02:00 záloha pg_dump: predtým trvala 35 minút, posledných 6 dní trvá 4–6 hodín! 03:00 rotácia logov. 04:30 prepočet odporúčaní.",
@@ -81,6 +100,7 @@
       "id": "smart",
       "nazov": "SMART sken diskov",
       "miestnost": "vysetrovna",
+      "prop": "smart_sken",
       "cena": 120,
       "popis": "Zdravotný stav každého disku v poli",
       "vysledok": "Disk sdc: realokované sektory 0 → 1 842 (rast od minulej stredy), čakajúce sektory 112. Pole stále hlási OPTIMAL. Upozornenia monitoringu stlmené počas sťahovania rackov.",
@@ -90,6 +110,7 @@
       "id": "sql_profil",
       "nazov": "Profil SQL dopytov",
       "miestnost": "vysetrovna",
+      "prop": "profiler",
       "cena": 90,
       "popis": "Najpomalšie dopyty",
       "vysledok": "Nové SQL na zľavy: 12 ms priemer, v norme. Ráno sú pomalé VŠETKY dopyty rovnako, aj tie staré.",

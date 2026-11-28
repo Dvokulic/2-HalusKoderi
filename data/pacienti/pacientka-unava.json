@@ -15,6 +15,21 @@
     ],
     "sprievod": "Kolegyňa z čakárne: „To je stresom, ona v tej novej práci robí aj nadčasy.“"
   },
+  "povaha": "Unavená a ústretová. Všetko zľahčuje, ospravedlňuje sa a zvaľuje to na prácu. Hovorí krátko.",
+  "nevie": [
+    "ako funguje technika v dome a kto ju naposledy kontroloval",
+    "lekárske pojmy a hodnoty z vyšetrení",
+    "presné dátumy, kedy čo začalo"
+  ],
+  "sprievod_reakcie": {
+    "mimo_domu": "Kolegyňa: „No jasné, u rodičov predsa nerobila nadčasy!“",
+    "byt": "Kolegyňa: „Nové okná sú pekná vec. Ale stres z práce nevyriešia.“",
+    "ostatni": "Kolegyňa: „Mačka je lenivá, lebo je zima. To vie každý.“",
+    "technika": "Kolegyňa: „Vidíte, doma majú všetko v poriadku. Je to tá práca.“",
+    "krv": "Kolegyňa: „Feritín v nižšej norme! Hovorila som: chudokrvnosť a stres.“",
+    "pracovna_karta": "Kolegyňa: „Nadčasy! Čierne na bielom!“",
+    "cohb": "Kolegyňa: „…no, ja som len hovorila, čo som počula.“"
+  },
   "otazky": [
     {
       "id": "kedy",
@@ -41,6 +56,13 @@
       "otazka": "Ako zvládaš stres v práci?",
       "odpoved": "Je to náročné, ale už je to lepšie, nadčasy skončili.",
       "klame": false
+    },
+    {
+      "id": "technika",
+      "otazka": "Je u vás doma všetko technicky v poriadku?",
+      "odpoved": "Jasné, priateľ si na tom zakladá, všetko máme skontrolované. Okná sú nové a kúrenie ide ako hodinky.",
+      "klame": true,
+      "pravda_poznamka": "Kotol má asi 15 rokov a servis si nikto nepamätá (Dotazník o domácnosti v archíve)."
     }
   ],
   "vysetrenia": [
@@ -48,6 +70,7 @@
       "id": "krv",
       "nazov": "Krvný obraz",
       "miestnost": "vysetrovna",
+      "prop": "laboratorium",
       "cena": 40,
       "popis": "Základný krvný obraz a biochémia",
       "vysledok": "Hemoglobín 128 g/l (norma). Feritín 22 µg/l (nižšia norma). Vitamín D 18 ng/ml (znížený). TSH a glykémia v norme.",
@@ -58,6 +81,7 @@
       "id": "cohb",
       "nazov": "Karboxyhemoglobín (COHb)",
       "miestnost": "vysetrovna",
+      "prop": "co_oxymeter",
       "cena": 60,
       "popis": "Podiel hemoglobínu viazaného na oxid uhoľnatý",
       "vysledok": "COHb 14 % (norma nefajčiar < 3 %)! Hodnota zodpovedá opakovanej expozícii oxidu uhoľnatému.",
@@ -67,6 +91,7 @@
       "id": "ct_hlavy",
       "nazov": "CT hlavy",
       "miestnost": "vysetrovna",
+      "prop": "ct",
       "cena": 300,
       "popis": "Zobrazenie mozgu",
       "vysledok": "Bez patologického nálezu.",
@@ -76,6 +101,7 @@
       "id": "ekg",
       "nazov": "EKG",
       "miestnost": "vysetrovna",
+      "prop": "ekg",
       "cena": 50,
       "popis": "Elektrická aktivita srdca",
       "vysledok": "Sínusový rytmus, mierna tachykardia 96/min, inak v norme.",
@@ -85,6 +111,7 @@
       "id": "dotaznik_byt",
       "nazov": "Dotazník o domácnosti",
       "miestnost": "archiv",
+      "prop": "skrina_a",
       "cena": 10,
       "popis": "Bývanie, kúrenie, spotrebiče",
       "vysledok": "Starý dom. Kúrenie: plynový kotol v kúpeľni, cca 15 rokov, servis si nepamätá. Nové tesné plastové okná od októbra. Domáce zviera: mačka.",
@@ -94,6 +121,7 @@
       "id": "pracovna_karta",
       "nazov": "Pracovná anamnéza",
       "miestnost": "archiv",
+      "prop": "skrina_b",
       "cena": 10,
       "popis": "Záznam zo závodnej preventívky",
       "vysledok": "Účtovníčka, prvý mesiac veľa nadčasov, teraz normálny režim. Kancelária vetraná, kolegovia bez ťažkostí.",

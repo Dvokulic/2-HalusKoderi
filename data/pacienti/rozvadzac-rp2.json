@@ -15,6 +15,21 @@
     ],
     "sprievod": "Údržbár Fero: „Je to jasné preťaženie, ľudia si nosia ohrievače. Dajte mu istič 80 A a bude pokoj.“"
   },
+  "povaha": "Starý mrzutý rozvádzač z roku 1998. Hovorí ako skúsený, trochu urazený elektrikár a rád frfle na moderné spotrebiče.",
+  "nevie": [
+    "čo presne je zapojené v zásuvkách na poschodí",
+    "presné prúdy a teploty (to treba zmerať)",
+    "moderné elektrotechnické pojmy, ktoré v roku 1998 nepoznal"
+  ],
+  "sprievod_reakcie": {
+    "kedy": "Fero: „Cez deň sú ľudia v robote a zapínajú ohrievače. Jasné ako facka.“",
+    "zmeny": "Fero: „LED-ky žerú menej ako žiarivky, to vie každý. To nebude ono.“",
+    "ohrievace": "Fero: „No vidíte! Ohrievače. Dajte mu osemdesiatku a ideme domov.“",
+    "odbery": "Fero: „Štyridsať ampér na fázu… no, tak skoro preťaženie. Skoro.“",
+    "termovizia": "Fero: „Teplo je teplo. Preťažený je, preto sa pečie.“",
+    "pocasie": "Fero: „Zima, ohrievače, istič. Hotovo.“",
+    "harmonicke": "Fero: „Harmo… čo? Za mojich čias sme také slová nepoužívali.“"
+  },
   "otazky": [
     {
       "id": "kedy",
@@ -44,6 +59,7 @@
       "id": "odbery",
       "nazov": "Meranie odberov (elektromer)",
       "miestnost": "vysetrovna",
+      "prop": "elektromer",
       "cena": 50,
       "popis": "Prúdy na fázach L1–L3 za posledný mesiac",
       "vysledok": "Istič 3×63 A. Maximá fáz v pracovné dni: L1 38 A, L2 41 A, L3 36 A. Najvyššia hodnota za mesiac: 47 A. Elektromer NEMERIA prúd v nulovom vodiči.",
@@ -54,6 +70,7 @@
       "id": "termovizia",
       "nazov": "Termovízia",
       "miestnost": "vysetrovna",
+      "prop": "termokamera",
       "cena": 120,
       "popis": "Teplotná snímka rozvádzača",
       "vysledok": "Fázové svorky 41–44 °C. Prípojnica N (nulový vodič): 78 °C! PE 27 °C, okolie 23 °C. Najteplejšie miesto je nulový vodič.",
@@ -63,6 +80,7 @@
       "id": "harmonicke",
       "nazov": "Analyzátor kvality siete",
       "miestnost": "vysetrovna",
+      "prop": "analyzator",
       "cena": 150,
       "popis": "Celodenný záznam kvality napätia a prúdu",
       "vysledok": "THD napätia 3,1 %. THD prúdu fáz 48–62 %! Dominantná 3. harmonická (150 Hz). Prúd v N vodiči 58 A pri fázach ~40 A. Prierez N prívodu iba 10 mm² (fázy 16 mm²).",
@@ -72,6 +90,7 @@
       "id": "izolacia",
       "nazov": "Meranie izolačného odporu",
       "miestnost": "vysetrovna",
+      "prop": "merac_izolacie",
       "cena": 80,
       "popis": "Revízne meranie izolácie vodičov",
       "vysledok": "Všetky izolačné odpory > 200 MΩ, v norme.",
@@ -81,6 +100,7 @@
       "id": "dennik_zmien",
       "nazov": "Denník zmien budovy",
       "miestnost": "archiv",
+      "prop": "skrina_a",
       "cena": 10,
       "popis": "Čo sa v budove menilo za 3 mesiace",
       "vysledok": "1. 9. výmena 84 žiariviek za LED panely (zdroje bez PFC). 15. 9. nový nájomca: call centrum, 42 nových PC. 2. 10. oprava výťahu (iný rozvádzač). 20. 10. nové koberce.",
@@ -90,6 +110,7 @@
       "id": "revizia",
       "nazov": "Posledná revízna správa",
       "miestnost": "archiv",
+      "prop": "skrina_b",
       "cena": 10,
       "popis": "Revízia z marca",
       "vysledok": "Bez závad. RP2 dimenzovaný pre pôvodné osvetlenie a 12 PC. N vodič prívodu zmenšeného prierezu (inštalácia 1998).",
@@ -99,6 +120,7 @@
       "id": "pocasie",
       "nazov": "Záznam počasia",
       "miestnost": "archiv",
+      "prop": "skrina_c",
       "cena": 10,
       "popis": "Vonkajšie teploty za mesiac",
       "vysledok": "Teplota klesla z 11 °C na 4 °C. Kúrenie v budove je ústredné (plyn), zapnuté od 5. 10.",

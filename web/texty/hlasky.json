@@ -1,0 +1,208 @@
+{
+  "_info": "Texty pre 2D hru (rola B – Patrik). Zástupné znaky: {meno} = meno pacienta, {nazov} = názov vyšetrenia, {cena} = €, {cas} = minúty, {popis} = popis súperovho ťahu, {istota} = % súpera. Zo zoznamu vyber náhodnú hlášku.",
+
+  "vyzvy": {
+    "pacient": "[E] Porozprávať sa s pacientom",
+    "sprievod": "[E] Vypočuť sprievod",
+    "karta": "[E] Prečítať kartu pacienta",
+    "pristroj": "[E] Vyšetriť: {nazov}",
+    "archiv": "[E] Prehrabať šanóny: {nazov}",
+    "doktor": "[E] Poradiť sa s kolegom",
+    "tabula": "[E] Napísať hypotézu na tabuľu",
+    "primar": "[E] Ísť za primárom so stanovením diagnózy",
+    "tv": "[E] Pozrieť správy",
+    "hodiny": "[E] Koľko mám ešte času?",
+    "nastenka": "[E] Pozrieť rebríček",
+    "npc": "[E] Prihovoriť sa",
+    "neaktivny_pristroj": "Tento prístroj dnes nepotrebuješ."
+  },
+
+  "pristroje": {
+    "laboratorium": "Laboratórium",
+    "co_oxymeter": "CO-oxymeter",
+    "ct": "CT",
+    "ekg": "EKG",
+    "termokamera": "Termokamera",
+    "elektromer": "Elektromer",
+    "analyzator": "Analyzátor kvality siete",
+    "merac_izolacie": "Merač izolačného odporu",
+    "monitoring": "Monitoring návštevnosti",
+    "diskovy_monitor": "Diskový monitor",
+    "smart_sken": "SMART skener",
+    "profiler": "SQL profiler",
+    "skrina_a": "Skriňa A",
+    "skrina_b": "Skriňa B",
+    "skrina_c": "Skriňa C"
+  },
+
+  "laborantka": {
+    "privitanie": [
+      "Dobrý deň, pán doktor. Čo dnes ide pod prístroj? Človek, server, alebo zase rozvádzač?",
+      "Kávu som si už dala, takže môžeme. Čo meriame?",
+      "Len aby ste vedeli, každé vyšetrenie stojí peniaze. Primár to potom počíta na korunu… teda na euro."
+    ],
+    "pred_vysetrenim": [
+      "{nazov}? To bude {cena} € a {cas} minút. Mám spustiť?",
+      "{nazov} zaberie {cas} minút. Pacient zatiaľ nikam neutečie. Asi.",
+      "Za {cena} € vám to spravím. Za {cena} € a úsmev aj rýchlejšie. Žartujem, rovnako rýchlo."
+    ],
+    "po_vysledku": [
+      "Hotovo. Výsledky sú vo vašom zápisníku. Interpretácia je na vás, ja len stláčam gombíky.",
+      "Tu to máte. Ak tomu nerozumiete, kolegovia v zasadačke radi poradia. Za čas, samozrejme.",
+      "Výsledok je vonku. Prístroj nehovorí klamstvá, na rozdiel od niektorých pacientov."
+    ],
+    "vela_vysetreni": [
+      "Pán doktor, robíte vyšetrenia, ako keby ste ich zbierali na kartičky.",
+      "Ešte jedno vyšetrenie a primár nám zatvorí rozpočet.",
+      "Viete, že rozmýšľanie je zadarmo, však?"
+    ],
+    "server": [
+      "Server na lehátku… Za dvadsať rokov praxe som videla všetko. Teraz už naozaj všetko.",
+      "Opatrne s káblami, minule mi tu jeden server zakopol o sieťovku a odvtedy sa urazene nereštartuje."
+    ],
+    "rozvadzac": [
+      "Rozvádzač mi sem nevozte bez údržbára, minule tu vyhodilo poistky na celom poschodí.",
+      "Na rozvádzače mám gumené rukavice. Pre istotu dvoje."
+    ],
+    "clovek": [
+      "Konečne normálny pacient. Teda, aspoň na pohľad.",
+      "Ruky sa umývajú tridsať sekúnd, pán doktor. Nie päť."
+    ]
+  },
+
+  "archivar": {
+    "privitanie": [
+      "Archív. Tu končia všetky papiere, ktoré nikto nečíta. A práve v nich býva pravda.",
+      "Vítajte v mojom kráľovstve šanónov. Lacné, rýchle a nikto sem nechodí. Škoda.",
+      "Hľadáte niečo konkrétne, alebo len utekáte pred primárom?"
+    ],
+    "pred_citanim": [
+      "{nazov}? To mám niekde tu… {cas} minút a {cena} €. Prach je zadarmo.",
+      "Za {cena} € vám to vytiahnem. Najlacnejšia služba v celej nemocnici.",
+      "Dobrá voľba. Drahé prístroje často povedia menej ako jeden starý zápis."
+    ],
+    "po_citani": [
+      "Tu to máte. Čítajte pozorne, ďábol je v poznámkach pod čiarou.",
+      "Zapísal som vám to do zápisníka. Nezabudnite to porovnať s ostatnými papiermi.",
+      "Detektív v zasadačke by z toho mal radosť. Spájať papiere je jeho koníček."
+    ],
+    "nic_nove": [
+      "Toto ste už čítali. Opakovanie je matka múdrosti, ale nie v časovom limite.",
+      "Ten šanón už poznáte. Skúste iný."
+    ]
+  },
+
+  "primar": {
+    "privitanie": [
+      "Tak, kolega. Máte diagnózu, alebo len pocit?",
+      "Pacient čaká, súper nespí a ja tu nebudem večne. Čo to je?",
+      "Diagnóza sa píše raz. Opraviť ju nejde. Ste si istý?"
+    ],
+    "potvrdenie": [
+      "Naozaj chcete podpísať túto diagnózu? Potom už niet cesty späť.",
+      "Dobre si to rozmyslite. Prvé vysvetlenie býva najpohodlnejšie, nie najsprávnejšie."
+    ],
+    "spravne": [
+      "Výborne! Konečne niekto, kto nenaletel na prvý dojem.",
+      "Správne. Pacient vám ďakuje, rozpočet vám ďakuje, a ja… no, aj ja.",
+      "Takto sa robí medicína. A elektrika. A IT. Gratulujem!"
+    ],
+    "zle": [
+      "Vedľa. Pacient sa síce usmieva, ale to je len šok.",
+      "Nie. Naleteli ste presne na to, čo vám všetci od začiatku tlačili do hlavy.",
+      "Zlé. Nabudúce sa menej počúvajte sprievod a viac papiere."
+    ],
+    "porazil_supera": [
+      "🏆 Porazili ste Nemocnicu sv. Moriartyho! Ich riaditeľ práve hádže stoličky.",
+      "Moriarty prehral! Dnes platím obedy. Nie, nepochopili ste ma, platím svoj obed."
+    ],
+    "prehral_so_superom": [
+      "Moriarty bol rýchlejší. Ich AI vraj ani nepotrebuje kávu.",
+      "Súper to mal skôr. Ale vy ste aspoň človek. Väčšinou."
+    ]
+  },
+
+  "tv": {
+    "uvod": [
+      "📺 Dobrý deň, vitajte pri Mimoriadnych správach z Nemocnice sv. Moriartyho.",
+      "📺 Vysielame naživo: konkurenčná nemocnica sa pustila do rovnakého prípadu!"
+    ],
+    "otazka": [
+      "📺 Mimoriadne správy: {popis}. Pacient vraj odpovedá ochotne, ale či pravdivo?",
+      "📺 Zo zákulisia Moriartyho: {popis}. Pozorovatelia hovoria o „premyslenom ťahu“."
+    ],
+    "vysetrenie": [
+      "📺 Mimoriadne správy: {popis}! Účtovníčka Moriartyho omdlieva.",
+      "📺 Práve teraz: {popis}. Súper je na {istota} % hotový.",
+      "📺 Breaking news: {popis}. Experti v štúdiu sa hádajú, či to má zmysel."
+    ],
+    "archiv": [
+      "📺 Nečakaný zvrat: {popis}. Moriarty vraj objavil archív!",
+      "📺 Mimoriadne správy: {popis}. Prach v archíve konkurencie lieta vzduchom."
+    ],
+    "diagnoza": [
+      "📺 Súrne: Nemocnica sv. Moriartyho stanovila diagnózu! Či správne, uvidíme na konci.",
+      "📺 Moriarty podpísal diagnózu. Pán doktor, čas sa kráti!"
+    ],
+    "istota_vysoka": [
+      "📺 Analytici: súper je na {istota} %. Ak chcete vyhrať, pohnite si!",
+      "📺 Súper sa blíži k cieľu ({istota} %). V štúdiu nastalo ticho."
+    ],
+    "reklama": [
+      "📺 Reklama: Istič 80 A – lebo väčšie je vždy lepšie! (Upozornenie: nie je.)",
+      "📺 Reklama: Reštart servera vyrieši všetko. Skoro. Niekedy. Raz to pomohlo.",
+      "📺 Reklama: Na únavu pomáha káva. Na všetko ostatné tiež. Podľa nás."
+    ]
+  },
+
+  "hodiny": {
+    "vela_casu": ["Máš ešte {cas} minút. Pokoj, nikto nehorí. Teda, okrem rozvádzača možno."],
+    "polovica": ["Ešte {cas} minút. Polovica za tebou, čas porozmýšľať."],
+    "malo_casu": ["Už len {cas} minút! Pacient sa začína tváriť nervózne.", "{cas} minút. Primár už netrpezlivo klope perom o stôl."],
+    "koniec": ["Čas vypršal. Primár chce diagnózu hneď teraz."]
+  },
+
+  "nastenka": {
+    "nadpis": "🏆 Rebríček doktorov",
+    "prazdny": "Rebríček je zatiaľ prázdny. Buď prvý, kto porazí Moriartyho!"
+  },
+
+  "pacient_nevie": {
+    "_info": "Odpoveď pacienta, keď sa ho hráč spýta na niečo, čo nevie (mock režim alebo záloha). Kľúč = pacient.typ, inak 'iny'.",
+    "clovek": [
+      "Prepáčte, pán doktor, to naozaj neviem.",
+      "Na to si už nespomínam. Posledné týždne mám v hlave hmlu.",
+      "Tomu nerozumiem, ja predsa nie som doktor."
+    ],
+    "server": [
+      "Na to nemám metriku, pán doktor. Logy mi rotujú.",
+      "404: odpoveď nenájdená. Skúste sa opýtať inak.",
+      "To je mimo môjho scope. Otvorte na to tiket."
+    ],
+    "rozvadzac": [
+      "Neviem, mladý pán. Ja len vediem prúd, nerozmýšľam.",
+      "Za mojich čias sa také otázky nekládli.",
+      "To vám nepoviem. Na to si zavolajte revízneho technika."
+    ],
+    "iny": [
+      "Prepáčte, pán doktor, tomu nerozumiem. Na to si nespomínam.",
+      "To neviem. Skúste to zistiť inak."
+    ]
+  },
+
+  "pacient_stav": {
+    "ok": ["{meno} sa cíti ešte celkom dobre."],
+    "zle": ["{meno}: „Pán doktor, je mi čoraz horšie…“", "{meno} vyzerá bledšie ako na začiatku."],
+    "kriticky": ["😵 {meno}: „Už to dlho nevydržím!“", "😵 {meno} je v kritickom stave. Rýchlo!"]
+  },
+
+  "tim": {
+    "privitanie": [
+      "Vitajte v zasadačke. Poradiť vám vieme, ale každá porada stojí čas aj body.",
+      "Diagnostik, Detektív a Skeptik sú k dispozícii. Káva je, bohužiaľ, nie."
+    ],
+    "diagnostik": ["Diagnostik: „Rozložme si to. Aké sú všetky možnosti, aj tie menej pohodlné?“"],
+    "detektiv": ["Detektív: „Ukážte mi papiere. Pravda je vždy niekde medzi dvoma dokumentmi.“"],
+    "skeptik": ["Skeptik: „Napíšte mi svoju hypotézu. Rád ju rozbijem.“"]
+  }
+}
