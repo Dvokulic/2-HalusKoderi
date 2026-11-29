@@ -67,8 +67,8 @@ class RegistrationPatientProfile(PatientProfile):
 
 class Registration(Credentials):
     password: str = Field(min_length=8, max_length=128)
-    first_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
-    last_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    first_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] | None = None
+    last_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)] | None = None
     role: Role = "patient"
     lang: Language = "sk"
     patient_profile: RegistrationPatientProfile | None = None
@@ -382,8 +382,11 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         if not local or not separator or not domain or "@" in domain or any(c.isspace() for c in email):
             raise HTTPException(422, "Enter a valid email")
         language = lang or body.lang
-        if body.role == "patient" and body.patient_profile is None:
-            raise HTTPException(422, "A patient profile is required for registration")
+        if body.role == "patient":
+            if body.patient_profile is None:
+                raise HTTPException(422, "A patient profile is required for registration")
+            if body.first_name is None or body.last_name is None:
+                raise HTTPException(422, "First and last name are required for patient registration")
         profile = None
         if body.patient_profile is not None:
             if body.role != "patient":

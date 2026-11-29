@@ -14,9 +14,9 @@ from engine import core, mock, model_data
 def register(client, email="patient@example.test", role="patient", lang="sk"):
     body = {
         "email": email, "password": "fictional-demo-password", "role": role, "lang": lang,
-        "first_name": "Test", "last_name": "Patient",
     }
     if role == "patient":
+        body.update(first_name="Test", last_name="Patient")
         body["patient_profile"] = {"age": 30, "sex": "F", "weight_kg": 60}
     response = client.post("/api/register", json=body)
     assert response.status_code == 201
@@ -133,6 +133,9 @@ def test_patient_signup_requires_profile_fields_and_restricts_pregnancy(tmp_path
         body = {"email": "new-patient@example.test", "password": "fictional-demo-password",
                 "first_name": "Test", "last_name": "Patient"}
         complete = {"age": 32, "sex": "F", "weight_kg": 61.5}
+        for field in ("first_name", "last_name"):
+            without_name = {key: value for key, value in body.items() if key != field}
+            assert client.post("/api/register", json={**without_name, "patient_profile": complete}).status_code == 422
         assert client.post("/api/register", json=body).status_code == 422
         for field in complete:
             profile = {key: value for key, value in complete.items() if key != field}
