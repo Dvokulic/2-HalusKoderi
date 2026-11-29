@@ -1,13 +1,7 @@
+@import url("./theme.css");
+
 :root {
   color-scheme: light;
-  --ink: #143b3a;
-  --muted: #476465;
-  --green: #17635f;
-  --green-dark: #104c49;
-  --paper: #fefffc;
-  --background: #edf5f2;
-  --line: #d1e3dc;
-  --tint: #e8f3ef;
   --warning: #7e411f;
   --warning-bg: #f7ebd9;
   --radius: 15px;
@@ -20,11 +14,11 @@ body { margin: 0; color: var(--ink); background: var(--background); }
 [hidden] { display: none !important; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { line-height: 1.2; }
-a { color: var(--green-dark); text-underline-offset: .2em; }
+a { color: var(--primary-dark); text-underline-offset: .2em; }
 button, input, textarea { font: inherit; }
 button, .button { cursor: pointer; }
-:focus-visible { outline: 3px solid #447f71; outline-offset: 3px; }
-input, textarea { width: 100%; border: 1px solid #a9beb1; border-radius: 8px; padding: .7rem .8rem; background: var(--paper); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 3px; }
+input, textarea { width: 100%; border: 1px solid var(--field-border); border-radius: 8px; padding: .7rem .8rem; background: var(--paper); color: var(--ink); }
 textarea { resize: vertical; }
 label { font-weight: 650; }
 button:disabled { cursor: wait; opacity: .7; }
@@ -35,17 +29,17 @@ button:disabled { cursor: wait; opacity: .7; }
 .brand img { width: 38px; height: 38px; }
 .site-nav { display: flex; gap: .9rem; align-items: center; margin-left: auto; }
 .site-nav a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 650; }
-.site-nav a[aria-current="page"] { color: var(--green-dark); text-decoration: underline; }
+.site-nav a[aria-current="page"] { color: var(--primary-dark); background: var(--tint); border-radius: 8px; padding: .45rem .7rem; }
 .language-switch { display: inline-flex; padding: 3px; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--background); }
 .language-switch button { border: 0; border-radius: 6px; background: transparent; color: var(--muted); padding: .25rem .47rem; font-size: .78rem; font-weight: 750; }
-.language-switch button[aria-pressed="true"] { color: #fff; background: var(--green); }
-.button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 9px; background: var(--green); color: #fff; padding: .68rem 1rem; font-weight: 675; text-decoration: none; }
-.button:hover { background: var(--green-dark); }
-.button-secondary { border-color: #a9beb1; color: var(--green-dark); background: var(--paper); }
+.language-switch button[aria-pressed="true"] { color: #fff; background: var(--primary-blue); }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border: 1px solid transparent; border-radius: 10px; background: var(--primary-blue); color: #fff; padding: .68rem 1rem; font-weight: 700; text-decoration: none; }
+.button:hover { background: var(--primary-dark); }
+.button-secondary { border-color: var(--field-border); color: var(--primary-dark); background: var(--paper); }
 .button-secondary:hover { background: var(--tint); }
-.card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); padding: clamp(1rem, 2.2vw, 1.5rem); min-width: 0; }
+.card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); padding: clamp(1rem, 2.2vw, 1.5rem); min-width: 0; box-shadow: var(--panel-shadow); }
 .muted { color: var(--muted); }
-.eyebrow { color: var(--green-dark); font-size: .75rem; font-weight: 750; text-transform: uppercase; letter-spacing: .11em; }
+.eyebrow { color: var(--primary-dark); font-size: .75rem; font-weight: 750; text-transform: uppercase; letter-spacing: .11em; }
 .notice { display: flex; gap: .65rem; align-items: baseline; background: var(--warning-bg); color: var(--warning); border: 1px solid #ebd9bc; border-radius: 9px; padding: .65rem .85rem; font-size: .87rem; }
 .disclaimer { border-top: 1px solid var(--line); padding: 1rem 0; color: var(--muted); font-size: .84rem; }
 .data-credit { margin-top: .35rem; overflow-wrap: anywhere; }

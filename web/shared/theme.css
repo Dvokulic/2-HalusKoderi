@@ -1,0 +1,14 @@
+:root {
+  --ink: #122b49;
+  --muted: #4b627c;
+  --primary-blue: #1453bc;
+  --primary-dark: #103d91;
+  --paper: #ffffff;
+  --background: #f3f7fd;
+  --line: #d3e1f0;
+  --tint: #e8f2ff;
+  --field-border: #a9c0dc;
+  --focus-color: #245fc9;
+  --panel-shadow: 0 12px 32px #244a7810;
+  --display-font: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}

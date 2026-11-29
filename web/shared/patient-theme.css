@@ -1,16 +1,14 @@
+@import url("./theme.css");
+
 :root {
-  --ink: #143b3a;
-  --muted: #476465;
-  --green: #17635f;
-  --paper: #fcfdf9;
-  --line: #c7dcd6;
-  --wash: #e8f3ef;
+  --green: var(--primary-blue);
+  --wash: var(--tint);
 }
-body { min-height: 100vh; background: radial-gradient(ellipse at 15% 0, #d7ece5, transparent 50%), #edf5f2; }
+body { min-height: 100vh; background: radial-gradient(ellipse at 14% 0, #dceaff, transparent 50%), var(--background); }
 .site-header {
   min-height: 72px;
   padding-inline: max(1rem, calc((100% - 1120px) / 2));
-  box-shadow: 0 1px 0 #17635f0e;
+  box-shadow: 0 1px 0 #1453bc12;
 }
 .brand {
   display: inline-flex; align-items: center; gap: .7rem;
@@ -23,15 +21,15 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
 .card {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-top: 5px solid #8cb59e;
+  border-top: 4px solid var(--primary-blue);
   border-radius: 20px;
-  box-shadow: 0 12px 35px #183b350a;
+  box-shadow: var(--panel-shadow);
 }
-.card h1 { font-size: clamp(1.95rem, 5.2vw, 3rem); letter-spacing: -.04em; }
-.card h2 { margin-top: .3rem; }
+.card h1 { font: 780 clamp(2rem, 5.2vw, 3.45rem)/1.04 var(--display-font); letter-spacing: -.052em; }
+.card h2 { font-family: var(--display-font); margin-top: .3rem; }
 .card .question {
-  background: #e3f1ed; border-radius: 7px 17px 17px 7px;
-  border-inline-start-width: 4px; font-size: clamp(1.05rem, 3vw, 1.23rem); font-weight: 650;
+  background: linear-gradient(105deg, var(--tint), #f6faff); border-radius: 9px 17px 17px 9px;
+  border-inline-start-width: 4px; font-size: clamp(1.15rem, 3vw, 1.55rem); font-weight: 750;
 }
 .card .question.urgent { background: #fce8df; }
 .card .action-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
@@ -40,27 +38,31 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
 }
 .card:has(> p.question[aria-live]) > .muted {
   width: fit-content; margin-bottom: .75rem; padding: .27rem .65rem;
-  background: #e5f0ec; color: #285c57; border-radius: 999px; font-size: .82rem; font-weight: 720;
+  background: var(--tint); color: var(--primary-dark); border-radius: 999px; font-size: .82rem; font-weight: 720;
 }
 .card:has(> p.question[aria-live]) > .question {
   padding: clamp(1rem, 3vw, 1.45rem); margin-bottom: 1rem;
 }
 .card:has(> p.question[aria-live]) .action-list > button {
-  min-height: 3rem; background: #f8fcfa; color: #174943; border-color: #96bfb4; font-weight: 700;
+  min-height: 3rem; background: #f8fbff; color: var(--primary-dark); border-color: var(--field-border); font-weight: 700;
 }
-.card:has(> p.question[aria-live]) .action-list > button:hover { background: #d9eee7; border-color: #4c897d; }
-.card:has(> p.question[aria-live]) .action-list > button[data-answer="unknown"] { background: #eaf2ef; }
-.card form[data-form="free-text"] {
+.card:has(> p.question[aria-live]) .action-list > button:hover { background: var(--tint); border-color: var(--primary-blue); }
+.card:has(> p.question[aria-live]) .action-list > button[data-answer="unknown"] { background: #edf3fb; }
+.card form:is([data-form="free-text"], [data-form="option-text"]) {
   margin-top: 1rem; padding: clamp(.8rem, 2.4vw, 1.2rem);
-  border: 1px solid #d1e4de; border-radius: 14px; background: #f2f8f5;
+  border: 1px solid var(--line); border-radius: 14px; background: #f6f9fe;
 }
 .card form[data-form="free-text"] button { justify-self: start; }
+.card form[data-form="new-case"] .profile-fields { background: var(--background); }
+.card form[data-form="new-case"] textarea { min-height: 7rem; }
+button:not(.secondary):hover { background: var(--primary-dark); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--focus-color); }
 input:not([type=checkbox]), select, textarea { min-height: 2.65rem; border-radius: .55rem; padding-inline: .75rem; }
 .card button, .site-header button { border-radius: .55rem; min-height: 2.65rem; }
 .profile-fields, .share-panel { border-radius: .7rem; padding: .9rem; }
 .result-entry, .history-entry {
   margin-top: .65rem; padding: .68rem .85rem;
-  border: 1px solid var(--line); border-radius: .7rem; background: #f5f7ed;
+  border: 1px solid var(--line); border-radius: .7rem; background: #f8fbff;
 }
 .result-entry h3 { margin: 0 0 .3rem; }
 .card[data-mild-result="true"] .result-entry { background: #edf5ef; border-color: #c4dace; }
