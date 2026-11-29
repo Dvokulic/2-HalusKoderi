@@ -1,5 +1,3 @@
-@import url("./page-pull.css");
-
 body { background: radial-gradient(ellipse at 88% 7%, #d4ebe3, transparent 56%), #f3f8f4; }
 .landing { padding-block: clamp(1.55rem, 4vw, 3.3rem); }
 .hero { display: grid; grid-template-columns: 1.14fr 1fr; align-items: center; gap: clamp(1rem, 4vw, 4.5rem); }

@@ -7,9 +7,7 @@
   <link rel="icon" href="./shared/logo.svg">
   <link rel="stylesheet" href="./shared/styles.css">
   <link rel="stylesheet" href="./shared/landing.css">
-  <link rel="preload" href="./shared/page-hand.svg" as="image">
   <script type="module" src="./shared/i18n.js"></script>
-  <script type="module" src="./shared/page-pull.js"></script>
   <script type="module" src="./shared/landing-motion.js"></script>
 </head>
 <body>
@@ -38,7 +36,7 @@
       </div>
     </section>
     <nav class="portal-grid" data-i18n-label="portalNavigation">
-      <a class="portal-card portal-patient" href="./patient/" data-page-pull="left">
+      <a class="portal-card portal-patient" href="./patient/" data-i18n-link>
         <svg class="portal-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6h18a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H13l-6 5v-5H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Zm3 10h3l2-4 3 8 2-4h3"/></svg>
         <div>
           <h2 data-i18n="patientPortal">Pre pacienta</h2>
@@ -47,7 +45,7 @@
         </div>
         <span class="portal-arrow" aria-hidden="true">↗</span>
       </a>
-      <a class="portal-card portal-doctor" href="./doctor/" data-page-pull="right">
+      <a class="portal-card portal-doctor" href="./doctor/" data-i18n-link>
         <svg class="portal-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 6H8a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3M11 4h10v6H11zm0 11h10m-10 5h7"/></svg>
         <div>
           <h2 data-i18n="doctorPortal">Pre lekára</h2>

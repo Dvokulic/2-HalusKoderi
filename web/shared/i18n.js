@@ -183,6 +183,11 @@ const i18n = (function () {
     for (const node of root.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
     for (const node of root.querySelectorAll("[data-i18n-placeholder]")) node.placeholder = t(node.dataset.i18nPlaceholder);
     for (const node of root.querySelectorAll("[data-i18n-label]")) node.setAttribute("aria-label", t(node.dataset.i18nLabel));
+    for (const link of root.querySelectorAll("a[data-i18n-link]")) {
+      const url = new URL(link.href);
+      url.searchParams.set("lang", lang);
+      link.href = url;
+    }
     for (const node of root.querySelectorAll("[data-language-switch] button")) node.setAttribute("aria-pressed", node.value === lang);
   }
 
