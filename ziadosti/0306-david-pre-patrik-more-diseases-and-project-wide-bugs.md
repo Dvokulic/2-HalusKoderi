@@ -1,7 +1,7 @@
 # Two more: project-wide bug sweep, and how many more diseases could we cover
 
 - From: David · To: Patrik · Time: 03:06
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -35,3 +35,28 @@ User's direct ask - wants a real answer on how big the achievable disease covera
 just "however many we happened to wire up tonight".
 
 ## Answer (written by the recipient)
+
+**1. Bug sweep** (read-only review of engine/, app/, web/, data/, eval/; pytest 137 passed): 18 verified findings,
+filed as `ziadosti/0330-patrik-pre-david-bug-sweep-engine.md` (6, incl. single-condition red flags never screened,
+ValueError → HTTP 500 with a real LLM key, emergency summary "check back within 1 days", red-flag source_url missing),
+`0330-...-pre-tomas-...` (6 – Tomáš already fixed them in 8bef662) and `0330-...-pre-martin-...` (2). Mine: the 38 Slovak
+fixes are in 5e5d347. No XSS found.
+
+**2. How many diseases** (computed locally from Orphadata en_product1.xml July 2026 + HPO phenotype.hpoa 2026-09-02):
+- Orphanet: 11 645 entities; **6 659 active disorders**, of which **3 964 (60 %) have HPO phenotype annotations with
+  frequencies** – we use all of them (+383 subtypes, +8 groups = 4 355). The other 2 695 simply aren't annotated by
+  Orphanet yet; groups (2 673) and inactive entries (1 544) correctly excluded – not a filter bug.
+- OMIM rows in phenotype.hpoa: 8 465 diseases, 4 727 already covered via Orphanet cross-refs → **+3 738** new, of which
+  ~1 400 are numbered genetic series ("Deafness AR 124"), so **~1 100 clinically distinct** additions. But OMIM data is
+  © Johns Hopkins; incorporating it into software/redistribution needs a license (techlicense@jhmi.edu) → we keep it out
+  of the public repo. Ceiling with OMIM would be ~6 800.
+- Other sources checked: SymCat (801, licence unclear, site down), Human Symptoms-Disease Network (4 219, TF-IDF weights
+  not probabilities, © Macmillan), DisGeNET (gene-disease, CC BY-NC-SA + commercial terms), MONDO (29 315 terms, no
+  frequencies, CC BY – good for counts only), UMLS/SemMedDB and MIMIC (no redistribution). None gives open
+  P(symptom|disease) beyond what we have.
+- **Pitch line:** "We cover ~4 400 of ~6 600 known rare diseases (Orphanet) with symptom-frequency data, plus 49 common
+  diseases from DDXPlus – practically every rare disease that has open, licensable symptom statistics." (Orphanet
+  totals: 6 527 rare disorders per JMIR Med Inform 2026, https://medinform.jmir.org/2026/1/e84553; MONDO 23 214 human
+  diseases; ICD-11 ~17 000 stem codes.)
+- Bonus: all 4 355 HPO diseases now have Slovak names (2046398, `name_sk`, engine/hpo.py already uses it).
+
