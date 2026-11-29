@@ -12,6 +12,7 @@ const requestedLanguage = ["sk", "en"].includes(queryLanguage) ? queryLanguage :
 let lang = requestedLanguage ?? sharedCopy?.default?.lang ?? "sk";
 let user;
 let patientDetails = null;
+let profileSetupPending = false;
 let interview;
 let result;
 let history;
@@ -133,13 +134,18 @@ function patientDetailsKey() {
   return `haluskoderi-patient-details:${user.email}`;
 }
 
-function enterPatientFlow() {
+function enterPatientFlow(registering = false) {
   patientDetails = null;
+  profileSetupPending = registering;
   detailsBack = "symptoms";
   try {
-    patientDetails = JSON.parse(localStorage.getItem(patientDetailsKey()));
+    const key = patientDetailsKey();
+    const savedDetails = localStorage.getItem(key);
+    patientDetails = JSON.parse(savedDetails);
+    profileSetupPending = registering || savedDetails === "null";
+    if (registering) localStorage.setItem(key, "null");
   } catch { /* The form still works with browser storage disabled. */ }
-  view = "symptoms";
+  view = profileSetupPending ? "details" : "symptoms";
 }
 
 function readPatientDetails(values) {
@@ -157,6 +163,7 @@ function readPatientDetails(values) {
 
 function savePatientDetails(details) {
   patientDetails = details;
+  profileSetupPending = false;
   try {
     localStorage.setItem(patientDetailsKey(), JSON.stringify(details));
   } catch { /* Keep the completed profile for the current page. */ }
@@ -233,12 +240,12 @@ function renderProfileFields() {
 }
 
 function renderDetails() {
-  return `<h1>${escape(t("patientDetailsTitle"))}</h1>
+  return `<h1>${escape(t(profileSetupPending ? "createPatientProfile" : "patientDetailsTitle"))}</h1>
     <form data-form="patient-details">
       ${renderProfileFields()}
       <div class="actions">
         <button type="submit">${escape(t("save"))}</button>
-        ${button("cancel-details", "back", true)}
+        ${profileSetupPending ? "" : button("cancel-details", "back", true)}
       </div>
     </form>`;
 }
@@ -249,7 +256,6 @@ function renderSymptoms() {
     ${renderDoctorFeedback()}
     <form data-form="new-case">
       <label>${escape(t("openingDescription"))}<textarea name="description" aria-required="true" maxlength="2000"></textarea></label>
-      ${patientDetails ? "" : renderProfileFields()}
       <div class="actions"><button type="submit">${escape(t("newCase"))}</button></div>
     </form>`;
 }
@@ -501,7 +507,7 @@ app.addEventListener("submit", (event) => {
           user = null;
           throw Object.assign(new Error("Patient account required"), { status: 403 });
         }
-        enterPatientFlow();
+        enterPatientFlow(mode === "register");
         break;
       }
       case "patient-details": {
@@ -510,12 +516,10 @@ app.addEventListener("submit", (event) => {
         break;
       }
       case "new-case": {
-        const details = patientDetails ?? readPatientDetails(values);
-        const profile = { ...details, description };
+        const profile = { ...patientDetails, description };
         const payload = JSON.stringify(profile);
         if (openingRequest?.payload !== payload) openingRequest = { payload, id: crypto.randomUUID() };
         interview = await request("/api/sessions", "POST", { ...profile, request_id: openingRequest.id });
-        if (!patientDetails) savePatientDetails(details);
         sharedCase = null;
         await showInterview();
         openingRequest = null;
@@ -554,18 +558,15 @@ app.addEventListener("keydown", (event) => {
 
 app.addEventListener("invalid", (event) => {
   const field = event.target;
-  const errorKey = field.matches('form[data-form="new-case"] [name="age"]') ? "doctorAgeRange"
-    : field.matches('form[data-form="new-case"] [name="weight_kg"]') ? "weightInvalid"
-      : field.matches('form:is([data-form="free-text"], [data-form="option-text"]) [name="text"]') ? "answerRequired" : null;
-  if (!errorKey) return;
+  if (!field.matches('form:is([data-form="free-text"], [data-form="option-text"]) [name="text"]')) return;
   event.preventDefault();
-  showError(errorKey);
+  showError("answerRequired");
   field.focus();
 }, true);
 
 app.addEventListener("change", (event) => {
   const field = event.target;
-  if (field.matches('form:is([data-form="patient-details"], [data-form="new-case"]) select[name="sex"]')) {
+  if (field.matches('form[data-form="patient-details"] select[name="sex"]')) {
     updatePregnancyField(field.form);
   }
   if (field.matches('form[data-form="multi"] input[name="choice"]')) {
