@@ -39,7 +39,7 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
   min-height: 2.6rem; padding: .45rem .65rem; border: 1px solid var(--line); border-radius: .55rem;
 }
 .card:has(> p.question[aria-live]) > .muted {
-  justify-self: start; margin-bottom: .75rem; padding: .27rem .65rem;
+  width: fit-content; margin-bottom: .75rem; padding: .27rem .65rem;
   background: #e5f0ec; color: #285c57; border-radius: 999px; font-size: .82rem; font-weight: 720;
 }
 .card:has(> p.question[aria-live]) > .question {
@@ -55,26 +55,6 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
   border: 1px solid #d1e4de; border-radius: 14px; background: #f2f8f5;
 }
 .card form[data-form="free-text"] button { justify-self: start; }
-@media (min-width: 780px) {
-  #app:has(> .card > p.question[aria-live]) { width: min(1120px, calc(100% - 2.5rem)); }
-  .card:has(> p.question[aria-live]) {
-    display: grid; grid-template-columns: minmax(210px, .68fr) minmax(0, 1.32fr);
-    grid-template-rows: repeat(5, auto) 1fr; column-gap: clamp(1.2rem, 3vw, 2.6rem);
-  }
-  .card:has(> p.question[aria-live])::before {
-    content: ""; grid-column: 1; grid-row: 1 / -1; min-height: 460px; border-radius: 14px;
-    background: #d9eae0 url("./doctor-motion.svg") center / contain no-repeat;
-  }
-  .card:has(> p.question[aria-live]) > * { grid-column: 2; min-width: 0; }
-  .card:has(> p.question[aria-live]) > .actions { align-self: end; }
-}
-@media (max-width: 779px) {
-  .card:has(> p.question[aria-live])::before {
-    content: ""; display: block; float: inline-end; width: 61px; height: 76px; margin: 0 0 .6rem .65rem;
-    background: #d7ede6 url("./doctor-motion.svg") center / contain no-repeat; border-radius: 12px;
-  }
-  .card:has(> p.question[aria-live]) > .question { clear: both; }
-}
 input:not([type=checkbox]), select, textarea { min-height: 2.65rem; border-radius: .55rem; padding-inline: .75rem; }
 .card button, .site-header button { border-radius: .55rem; min-height: 2.65rem; }
 .profile-fields, .share-panel { border-radius: .7rem; padding: .9rem; }

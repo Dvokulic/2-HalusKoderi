@@ -29,7 +29,12 @@
         <p class="muted" data-i18n="landingIntro">Prejdite rozhovorom o príznakoch a zdieľajte prehľad s lekárom cez kód.</p>
       </div>
       <div class="hero-art">
-        <object id="hero-doctor" type="image/svg+xml" data="./shared/doctor-motion.svg" aria-hidden="true" tabindex="-1"></object>
+        <div class="hero-illustration">
+          <img src="./shared/landing-doctor.png" alt="" width="1381" height="768" fetchpriority="high">
+          <svg class="hero-pulse" viewBox="0 0 1381 768" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path pathLength="100" d="M450 727h111l6-7 8 9 7-44 7 61 7-19 8-4 8 4h56l6-7 6 8 9-42 7 61 7-20 7-4 7 4h198"/>
+          </svg>
+        </div>
         <button id="replay-doctor" class="doctor-replay" type="button" data-i18n-label="replayDoctor" aria-label="Prehrať animáciu doktora" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 0 5m0-10v5h5"/></svg>
         </button>
