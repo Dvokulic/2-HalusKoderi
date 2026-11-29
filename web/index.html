@@ -25,13 +25,20 @@
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow" data-i18n="welcome">Virtuálna ambulancia</p>
-        <h1><span data-i18n="landingHook">Čo ťa</span> <em data-i18n="landingHookAccent">trápi?</em></h1>
+        <h1 class="mobile-headline"><span data-i18n="landingHook">Čo ťa</span> <em data-i18n="landingHookAccent">trápi?</em></h1>
+        <h1 class="pulse-overline desktop-pulse"><span data-i18n="pulseHeadline">Poďme zistiť,</span> <em data-i18n="pulseHeadlineAccent">čo ťa trápi.</em></h1>
         <p class="muted" data-i18n="landingIntro">Opíš príznaky vlastnými slovami. Odpovedz na doplňujúce otázky a zdieľaj prehľad s lekárom.</p>
-        <a class="button portal-patient" href="./patient/" data-i18n-link><span data-i18n="patientAction">Začať rozhovor</span><span aria-hidden="true">↗</span></a>
+        <div class="hero-actions">
+          <a class="button portal-patient" href="./patient/" data-i18n-link><span data-i18n="patientAction">Začať rozhovor</span><span aria-hidden="true">→</span></a>
+          <a class="desktop-pulse pulse-how" href="#pulse-steps" data-i18n="pulseHow">Ako to funguje</a>
+        </div>
       </div>
       <div class="hero-art">
         <div class="hero-illustration">
-          <img src="./shared/landing-doctor.png" alt="" width="1381" height="768" fetchpriority="high">
+          <picture>
+            <source media="(width < 761px)" srcset="./shared/landing-doctor.png">
+            <img alt="" width="1381" height="768">
+          </picture>
           <svg class="hero-pulse" viewBox="0 0 1381 768" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <path pathLength="100" d="M450 727h111l6-7 8 9 7-44 7 61 7-19 8-4 8 4h56l6-7 6 8 9-42 7 61 7-20 7-4 7 4h198"/>
           </svg>
@@ -45,15 +52,38 @@
           </button>
         </div>
       </div>
+      <div class="desktop-pulse glass-art" aria-hidden="true">
+        <picture>
+          <source media="(min-width: 761px)" srcset="./shared/glass-cross.jpg">
+          <img alt="" width="1024" height="768" fetchpriority="high">
+        </picture>
+        <span class="glass-orbit"></span>
+      </div>
     </section>
+    <ol class="desktop-pulse pulse-steps" id="pulse-steps" aria-label="Ako prebieha rozhovor" data-i18n-label="pulseHow">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 4 7l-4 1 1-4a8 8 0 0 1-1-4Zm4 0h.01m4 0h.01m4 0h.01"/></svg>
+        <span><small>01</small><span data-i18n="pulseDescribe">Opíš príznaky</span></span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 2 2 4-4m3 3h9M3 13l2 2 4-4m3 3h9M3 20l2 2 4-4m3 3h9"/></svg>
+        <span><small>02</small><span data-i18n="pulseAnswer">Odpovedz na otázky</span></span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Zm0 0L11 13"/></svg>
+        <span><small>03</small><span data-i18n="pulseShare">Zdieľaj s lekárom</span></span>
+      </li>
+    </ol>
     <nav class="portal-grid" data-i18n-label="portalNavigation">
       <a class="portal-card portal-doctor" href="./doctor/" data-i18n-link>
         <svg class="portal-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 6H8a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3M11 4h10v6H11zm0 11h10m-10 5h7"/></svg>
-        <div>
+        <div class="portal-mobile-copy">
           <h2 data-i18n="doctorPortal">Pre lekára</h2>
           <p data-i18n="doctorCardText">Otvorte správu cez kód, prezrite si podklady a doplňte nález.</p>
         </div>
+        <span class="desktop-pulse portal-lead" data-i18n="pulseDoctorLead">Prehľad, na ktorý nadviaže lekár.</span>
         <span class="portal-arrow" aria-hidden="true">↗</span>
+        <span class="desktop-pulse portal-pill"><span data-i18n="doctorPortal">Pre lekára</span><span aria-hidden="true">→</span></span>
       </a>
     </nav>
   </main>

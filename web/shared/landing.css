@@ -67,9 +67,76 @@ body { min-height: 100vh; background: radial-gradient(ellipse at 88% 0%, #dceaff
 .portal-card p { margin: .22rem 0 0; color: var(--muted); font-size: .9rem; }
 .portal-arrow { color: var(--primary-blue); font-size: 1.35rem; line-height: 1; }
 .portal-icon { width: 43px; height: 43px; padding: 8px; border-radius: 11px; background: var(--tint); stroke: var(--primary-dark); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.desktop-pulse { display: none; }
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1.15rem; }
 @media (max-width: 600px) {
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .hero-copy { padding: 1.35rem 1.2rem .45rem; }
   .hero h1 { font-size: clamp(3rem, 12vw, 4.4rem); }
   .hero-art { min-height: clamp(240px, 70vw, 325px); }
+}
+
+@media (min-width: 761px) {
+  body { background: radial-gradient(ellipse at 85% 0%, #e8eee0, transparent 55%) no-repeat, var(--background); }
+  .landing { padding-block: clamp(1.2rem, 3.5vw, 2.7rem); }
+  .hero {
+    grid-template-columns: 1.03fr .97fr; min-height: clamp(395px, 41vw, 525px);
+    background: #f9f8f0; border-radius: 24px;
+  }
+  .hero::before { content: none; }
+  .hero .mobile-headline, .hero .hero-art, .portal-mobile-copy, .portal-card .portal-arrow { display: none; }
+  .hero-copy { z-index: 1; padding-block: 1.6rem; padding-inline-start: clamp(1.7rem, 5vw, 4.5rem); }
+  .hero-copy .eyebrow { display: flex; align-items: center; gap: .75rem; letter-spacing: .2em; }
+  .hero-copy .eyebrow::after { content: ""; width: 43px; height: 1px; background: #80c6aa; }
+  .hero h1.pulse-overline {
+    display: block; margin-block: .85rem 1.1rem; font-size: clamp(2.75rem, 5.9vw, 6.35rem);
+    line-height: .98; letter-spacing: -.075em;
+  }
+  .hero h1.pulse-overline em { color: var(--ink); font: italic 500 1.07em/.98 Georgia, serif; letter-spacing: -.065em; }
+  .hero-copy .muted { max-width: 40ch; }
+  .hero-copy .portal-patient { margin: 0; border-radius: 999px; padding: .72rem 1.1rem; box-shadow: 0 7px 17px #0e57502a; }
+  .hero-actions { margin-top: 1.25rem; }
+  .pulse-how { display: inline; font-weight: 700; text-decoration-color: #7ab49d; }
+  .glass-art { display: block; position: relative; align-self: stretch; min-width: 0; isolation: isolate; }
+  .glass-art img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 53% 50%;
+    mask-image: radial-gradient(ellipse at 53% 52%, #000 46%, transparent 79%);
+  }
+  .glass-art::after {
+    content: ""; position: absolute; inset: 9% 9% 10%; pointer-events: none;
+    background: linear-gradient(112deg, transparent 32%, #e9fff2b0 49%, transparent 61%);
+    background-size: 260% 100%; background-position: 100% 0;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 69%);
+    mix-blend-mode: screen; opacity: 0; animation: glass-light 4.5s ease-in-out both;
+  }
+  @keyframes glass-light { 0%, 100% { opacity: 0; } 30%, 65% { opacity: .65; } 100% { background-position: 0 0; } }
+  .glass-orbit {
+    position: absolute; z-index: 1; inset: 48% 12% 31%; border: 1px solid #77cab2ac;
+    border-block-start-color: #d3fae7; border-radius: 50%; transform: rotate(-16deg); pointer-events: none;
+  }
+  .glass-orbit::after {
+    content: ""; position: absolute; left: 15%; bottom: 1%; width: 8px; height: 8px; border-radius: 50%;
+    background: #ddae45; box-shadow: 0 0 9px #dfb45780;
+  }
+  .pulse-steps {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+    list-style: none; margin: .95rem 0 0; padding: .82rem .7rem; border-block: 1px solid var(--line);
+  }
+  .pulse-steps li { display: flex; align-items: center; justify-content: center; gap: .7rem; font-weight: 680; }
+  .pulse-steps li + li { border-inline-start: 1px solid var(--line); }
+  .pulse-steps li > span { display: grid; }
+  .pulse-steps small { font-size: .69rem; line-height: 1.1; color: #785617; }
+  .pulse-steps svg { width: 24px; height: 24px; fill: none; stroke: var(--primary-dark); stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .portal-card {
+    background: radial-gradient(ellipse at 84% 15%, #28776a, transparent 54%), #104541;
+    color: #f5fff7; border-color: #174e49; padding: .85rem 1.1rem;
+  }
+  .portal-card:hover { background: #1d5c53; border-color: #2e7061; }
+  .portal-card .portal-icon { background: #d0f0dd25; stroke: #d2f6e2; }
+  .portal-lead { display: block; font: 680 clamp(1rem, 1.9vw, 1.35rem)/1.2 var(--display-font); }
+  .portal-pill { display: flex; align-items: center; gap: .8rem; padding: .48rem .82rem; border-radius: 999px; background: #bcebd2; color: #164536; font-size: .88rem; font-weight: 750; white-space: nowrap; }
+}
+
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  .glass-art::after { animation: none; }
 }

@@ -67,6 +67,19 @@ input:not([type=checkbox]), select, textarea { min-height: 2.65rem; border-radiu
 .result-entry h3 { margin: 0 0 .3rem; }
 .card[data-mild-result="true"] .result-entry { background: #edf5ef; border-color: #c4dace; }
 footer { padding-top: .65rem; border-top: 1px solid var(--line); }
+@media (min-width: 761px) {
+  body { background: radial-gradient(ellipse at 15% 0%, #e6edde, transparent 57%) no-repeat, var(--background); }
+  .brand::before { filter: hue-rotate(-46deg) saturate(.8); }
+  .card { border-top-width: 1px; border-radius: 22px; }
+  .card:has(> p.question[aria-live]) { padding: clamp(1.6rem, 4vw, 3rem); }
+  .card .question:not(.urgent) { background: #eaf4e8; color: var(--ink); border-radius: 15px; border: 1px solid #d6e7d9; }
+  .card:has(> p.question[aria-live]) .question { font-size: clamp(1.25rem, 2.4vw, 1.85rem); line-height: 1.25; }
+  .card:has(> p.question[aria-live]) .action-list > button { background: #fffdf8; color: var(--primary-dark); border-color: var(--field-border); }
+  .card:has(> p.question[aria-live]) .action-list > button:hover { background: var(--tint); }
+  .card:has(> p.question[aria-live]) .action-list > button[data-answer="unknown"] { background: #f0f5ed; }
+  .card form:is([data-form="free-text"], [data-form="option-text"]) { background: #f6f8f0; }
+  .result-entry, .history-entry { background: #f8faf3; }
+}
 @media (max-width: 440px) {
   .site-header { min-height: 66px; gap: .5rem; }
   .site-header nav { flex-wrap: nowrap; }

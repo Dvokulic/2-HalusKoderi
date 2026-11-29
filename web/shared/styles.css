@@ -45,6 +45,9 @@ button:disabled { cursor: wait; opacity: .7; }
 .data-credit { margin-top: .35rem; overflow-wrap: anywhere; }
 .chat-bubble { max-width: min(34rem, 94%); padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 12px 12px 12px 3px; background: var(--paper); }
 .chat-bubble-user { margin-inline-start: auto; background: var(--tint); border-radius: 12px 12px 3px 12px; }
+@media (min-width: 761px) {
+  .brand img { filter: hue-rotate(-46deg) saturate(.8); }
+}
 @media (max-width: 560px) {
   .header-row { flex-wrap: wrap; padding-block: .65rem; row-gap: .45rem; }
   .site-nav { order: 1; width: 100%; margin-left: 0; }

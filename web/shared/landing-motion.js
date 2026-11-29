@@ -4,6 +4,7 @@ const controls = document.querySelector(".doctor-controls");
 const replay = document.getElementById("replay-doctor");
 const pause = document.getElementById("pause-pulse");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+const desktopLayout = matchMedia("(min-width: 761px)");
 
 function updateControls() {
   controls.hidden = motionPreference.matches || !pulse.getAnimations?.().length;
@@ -11,6 +12,7 @@ function updateControls() {
 }
 
 motionPreference.addEventListener("change", updateControls);
+desktopLayout.addEventListener("change", updateControls);
 window.addEventListener("load", updateControls, { once: true });
 updateControls();
 replay.addEventListener("click", () => {

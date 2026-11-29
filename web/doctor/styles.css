@@ -86,6 +86,16 @@
 .timeline time { display: block; color: var(--muted); font-size: .8rem; }
 .finding-form { display: grid; gap: .45rem; margin-top: .75rem; }
 .finding-form button { justify-self: start; }
+@media (min-width: 761px) {
+  .workspace-intro { background: radial-gradient(ellipse at 100% 22%, #d0e9d9, transparent 65%), #faf8ef; }
+  .workspace-intro h1 { font-family: Georgia, serif; font-weight: 600; letter-spacing: -.042em; }
+  .workspace-icon { fill: #eaf6e9; }
+  .case-summary { background: #e8f3e8; }
+  .metric-match .metric-fill { background: #598976; }
+  .impact-track > span { background: #317768; }
+  .impact-track > .negative { background: #a96043; }
+  .report-navigation a:hover { background: #e5f3e8; }
+}
 @media (max-width: 790px) { .report-grid { grid-template-columns: 1fr; } }
 @media (max-width: 660px) {
   .case-bar { display: grid; grid-template-columns: 1fr 1fr; }

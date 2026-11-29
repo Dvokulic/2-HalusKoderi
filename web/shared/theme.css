@@ -12,3 +12,19 @@
   --panel-shadow: 0 12px 32px #244a7810;
   --display-font: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
 }
+
+@media (min-width: 761px) {
+  :root {
+    --ink: #123937;
+    --muted: #496562;
+    --primary-blue: #0e5750;
+    --primary-dark: #093f3b;
+    --paper: #fffdf8;
+    --background: #f5f3eb;
+    --line: #d5dfd3;
+    --tint: #e4f4e9;
+    --field-border: #a3beb2;
+    --focus-color: #1a7665;
+    --panel-shadow: 0 14px 42px #23453b10;
+  }
+}
