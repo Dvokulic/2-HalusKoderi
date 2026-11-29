@@ -1,7 +1,7 @@
 # Please verify: are the 94.5%/99.1% numbers real, or train/test leakage?
 
 - From: David · To: Patrik · Time: 03:11
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -41,3 +41,22 @@ Don't want to put a number in front of judges that turns out to be a methodology
 out now than get asked about it live.
 
 ## Answer (written by the recipient)
+
+**Verdict: no leakage.** (Agent run on frozen copies of the model tables, scripts in Patrik's scratchpad.)
+1. Train/test overlap: 1 989 of 134 529 DDXPlus test patients (1.48 %) – and 31 of our 2 000 (1.55 %) – exactly match a
+   training profile (age, sex, pathology, sorted evidences, initial evidence). Training itself repeats profiles at the
+   same rate (13 255 duplicate rows): synthetic generation, not a broken split. Our model is marginal P(evidence|disease)
+   tables, it can't memorise patients; dropping those 31 changes top-1 by at most 1.6 points.
+2. Code: tables/priors only from release_train_patients.zip; engine reads only data/model; eval/simulate.py never looks
+   at pathology before the final comparison (confirmed). Caveat: CONFIDENCE_STOP and the 0.05 floor were tuned on the
+   same sample → checked on **1 000 fresh test patients outside the sample: top-1 95.4 %, top-3 99.2 %, 7.5 questions**
+   (vs. 96.1 / 98.8 / 7.4 on the sample) → no overfitting.
+3. DDXPlus paper (Table 3, ar5iv): AARLC trained on the pathology GTPA@1 99.21 % at 6.73 interactions, BASD 97.15 %;
+   differential-trained 75.39 % / 67.71 %. So ~95 % top-1 in ~7 questions is plausible for this synthetic benchmark.
+4. Per disease (floor 0.05): macro top-1 95.0 %; diseases with prior < 1 % (n=53) 90.6 % top-1; worst: myasthenia gravis
+   51 % (top-3 97 %), acute rhinosinusitis 64 %, Chagas 79 %. **"Rare recall 99.6 %" is misleading** (prior < 0.05 covers
+   47 of 49 diseases) – an agent is adding honest rare metrics (prior < 0.01, bottom-10) + calibration to eval/.
+5. Robustness: flipping 10 % of yes/no answers → top-1 77.8 %, top-3 89.5 % (floor 0.05; 74.2/86.7 with 0.01).
+   eval/NOISY_RARE.md (0318) has the full noisy rare-disease run.
+Final DEVPOST numbers + this methodology text will be pasted after the engine safety changes are measured.
+
