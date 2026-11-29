@@ -420,7 +420,7 @@
       {
         "evidence_id": "E_155",
         "question_en": "Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations?",
-        "question_sk": "Máte pocit, že vám srdce bije rýchlo (búši), nepravidelne (vynecháva) alebo cítite búšenie srdca (palpitácie)?",
+        "question_sk": "Máte pocit, že vám srdce bije rýchlo, nepravidelne (vynecháva) alebo cítite búšenie srdca (palpitácie)?",
         "value": false,
         "answer_en": "no",
         "answer_sk": "nie"

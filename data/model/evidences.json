@@ -167,7 +167,7 @@
   {
     "id": "E_15",
     "question_en": "Have you started or taken any antipsychotic medication within the last 7 days?",
-    "question_sk": "Začali ste alebo užili ste za posledných 7 dní nejaký liek na psychózu (antipsychotikum)?",
+    "question_sk": "Začali ste užívať alebo ste užili za posledných 7 dní nejaký liek na psychózu (antipsychotikum)?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -233,7 +233,7 @@
   {
     "id": "E_21",
     "question_en": "Have you ever had a spontaneous pneumothorax?",
-    "question_sk": "Mali ste niekedy spontánny pneumotorax (vzduch v hrudníku, „spadnuté“ pľúca)?",
+    "question_sk": "Mali ste niekedy spontánny pneumotorax (vzduch v hrudníku, kolaps pľúc)?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -420,7 +420,7 @@
   {
     "id": "E_39",
     "question_en": "Have you felt confused or disorientated lately?",
-    "question_sk": "Cítili ste sa v poslednom čase zmätení alebo dezorientovaní?",
+    "question_sk": "Cítili ste sa v poslednom čase zmätený/á alebo dezorientovaný/á?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -601,7 +601,7 @@
       {
         "value": "V_112",
         "label_en": "haunting",
-        "label_sk": "vtieravá (neodbytná)"
+        "label_sk": "vystreľujúca"
       },
       {
         "value": "V_154",
@@ -728,7 +728,7 @@
       {
         "value": "V_22",
         "label_en": "anus",
-        "label_sk": "konečník"
+        "label_sk": "ritný otvor (konečník)"
       },
       {
         "value": "V_23",
@@ -1023,12 +1023,12 @@
       {
         "value": "V_82",
         "label_en": "buttock(R)",
-        "label_sk": "zadok (vpravo)"
+        "label_sk": "sedacia oblasť – zadok (vpravo)"
       },
       {
         "value": "V_83",
         "label_en": "buttock(L)",
-        "label_sk": "zadok (vľavo)"
+        "label_sk": "sedacia oblasť – zadok (vľavo)"
       },
       {
         "value": "V_84",
@@ -1632,7 +1632,7 @@
       {
         "value": "V_22",
         "label_en": "anus",
-        "label_sk": "konečník"
+        "label_sk": "ritný otvor (konečník)"
       },
       {
         "value": "V_23",
@@ -1927,12 +1927,12 @@
       {
         "value": "V_82",
         "label_en": "buttock(R)",
-        "label_sk": "zadok (vpravo)"
+        "label_sk": "sedacia oblasť – zadok (vpravo)"
       },
       {
         "value": "V_83",
         "label_en": "buttock(L)",
-        "label_sk": "zadok (vľavo)"
+        "label_sk": "sedacia oblasť – zadok (vľavo)"
       },
       {
         "value": "V_84",
@@ -2717,7 +2717,7 @@
   {
     "id": "E_76",
     "question_en": "Do you feel slightly dizzy or lightheaded?",
-    "question_sk": "Máte mierne závrate alebo pocit ľahkej hlavy?",
+    "question_sk": "Máte mierne závraty alebo sa vám mierne točí hlava?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -2783,7 +2783,7 @@
   {
     "id": "E_82",
     "question_en": "Do you feel lightheaded and dizzy or do you feel like you are about to faint?",
-    "question_sk": "Máte pocit točenia hlavy a závrate alebo máte pocit, že odpadnete?",
+    "question_sk": "Točí sa vám hlava alebo máte pocit, že odpadnete?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -2838,7 +2838,7 @@
   {
     "id": "E_88",
     "question_en": "Do you feel so tired that you are unable to do your usual activities or are you stuck in your bed all day long?",
-    "question_sk": "Ste takí unavení, že nezvládate bežné činnosti alebo celý deň ležíte v posteli?",
+    "question_sk": "Ste taký unavený / taká unavená, že nezvládate bežné činnosti alebo celý deň ležíte v posteli?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -2849,7 +2849,7 @@
   {
     "id": "E_89",
     "question_en": "Do you constantly feel fatigued or do you have non-restful sleep?",
-    "question_sk": "Cítite sa neustále unavení alebo vás spánok neosviežuje?",
+    "question_sk": "Cítite sa neustále unavený/á alebo vás spánok neosviežuje?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -2871,7 +2871,7 @@
   {
     "id": "E_91",
     "question_en": "Do you have a fever (either felt or measured with a thermometer)?",
-    "question_sk": "Máte horúčku (pocitovo alebo nameranú teplomerom)?",
+    "question_sk": "Máte horúčku (pocitovú alebo nameranú teplomerom)?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -2948,7 +2948,7 @@
   {
     "id": "E_98",
     "question_en": "Do you have a hiatal hernia?",
-    "question_sk": "Máte hiátovú herniu (prietrž bránice)?",
+    "question_sk": "Máte hiátovú herniu (prietrž pažerákového otvoru bránice)?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -3124,7 +3124,7 @@
   {
     "id": "E_114",
     "question_en": "Are you more irritable or has your mood been very unstable recently?",
-    "question_sk": "Ste v poslednom čase podráždenejší alebo máte veľmi premenlivú náladu?",
+    "question_sk": "Ste v poslednom čase podráždenejší/ia alebo máte veľmi premenlivú náladu?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -3460,7 +3460,7 @@
       {
         "value": "V_22",
         "label_en": "anus",
-        "label_sk": "konečník"
+        "label_sk": "ritný otvor (konečník)"
       },
       {
         "value": "V_23",
@@ -3755,12 +3755,12 @@
       {
         "value": "V_82",
         "label_en": "buttock(R)",
-        "label_sk": "zadok (vpravo)"
+        "label_sk": "sedacia oblasť – zadok (vpravo)"
       },
       {
         "value": "V_83",
         "label_en": "buttock(L)",
-        "label_sk": "zadok (vľavo)"
+        "label_sk": "sedacia oblasť – zadok (vľavo)"
       },
       {
         "value": "V_84",
@@ -4534,7 +4534,7 @@
   {
     "id": "E_149",
     "question_en": "Do you take a calcium channel blockers (medication)?",
-    "question_sk": "Užívate blokátory vápnikových kanálov (liek)?",
+    "question_sk": "Užívate blokátory vápnikových kanálov (lieky na tlak alebo srdce)?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -4545,7 +4545,7 @@
   {
     "id": "E_150",
     "question_en": "Have you been able to pass stools or gas since your symptoms increased?",
-    "question_sk": "Podarilo sa vám vyprázdniť stolicu alebo odísť plyny, odkedy sa vaše ťažkosti zhoršili?",
+    "question_sk": "Podarilo sa vám vyprázdniť sa alebo vám odchádzajú plyny, odkedy sa príznaky zhoršili?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -4618,7 +4618,7 @@
       {
         "value": "V_22",
         "label_en": "anus",
-        "label_sk": "konečník"
+        "label_sk": "ritný otvor (konečník)"
       },
       {
         "value": "V_23",
@@ -4913,12 +4913,12 @@
       {
         "value": "V_82",
         "label_en": "buttock(R)",
-        "label_sk": "zadok (vpravo)"
+        "label_sk": "sedacia oblasť – zadok (vpravo)"
       },
       {
         "value": "V_83",
         "label_en": "buttock(L)",
-        "label_sk": "zadok (vľavo)"
+        "label_sk": "sedacia oblasť – zadok (vľavo)"
       },
       {
         "value": "V_84",
@@ -5426,7 +5426,7 @@
   {
     "id": "E_155",
     "question_en": "Do you feel your heart is beating fast (racing), irregularly (missing a beat) or do you feel palpitations?",
-    "question_sk": "Máte pocit, že vám srdce bije rýchlo (búši), nepravidelne (vynecháva) alebo cítite búšenie srdca (palpitácie)?",
+    "question_sk": "Máte pocit, že vám srdce bije rýchlo, nepravidelne (vynecháva) alebo cítite búšenie srdca (palpitácie)?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -5536,7 +5536,7 @@
   {
     "id": "E_165",
     "question_en": "Have any of your family members ever had a pneumothorax?",
-    "question_sk": "Mal niekto z vašej rodiny niekedy pneumotorax (vzduch v hrudníku, „spadnuté“ pľúca)?",
+    "question_sk": "Mal niekto z vašej rodiny niekedy pneumotorax (vzduch v hrudníku, kolaps pľúc)?",
     "type": "binary",
     "options": [],
     "parent": null,
@@ -5986,7 +5986,7 @@
       {
         "value": "V_2",
         "label_en": "South Africa",
-        "label_sk": "južná Afrika"
+        "label_sk": "južná Afrika (región)"
       },
       {
         "value": "V_3",
@@ -6081,7 +6081,7 @@
   {
     "id": "E_209",
     "question_en": "Are your vaccinations up to date?",
-    "question_sk": "Máte všetky očkovania aktuálne?",
+    "question_sk": "Máte všetky odporúčané očkovania?",
     "type": "binary",
     "options": [],
     "parent": null,

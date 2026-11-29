@@ -62,7 +62,7 @@ T = {
          "See a doctor if it does not improve or you have trouble swallowing."],
         ["Navštívte lekára, nech potvrdí reflux: bolesť na hrudi nemožno automaticky považovať za pálenie záhy.",
          "Jedzte menšie porcie a 3 hodiny po jedle si neľahajte.",
-         "Zdvihnite si hlavu postele, obmedzte alkohol, kávu a tučné jedlá.",
+         "Zvýšte si hlavovú časť postele, obmedzte alkohol, kávu a tučné jedlá.",
          "Ak sa to nezlepší alebo ťažko prehĺtate, choďte k lekárovi."],
         M + "gerd.html", None, None),
     "HIV (initial infection)": (
@@ -88,7 +88,7 @@ T = {
         "Slabinová (inguinálna) prietrž", "doctor", 7,
         ["See a doctor to plan treatment.", "Avoid heavy lifting.",
          "A painful, hard bulge that cannot be pushed back needs emergency care."],
-        ["Navštívte lekára kvôli plánu liečby.", "Nedvíhajte ťažké predmety.",
+        ["Navštívte lekára a dohodnite sa na ďalšej liečbe.", "Nedvíhajte ťažké predmety.",
          "Bolestivá tvrdá hrčka, ktorá sa nedá zatlačiť späť, patrí na pohotovosť."],
         M + "hernia.html", "physical exam", "fyzikálne vyšetrenie"),
     "Myasthenia gravis": (
@@ -102,7 +102,7 @@ T = {
     "Whooping cough": (
         "Čierny kašeľ (pertussis)", "doctor", 2,
         [DOC_EN, "Stay away from babies and pregnant women until treated.", REST_EN],
-        [DOC_SK, "Kým sa neliečite, vyhýbajte sa bábätkám a tehotným ženám.", REST_SK],
+        [DOC_SK, "Kým nezačnete liečbu, vyhýbajte sa bábätkám a tehotným ženám.", REST_SK],
         M + "whoopingcough.html", "nasal swab for pertussis", "výter z nosa na pertussis"),
     "Anaphylaxis": (
         "Anafylaxia (ťažká alergická reakcia)", "emergency", 1,
@@ -112,7 +112,7 @@ T = {
     "Epiglottitis": (
         "Epiglotitída (zápal hrtanovej príklopky)", "emergency", 1,
         [CALL_EN, "Stay sitting upright and do not try to look into the throat."],
-        [CALL_SK, "Zostaňte sedieť vzpriamene a nepozerajte sa do hrdla."],
+        [CALL_SK, "Zostaňte sedieť vzpriamene a nepokúšajte sa pozrieť do hrdla (napr. lyžičkou)."],
         E + "000605.htm", "examination of the throat in hospital", "vyšetrenie hrdla v nemocnici"),
     "Guillain-Barré syndrome": (
         "Guillainov-Barrého syndróm", "emergency", 1,
@@ -144,12 +144,12 @@ T = {
         ["See a doctor today for an ECG.",
          "Signs of stroke (face drooping, arm weakness, speech trouble): call 112."],
         ["Ešte dnes choďte k lekárovi na EKG.",
-         "Príznaky mŕtvice (pokles kútika, slabosť ruky, porucha reči): volajte 112."],
+         "Príznaky porážky, teda cievnej mozgovej príhody (pokles kútika, slabosť ruky, porucha reči): volajte 112."],
         M + "atrialfibrillation.html", "ECG", "EKG"),
     "Bronchiectasis": (
         "Bronchiektázie", "doctor", 7,
         ["See a doctor (lung specialist).", "Drink fluids to keep mucus thin.", "Coughing up blood: seek urgent care."],
-        ["Navštívte lekára (pneumológa).", "Pite tekutiny, hlien bude redší.", "Vykašliavanie krvi: vyhľadajte urgentnú pomoc."],
+        ["Navštívte lekára (pneumológa).", "Pite dostatok tekutín, hlien sa tak zriedi.", "Vykašliavanie krvi: vyhľadajte urgentnú pomoc."],
         E + "000144.htm", "high-resolution chest CT", "CT hrudníka s vysokým rozlíšením"),
     "Allergic sinusitis": (
         "Alergická nádcha a zápal prinosových dutín", "home", 7,
@@ -161,7 +161,7 @@ T = {
     "Chagas": (
         "Chagasova choroba", "doctor", 7,
         ["See a doctor and mention your travel history.", "Ask for a blood test for Chagas disease."],
-        ["Navštívte lekára a spomeňte, kde ste cestovali.", "Požiadajte o krvný test na Chagasovu chorobu."],
+        ["Navštívte lekára a povedzte, kde ste boli.", "Požiadajte o krvný test na Chagasovu chorobu."],
         M + "chagasdisease.html", "blood test for Trypanosoma cruzi", "krvný test na Trypanosoma cruzi"),
     "Scombroid food poisoning": (
         "Skombroidná otrava (z rýb)", "doctor", 1,
@@ -169,7 +169,7 @@ T = {
          "Over-the-counter antihistamines as directed on the label may help.",
          "Swelling of the face or throat or trouble breathing: call 112."],
         ["Príznaky zvyčajne prejdú do niekoľkých hodín.",
-         "Môžu pomôcť voľnopredajné antihistaminiká podľa príbalového letáka.",
+         "Môžu pomôcť voľnopredajné lieky na alergiu, užívané podľa príbalového letáka.",
          "Opuch tváre alebo hrdla, ťažké dýchanie: volajte 112."],
         E + "002851.htm", None, None),
     "Myocarditis": (
@@ -192,7 +192,7 @@ T = {
         "Lokalizovaný opuch (edém)", "doctor", 3,
         ["Raise the swollen part above heart level.", "See a doctor if it does not go down.",
          "Swelling of the lips, tongue or throat: call 112."],
-        ["Opuchnutú časť dajte vyššie ako srdce.", "Ak opuch neustúpi, choďte k lekárovi.",
+        ["Opuchnutú časť tela majte, ak sa dá, vyššie ako srdce.", "Ak opuch neustúpi, choďte k lekárovi.",
          "Opuch pier, jazyka alebo hrdla: volajte 112."],
         M + "edema.html", None, None),
     "SLE": (
@@ -219,7 +219,7 @@ T = {
         "Ebola", "emergency", 1,
         ["Call 112, say you may have Ebola and where you travelled. Do not go to a clinic without calling first.",
          "Avoid contact with other people."],
-        ["Volajte 112, povedzte, že môžete mať ebolu a kde ste cestovali. Nechoďte k lekárovi bez ohlásenia.",
+        ["Volajte 112, povedzte, že môžete mať ebolu a kde ste boli. Nechoďte k lekárovi bez predchádzajúceho telefonátu.",
          "Vyhýbajte sa kontaktu s ľuďmi."],
         M + "ebola.html", "Ebola PCR blood test", "PCR test krvi na ebolu"),
     "Acute otitis media": (
@@ -285,7 +285,7 @@ T = {
         "Bronchiolitída", "doctor", 1,
         ["Contact a doctor today, especially for a baby.", "Small, frequent feeds and fluids.",
          "Fast breathing, pauses in breathing or blue lips: call 112."],
-        ["Ešte dnes kontaktujte lekára, najmä pri bábätku.", "Malé, časté dávky jedla a tekutín.",
+        ["Ešte dnes kontaktujte lekára, najmä pri bábätku.", "Podávajte jedlo a tekutiny častejšie v malých dávkach.",
          "Rýchle dýchanie, prestávky v dýchaní alebo modré pery: volajte 112."],
         E + "000975.htm", None, None),
     "Pulmonary neoplasm": (
@@ -306,7 +306,7 @@ T = {
     "Pancreatic neoplasm": (
         "Nádor pankreasu", "doctor", 7,
         ["See a doctor soon for examination.", "Yellow skin or eyes: see a doctor the same day."],
-        ["Čo najskôr choďte k lekárovi na vyšetrenie.", "Žltá pokožka alebo oči: choďte k lekárovi ešte v ten deň."],
+        ["Čo najskôr choďte k lekárovi na vyšetrenie.", "Žltá pokožka alebo oči: choďte k lekárovi ešte v ten istý deň."],
         M + "pancreaticcancer.html", "abdominal CT", "CT brucha"),
     "Acute pulmonary edema": (
         "Akútny edém pľúc", "emergency", 1,

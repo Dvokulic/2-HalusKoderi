@@ -90,7 +90,7 @@
     ],
     "then": "112",
     "message_en": "Weakness on one side of the face can be a stroke. Call 112 now and note the time it started.",
-    "message_sk": "Slabosť jednej strany tváre môže byť mozgová príhoda. Volajte hneď 112 a zapamätajte si, kedy to začalo.",
+    "message_sk": "Slabosť jednej strany tváre môže byť cievna mozgová príhoda (porážka). Volajte hneď 112 a zapamätajte si, kedy to začalo.",
     "source_url": "https://medlineplus.gov/stroke.html",
     "sk_reviewed": false
   },
@@ -101,7 +101,7 @@
     ],
     "then": "112",
     "message_en": "New difficulty speaking or slurred speech can be a stroke. Call 112 now and note the time it started.",
-    "message_sk": "Nové ťažkosti s rečou alebo nezrozumiteľná reč môžu byť mozgová príhoda. Volajte hneď 112 a zapamätajte si, kedy to začalo.",
+    "message_sk": "Nové ťažkosti s rečou alebo nezrozumiteľná reč môžu byť cievna mozgová príhoda (porážka). Volajte hneď 112 a zapamätajte si, kedy to začalo.",
     "source_url": "https://medlineplus.gov/stroke.html",
     "sk_reviewed": false
   },
@@ -113,7 +113,7 @@
     ],
     "then": "112",
     "message_en": "Trouble breathing after contact with an allergen can be anaphylaxis. Call 112 now; use an adrenaline auto-injector if you have one.",
-    "message_sk": "Ťažké dýchanie po kontakte s alergénom môže byť anafylaxia. Volajte hneď 112; ak máte adrenalínové pero, použite ho.",
+    "message_sk": "Ťažkosti s dýchaním po kontakte s alergénom môže byť anafylaxia. Volajte hneď 112; ak máte adrenalínové pero, použite ho.",
     "source_url": "https://medlineplus.gov/anaphylaxis.html",
     "sk_reviewed": false
   },
@@ -160,7 +160,7 @@
     ],
     "then": "emergency",
     "message_en": "Vomiting blood or something like coffee grounds needs emergency care today.",
-    "message_sk": "Vracanie krvi alebo niečoho, čo vyzerá ako kávová usadenina, si vyžaduje ešte dnes pohotovosť.",
+    "message_sk": "Pri vracaní krvi alebo niečoho, čo vyzerá ako kávová usadenina, choďte ešte dnes na pohotovosť.",
     "source_url": "https://medlineplus.gov/ency/article/003118.htm",
     "sk_reviewed": false
   },
@@ -206,7 +206,7 @@
     ],
     "then": "emergency",
     "message_en": "A seizure or blackout with muscle jerking needs to be checked at an emergency department.",
-    "message_sk": "Záchvat kŕčov alebo výpadok vedomia treba dať vyšetriť na pohotovosti.",
+    "message_sk": "Kŕčový záchvat alebo stratu vedomia so zášklbami svalov treba dať vyšetriť na pohotovosti.",
     "source_url": "https://medlineplus.gov/seizures.html",
     "sk_reviewed": false
   },
@@ -217,7 +217,7 @@
     ],
     "then": "emergency",
     "message_en": "A high-pitched sound when breathing in (stridor) means the airway is narrowed. Go to the emergency department now; call 112 if breathing gets harder.",
-    "message_sk": "Pískavý zvuk pri nádychu (stridor) znamená zúžené dýchacie cesty. Choďte hneď na pohotovosť; ak sa dýcha horšie, volajte 112.",
+    "message_sk": "Pískavý zvuk pri nádychu (stridor) znamená zúžené dýchacie cesty. Choďte hneď na pohotovosť; ak sa vám dýcha čoraz ťažšie, volajte 112.",
     "source_url": "https://medlineplus.gov/ency/article/003074.htm",
     "sk_reviewed": false
   },
@@ -229,7 +229,7 @@
     ],
     "then": "emergency",
     "message_en": "Fever with unusual bleeding or bruising needs emergency care today. Call ahead and say if you travelled abroad.",
-    "message_sk": "Horúčka s nezvyčajným krvácaním alebo modrinami si vyžaduje ešte dnes pohotovosť. Vopred zavolajte a povedzte, či ste cestovali do zahraničia.",
+    "message_sk": "Horúčka s nezvyčajným krvácaním alebo modrinami choďte ešte dnes na pohotovosť. Vopred zavolajte a povedzte, či ste cestovali do zahraničia.",
     "source_url": "https://medlineplus.gov/ebola.html",
     "sk_reviewed": false
   },
@@ -242,7 +242,7 @@
     ],
     "then": "112",
     "message_en": "Fever and bleeding after travel to West Africa can be a dangerous infection such as Ebola. Call 112, say where you travelled, and do not go to a clinic without calling first.",
-    "message_sk": "Horúčka a krvácanie po ceste do západnej Afriky môžu byť nebezpečná infekcia, napríklad ebola. Volajte 112, povedzte, kde ste cestovali, a nechoďte k lekárovi bez ohlásenia.",
+    "message_sk": "Horúčka a krvácanie po ceste do západnej Afriky môžu byť nebezpečná infekcia, napríklad ebola. Volajte 112, povedzte, kde ste boli, a nechoďte k lekárovi ani na pohotovosť bez predchádzajúceho telefonátu.",
     "source_url": "https://medlineplus.gov/ebola.html",
     "sk_reviewed": false
   },
@@ -254,7 +254,7 @@
     ],
     "then": "112",
     "message_en": "Weakness in both arms or legs with trouble breathing needs emergency care. Call 112.",
-    "message_sk": "Slabosť oboch rúk alebo nôh s ťažkým dýchaním si vyžaduje urgentnú pomoc. Volajte 112.",
+    "message_sk": "Slabosť oboch rúk alebo nôh spolu s ťažkosťami s dýchaním si vyžaduje urgentnú pomoc. Volajte 112.",
     "source_url": "https://medlineplus.gov/guillainbarresyndrome.html",
     "sk_reviewed": false
   }

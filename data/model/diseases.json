@@ -222,7 +222,7 @@
     ],
     "advice_sk": [
       "Ešte dnes choďte k lekárovi na EKG.",
-      "Príznaky mŕtvice (pokles kútika, slabosť ruky, porucha reči): volajte 112."
+      "Príznaky porážky, teda cievnej mozgovej príhody (pokles kútika, slabosť ruky, porucha reči): volajte 112."
     ],
     "source_url": "https://medlineplus.gov/atrialfibrillation.html",
     "icd10": "I48.91",
@@ -269,7 +269,7 @@
     ],
     "advice_sk": [
       "Navštívte lekára (pneumológa).",
-      "Pite tekutiny, hlien bude redší.",
+      "Pite dostatok tekutín, hlien sa tak zriedi.",
       "Vykašliavanie krvi: vyhľadajte urgentnú pomoc."
     ],
     "source_url": "https://medlineplus.gov/ency/article/000144.htm",
@@ -294,7 +294,7 @@
     ],
     "advice_sk": [
       "Ešte dnes kontaktujte lekára, najmä pri bábätku.",
-      "Malé, časté dávky jedla a tekutín.",
+      "Podávajte jedlo a tekutiny častejšie v malých dávkach.",
       "Rýchle dýchanie, prestávky v dýchaní alebo modré pery: volajte 112."
     ],
     "source_url": "https://medlineplus.gov/ency/article/000975.htm",
@@ -361,7 +361,7 @@
       "Ask for a blood test for Chagas disease."
     ],
     "advice_sk": [
-      "Navštívte lekára a spomeňte, kde ste cestovali.",
+      "Navštívte lekára a povedzte, kde ste boli.",
       "Požiadajte o krvný test na Chagasovu chorobu."
     ],
     "source_url": "https://medlineplus.gov/chagasdisease.html",
@@ -453,7 +453,7 @@
       "Avoid contact with other people."
     ],
     "advice_sk": [
-      "Volajte 112, povedzte, že môžete mať ebolu a kde ste cestovali. Nechoďte k lekárovi bez ohlásenia.",
+      "Volajte 112, povedzte, že môžete mať ebolu a kde ste boli. Nechoďte k lekárovi bez predchádzajúceho telefonátu.",
       "Vyhýbajte sa kontaktu s ľuďmi."
     ],
     "source_url": "https://medlineplus.gov/ebola.html",
@@ -477,7 +477,7 @@
     ],
     "advice_sk": [
       "Volajte 112 alebo choďte hneď na pohotovosť.",
-      "Zostaňte sedieť vzpriamene a nepozerajte sa do hrdla."
+      "Zostaňte sedieť vzpriamene a nepokúšajte sa pozrieť do hrdla (napr. lyžičkou)."
     ],
     "source_url": "https://medlineplus.gov/ency/article/000605.htm",
     "icd10": "J05.1",
@@ -503,7 +503,7 @@
     "advice_sk": [
       "Navštívte lekára, nech potvrdí reflux: bolesť na hrudi nemožno automaticky považovať za pálenie záhy.",
       "Jedzte menšie porcie a 3 hodiny po jedle si neľahajte.",
-      "Zdvihnite si hlavu postele, obmedzte alkohol, kávu a tučné jedlá.",
+      "Zvýšte si hlavovú časť postele, obmedzte alkohol, kávu a tučné jedlá.",
       "Ak sa to nezlepší alebo ťažko prehĺtate, choďte k lekárovi."
     ],
     "source_url": "https://medlineplus.gov/gerd.html",
@@ -596,7 +596,7 @@
       "A painful, hard bulge that cannot be pushed back needs emergency care."
     ],
     "advice_sk": [
-      "Navštívte lekára kvôli plánu liečby.",
+      "Navštívte lekára a dohodnite sa na ďalšej liečbe.",
       "Nedvíhajte ťažké predmety.",
       "Bolestivá tvrdá hrčka, ktorá sa nedá zatlačiť späť, patrí na pohotovosť."
     ],
@@ -642,7 +642,7 @@
       "Swelling of the lips, tongue or throat: call 112."
     ],
     "advice_sk": [
-      "Opuchnutú časť dajte vyššie ako srdce.",
+      "Opuchnutú časť tela majte, ak sa dá, vyššie ako srdce.",
       "Ak opuch neustúpi, choďte k lekárovi.",
       "Opuch pier, jazyka alebo hrdla: volajte 112."
     ],
@@ -713,7 +713,7 @@
     ],
     "advice_sk": [
       "Čo najskôr choďte k lekárovi na vyšetrenie.",
-      "Žltá pokožka alebo oči: choďte k lekárovi ešte v ten deň."
+      "Žltá pokožka alebo oči: choďte k lekárovi ešte v ten istý deň."
     ],
     "source_url": "https://medlineplus.gov/pancreaticcancer.html",
     "icd10": "c25",
@@ -921,7 +921,7 @@
     ],
     "advice_sk": [
       "Príznaky zvyčajne prejdú do niekoľkých hodín.",
-      "Môžu pomôcť voľnopredajné antihistaminiká podľa príbalového letáka.",
+      "Môžu pomôcť voľnopredajné lieky na alergiu, užívané podľa príbalového letáka.",
       "Opuch tváre alebo hrdla, ťažké dýchanie: volajte 112."
     ],
     "source_url": "https://medlineplus.gov/ency/article/002851.htm",
@@ -1134,7 +1134,7 @@
     ],
     "advice_sk": [
       "Navštívte lekára v najbližších 1–2 dňoch.",
-      "Kým sa neliečite, vyhýbajte sa bábätkám a tehotným ženám.",
+      "Kým nezačnete liečbu, vyhýbajte sa bábätkám a tehotným ženám.",
       "Oddychujte a pite dostatok tekutín."
     ],
     "source_url": "https://medlineplus.gov/whoopingcough.html",
