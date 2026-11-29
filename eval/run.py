@@ -24,6 +24,7 @@ TEST_PATIENTS_PATH = Path(__file__).resolve().parent.parent / "data" / "test_pat
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 RARE_PRIOR_THRESHOLD = 0.05
+VERY_RARE_PRIOR_THRESHOLD = 0.01
 
 # A handful of hand-made patients over the fallback model's own 4 diseases (engine/model_data.py),
 # used only when data/test_patients.jsonl does not exist yet.
@@ -72,6 +73,10 @@ def run(n: int | None = None, lang: str = "en", llm: LLM | None = None, model=No
         baseline_hits += int(guess == e["true_id"])
 
     rare_ids = {d["id"] for d in model.diseases if d["prior"] < RARE_PRIOR_THRESHOLD}
+    very_rare_ids = {d["id"] for d in model.diseases if d["prior"] < VERY_RARE_PRIOR_THRESHOLD}
+    present = {e["true_id"] for e in evals}
+    lowest = sorted((d for d in model.diseases if d["id"] in present), key=lambda d: d["prior"])[:10]
+    bottom10_ids = {d["id"] for d in lowest}
     return {
         "timestamp": time.strftime("%Y-%m-%d %H:%M"),
         "model_source": model.source,
@@ -82,7 +87,13 @@ def run(n: int | None = None, lang: str = "en", llm: LLM | None = None, model=No
             "top1_accuracy": round(metrics.top_k_accuracy(evals, 1), 3),
             "top3_accuracy": round(metrics.top_k_accuracy(evals, 3), 3),
             "avg_questions": round(metrics.avg_questions(evals), 2) if evals else None,
-            "rare_recall": metrics.rare_recall(evals, rare_ids),
+            "rare_recall": metrics.rare_recall(evals, rare_ids),  # legacy: recall@5, prior < 0.05
+            "rare_top1_prior_lt_0_01": metrics.rare_top_k(evals, very_rare_ids, 1),
+            "rare_top3_prior_lt_0_01": metrics.rare_top_k(evals, very_rare_ids, 3),
+            "rare_bottom10_top1": metrics.rare_top_k(evals, bottom10_ids, 1),
+            "rare_bottom10_top3": metrics.rare_top_k(evals, bottom10_ids, 3),
+            "rare_bottom10_ids": [d["id"] for d in lowest],
+            "calibration": metrics.calibration(evals),
         },
         "baseline": {
             "note": "plain LLM given only the disease list and symptoms, no priors, no math",
@@ -109,7 +120,17 @@ def main(argv=None) -> dict:
     print(f"Patients: {report['n_patients']} (source: {report['patients_source']}, "
           f"model: {report['model_source']}, unmatched pathology: {report['unmatched_pathology']})")
     print(f"Engine  top-1: {report['engine']['top1_accuracy']}  top-3: {report['engine']['top3_accuracy']}  "
-          f"avg questions: {report['engine']['avg_questions']}  rare recall: {report['engine']['rare_recall']}")
+          f"avg questions: {report['engine']['avg_questions']}  "
+          f"recall@5 (prior<0.05): {report['engine']['rare_recall']}")
+    eng = report["engine"]
+    for key, label in [("rare_top1_prior_lt_0_01", "rare (prior<0.01) top-1"),
+                       ("rare_top3_prior_lt_0_01", "rare (prior<0.01) top-3"),
+                       ("rare_bottom10_top1", "bottom-10 prior top-1"),
+                       ("rare_bottom10_top3", "bottom-10 prior top-3")]:
+        print(f"  {label}: {eng[key]['accuracy']} (n={eng[key]['n']})")
+    print(f"  calibration ECE: {eng['calibration']['ece']}")
+    for b in eng["calibration"]["buckets"]:
+        print(f"    {b['bucket']}: n={b['n']} accuracy={b['accuracy']} mean conf={b['mean_confidence']}")
     baseline_tag = " (mock - majority class, not a real LLM)" if report["baseline"]["mock"] else ""
     print(f"Baseline accuracy{baseline_tag}: {report['baseline']['accuracy']}")
     print(f"Saved: {out_path}")
