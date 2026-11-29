@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import re
+import unicodedata
 
 from engine import bayes
 from engine import hpo
@@ -290,6 +291,75 @@ def free_text(state: dict, text: str) -> dict:
     found = _free_text_fallback(text, model) if llm.mock else _free_text_llm(text, model)
     s["answers"].update(found)
     return s
+
+
+def _strip_accents(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+
+
+def _resolve_question_text_fallback(text: str, question: dict) -> list:
+    """Deterministic (works without an LLM): which of THIS question's own options are mentioned
+    in the text, matched by label (accent/case-insensitive substring) - never the full free-text
+    vocabulary (Martin, ziadosti/0135). Drops a hit whose matched label is itself a substring of
+    another hit's matched label (e.g. the real DDXPlus "ankle(R)" vs. "posterior aspect of the
+    ankle(R)") - keeps only the most specific match instead of silently accepting both."""
+    low = _strip_accents(text.lower())
+    hits = []  # (value, matched_label)
+    for option in question.get("options", []):
+        for field in ("label_en", "label_sk"):
+            label = option.get(field)
+            if label:
+                normalized = _strip_accents(label.lower())
+                if normalized in low:
+                    hits.append((option["value"], normalized))
+                    break
+    labels = [label for _, label in hits]
+    return [value for value, label in hits if not any(label != other and label in other for other in labels)]
+
+
+def _resolve_question_text_llm(text: str, question: dict) -> list:
+    options = [o["value"] for o in question.get("options", [])]
+    system = (
+        "The patient was asked this question and typed a free-text answer. Map it to zero, one, "
+        "or more of the allowed option values below - never invent a value outside this list, and "
+        f"return an empty list if you're not sure. Question: {question.get('question_en')!r}. "
+        f"Allowed values: {options}. Reply with JSON {{\"values\": [str, ...]}}."
+    )
+    try:
+        reply = _get_llm().json("parser", system, text)
+    except RuntimeError:
+        return []
+    valid = set(options)
+    return [v for v in reply.get("values", []) if v in valid]
+
+
+def answer_active_question_text(state: dict, text: str) -> dict:
+    """For the current categorical/multi question, resolves typed SK/EN text against ONLY that
+    question's own option values (Martin, ziadosti/0135) - e.g. "it hurts in my jaw and left arm"
+    against a long pain-location list. Returns {"state": ..., "resolved": bool} - deliberately NOT
+    a bare state like the other PLAN.md 5.2 functions, because the caller needs to tell "answered"
+    apart from "ask the patient to clarify" (resolved=False leaves `state` unchanged: never
+    guesses, never silently marks a symptom absent, never advances to a different question).
+    For a categorical question, 2+ candidate options is exactly as unresolved as zero - ambiguous,
+    not a guess. "Don't know" (value=None) and red-flag precedence are untouched; this only ever
+    runs instead of a structured click, through the same validated engine.answer()."""
+    question = next_question(state)
+    if question is None or question["type"] not in ("categorical", "multi"):
+        return {"state": state, "resolved": False}
+    # next_question() returns the already-localized public shape (one "label" per option, picked
+    # for the session's lang) - resolution needs the raw evidence definition, with both
+    # label_en/label_sk, so a reply in either language can match.
+    model = load_model()
+    raw_question = model.evidences_by_id[question["id"]]
+
+    llm = _get_llm()
+    matched = (_resolve_question_text_fallback(text, raw_question) if llm.mock
+               else _resolve_question_text_llm(text, raw_question))
+    if not matched or (question["type"] == "categorical" and len(matched) != 1):
+        return {"state": state, "resolved": False}
+
+    value = matched[0] if question["type"] == "categorical" else matched
+    return {"state": answer(state, question["id"], value), "resolved": True}
 
 
 def update(state: dict, change) -> dict:

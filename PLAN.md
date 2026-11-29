@@ -101,6 +101,13 @@ engine.result(state) -> {
 engine.update(state, change_text | findings) -> state            # check-back or doctor findings
 engine.has_red_flag(state) -> bool  # same rules as result()'s red_flag, skips the differential/HPO -
                                      # for a cheap "should I stop right now" check (Tomáš, ziadosti/0054)
+engine.answer_active_question_text(state, text) -> {"state": state, "resolved": bool}
+  # Martin, ziadosti/0135: for a long categorical/multi option list (e.g. "where does the pain
+  # radiate?"), resolves typed SK/EN text against ONLY that question's own options - never the
+  # full free-text vocabulary. resolved=False means `state` is unchanged (ambiguous/unmapped -
+  # ask the patient to clarify; a categorical match on 2+ options counts as ambiguous, not a
+  # guess). Note the return shape: unlike the other functions above, not a bare state - the
+  # caller needs to distinguish "answered" from "please clarify, don't advance".
 ```
 `confidence_level` thresholds: ≥0.8 high (matches the stop rule), 0.4-0.8 medium, <0.4 low - tune later if the numbers say otherwise.
 All three new fields are additive; existing consumers that only read `triage`/`top`/`missing`/etc. keep working unchanged.

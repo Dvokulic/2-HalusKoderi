@@ -502,3 +502,104 @@ def test_has_red_flag_matches_result_without_computing_the_differential():
     s = engine.answer(s, "shortness_of_breath", True)
     assert engine.has_red_flag(s) is True
     assert engine.result(s)["triage"] == "112"
+
+
+def _pain_radiation_model() -> ModelData:
+    # Mirrors the real DDXPlus E_57 ("Does the pain radiate to another location?") that prompted
+    # this request (ziadosti/0135): a multi question with a long option list.
+    # 2 diseases (not 1!) - with only one, the posterior is trivially 100% confident before any
+    # question is even asked, so next_question would stop immediately (same pitfall as earlier).
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com", "triage_default": "home", "checkback_days": 3}
+    pain_radiates = {
+        "id": "pain_radiates", "type": "multi",
+        "question_en": "Does the pain radiate to another location?", "question_sk": "Vyžaruje bolesť inde?",
+        "options": [
+            {"value": "nowhere", "label_en": "nowhere", "label_sk": "nikde"},
+            {"value": "jaw", "label_en": "jaw", "label_sk": "čeľusť"},
+            {"value": "left_arm", "label_en": "left arm", "label_sk": "ľavá ruka"},
+            {"value": "back", "label_en": "back", "label_sk": "chrbát"},
+        ],
+    }
+    likelihoods = {f"pain_radiates={o['value']}": 0.5 for o in pain_radiates["options"]}
+    return ModelData(diseases=[{**disease, "id": "x", "prior": 0.5}, {**disease, "id": "y", "prior": 0.5}],
+                      evidences=[pain_radiates], likelihoods={"x": likelihoods, "y": likelihoods},
+                      red_flags=[], source="fallback")
+
+
+def test_answer_active_question_text_resolves_multi_select_in_english(monkeypatch):
+    monkeypatch.setattr(engine, "load_model", _pain_radiation_model)
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    s = engine.new_session({}, "en")
+    r = engine.answer_active_question_text(s, "it radiates to my jaw and left arm")
+    assert r["resolved"] is True
+    assert sorted(r["state"]["answers"]["pain_radiates"]) == ["jaw", "left_arm"]
+
+
+def test_answer_active_question_text_resolves_multi_select_in_slovak(monkeypatch):
+    monkeypatch.setattr(engine, "load_model", _pain_radiation_model)
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    s = engine.new_session({}, "sk")
+    r = engine.answer_active_question_text(s, "bolesť mi ide do čeľuste")
+    assert r["resolved"] is True
+    assert r["state"]["answers"]["pain_radiates"] == ["jaw"]
+
+
+def test_answer_active_question_text_asks_for_clarification_when_unrecognized(monkeypatch):
+    monkeypatch.setattr(engine, "load_model", _pain_radiation_model)
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    s = engine.new_session({}, "en")
+    r = engine.answer_active_question_text(s, "I had a sandwich for lunch")
+    assert r["resolved"] is False
+    assert r["state"] == s  # unchanged - question stays active, nothing guessed or advanced
+
+
+def test_answer_active_question_text_categorical_ambiguity_is_not_a_guess(monkeypatch):
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com", "triage_default": "home", "checkback_days": 3}
+    color = {"id": "rash_color", "type": "categorical", "question_en": "What color is the rash?",
+              "question_sk": "Aká je farba vyrážky?",
+              "options": [{"value": "red", "label_en": "red", "label_sk": "červená"},
+                          {"value": "pink", "label_en": "pink", "label_sk": "ružová"}]}
+    likelihoods = {"rash_color=red": 0.5, "rash_color=pink": 0.5}
+    model = ModelData(diseases=[{**disease, "id": "x", "prior": 0.5}, {**disease, "id": "y", "prior": 0.5}],
+                       evidences=[color], likelihoods={"x": likelihoods, "y": likelihoods},
+                       red_flags=[], source="fallback")
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    s = engine.new_session({}, "en")
+    r = engine.answer_active_question_text(s, "a reddish pink rash")  # matches both options
+    assert r["resolved"] is False and r["state"] == s
+
+
+def test_answer_active_question_text_does_not_apply_to_binary_questions(monkeypatch):
+    s = engine.new_session({}, "en")  # fallback model's first question ("fever") is binary
+    r = engine.answer_active_question_text(s, "yes definitely")
+    assert r["resolved"] is False and r["state"] == s
+
+
+def test_answer_active_question_text_prefers_the_more_specific_label(monkeypatch):
+    # Real DDXPlus shape (david-reviewer, ziadosti/0135): "ankle(R)" is a substring of "posterior
+    # aspect of the ankle(R)" - a sentence mentioning the longer one must not silently also tick
+    # the shorter one.
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com", "triage_default": "home", "checkback_days": 3}
+    location = {
+        "id": "pain_location", "type": "multi",
+        "question_en": "Where is the pain?", "question_sk": "Kde je bolest?",
+        "options": [
+            {"value": "ankle_r", "label_en": "ankle(R)", "label_sk": "členok (vpravo)"},
+            {"value": "posterior_ankle_r", "label_en": "posterior aspect of the ankle(R)",
+             "label_sk": "zadná časť členka (vpravo)"},
+        ],
+    }
+    likelihoods = {f"pain_location={o['value']}": 0.5 for o in location["options"]}
+    model = ModelData(diseases=[{**disease, "id": "x", "prior": 0.5}, {**disease, "id": "y", "prior": 0.5}],
+                       evidences=[location], likelihoods={"x": likelihoods, "y": likelihoods},
+                       red_flags=[], source="fallback")
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    s = engine.new_session({}, "en")
+    r = engine.answer_active_question_text(s, "pain in the posterior aspect of the ankle(R)")
+    assert r["resolved"] is True
+    assert r["state"]["answers"]["pain_location"] == ["posterior_ankle_r"]  # not also "ankle_r"
