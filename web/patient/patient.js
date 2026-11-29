@@ -24,8 +24,8 @@ let pending = false;
 let openingRequest;
 let evidenceCatalog;
 let doctorIdleTimer;
-let doctorWritingSession;
-const DOCTOR_IMAGE = "../shared/doctor-motion.svg";
+let doctorIdeaSession;
+const IDEA_AFTER_ANSWERS = 17;
 const t = (key, values) => translate(sharedCopy, lang, key, values);
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]
@@ -57,17 +57,13 @@ function showError(key) {
   return notice;
 }
 
-function setDoctorPose(pose) {
-  const character = app.querySelector(".doctor-character");
-  const source = `${DOCTOR_IMAGE}#${pose}`;
-  if (character && character.getAttribute("src") !== source) character.src = source;
-}
-
 function scheduleDoctorIdle() {
   clearTimeout(doctorIdleTimer);
+  delete app.dataset.doctorIdle;
   if (app.hasAttribute("aria-busy") || !app.querySelector(".doctor-question")) return;
-  setDoctorPose("ready");
-  doctorIdleTimer = setTimeout(() => setDoctorPose("waiting"), 2500);
+  doctorIdleTimer = setTimeout(() => {
+    app.dataset.doctorIdle = "true";
+  }, 2500);
 }
 
 function registrationError(detail) {
@@ -85,10 +81,8 @@ async function run(action, credentials = false) {
   const doctorFeedback = app.querySelector(".doctor-feedback");
   let thinkingTimer;
   if (doctorFeedback) {
-    setDoctorPose("ready");
     doctorFeedback.hidden = true;
     thinkingTimer = setTimeout(() => {
-      setDoctorPose("thinking");
       doctorFeedback.querySelector(".doctor-message").textContent = t("doctorThinking");
       doctorFeedback.dataset.state = "thinking";
       doctorFeedback.hidden = false;
@@ -138,17 +132,15 @@ function button(action, key, secondary = false) {
 
 function renderDoctorFeedback() {
   return `<div class="doctor-feedback" role="status" tabindex="-1" hidden>
+    <img class="doctor-feedback-avatar" src="../shared/doctor-avatar.svg" alt="" width="54" height="54">
     <p class="doctor-bubble"><span class="doctor-message"></span><span class="thinking-dots" aria-hidden="true">•••</span></p>
   </div>`;
 }
 
-function renderDoctorPortrait(pose = "ready") {
-  return `<img class="doctor-character" src="${DOCTOR_IMAGE}#${pose}" alt="" width="60" height="82">`;
-}
-
-function renderDoctorQuestion(text) {
+function renderDoctorQuestion(text, idea = false) {
+  const avatar = idea ? "doctor-motion.svg#idea" : "doctor-avatar.svg";
   return `<p class="question doctor-question" aria-live="polite">
-    ${renderDoctorPortrait()}
+    <img class="doctor-question-avatar" src="../shared/${avatar}" alt="" width="42" height="42">
     <span>${escape(text)}</span>
   </p>`;
 }
@@ -198,13 +190,18 @@ function render() {
   document.querySelectorAll("[data-language]").forEach((option) => {
     option.setAttribute("aria-pressed", String(option.dataset.language === lang));
   });
+  const idea = interview && doctorIdeaSession !== interview.session_id && (
+    (view === "interview" && interview.progress.answered >= IDEA_AFTER_ANSWERS)
+    || (view === "result" && !isUrgent(result))
+  );
+  if (idea) doctorIdeaSession = interview.session_id;
   const content = {
     auth: renderAuth, register: renderAuth, details: renderDetails, symptoms: renderSymptoms, interview: renderInterview,
     result: renderResult, history: renderHistory,
     "result-pending": renderPendingResult,
-  }[view]();
+  }[view](idea);
   const mild = view === "result" && result.likely_nothing_serious === true && !isUrgent(result);
-  app.innerHTML = `<section class="card"${mild ? ' data-mild-result="true"' : ""}>${content}</section>`;
+  app.innerHTML = `<section class="card"${mild ? ' data-mild-result="true"' : ""}${idea ? ' data-doctor-idea' : ""}>${content}</section>`;
   const values = draft ?? (view === "details" && patientDetails ? Object.entries(patientDetails) : null);
   if (values) {
     const form = app.querySelector(`form[data-form="${formName}"]`);
@@ -275,7 +272,7 @@ function renderSymptoms() {
     </form>`;
 }
 
-function renderInterview() {
+function renderInterview(idea) {
   const question = interview.question;
   const useText = (question.type === "categorical" || question.type === "multi") && question.options.length > 6;
   const unknown = `<button type="button" class="secondary" data-answer="unknown">${escape(t("noAnswer"))}</button>`;
@@ -306,7 +303,7 @@ function renderInterview() {
   }
   return `<h1>${escape(t("title"))}</h1>
     <p class="muted">${escape(t("answered"))}: <span id="answered-count">${interview.progress.answered}</span></p>
-    ${renderDoctorQuestion(question.text)}
+    ${renderDoctorQuestion(question.text, idea)}
     ${renderDoctorFeedback()}
     ${useText ? answers : `<form data-form="free-text">
       <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000"></textarea></label>
@@ -358,16 +355,14 @@ function isUrgent(currentResult) {
   return stopsInterview(currentResult) || currentResult.triage === "emergency";
 }
 
-function renderResult() {
+function renderResult(idea) {
   const urgent = isUrgent(result);
   const stopped = stopsInterview(result);
   const [top, ...others] = result.top ?? [];
   const rareWatch = result.rare_watch ?? [];
   const refinement = (result.refine_by ?? []).filter((item) => item.question?.trim());
-  const pose = doctorWritingSession === interview.session_id ? "notes" : "writing";
-  if (!urgent) doctorWritingSession = interview.session_id;
-  return `${!urgent ? `<div class="doctor-result-heading">
-    ${renderDoctorPortrait(pose)}
+  return `${idea ? `<div class="doctor-result-heading">
+    <img src="../shared/doctor-motion.svg#idea" alt="" width="64" height="76">
     <h1>${escape(t("result"))}</h1>
   </div>` : `<h1>${escape(t("result"))}</h1>`}
     ${result.mock ? `<p class="muted">${escape(t("mock"))}</p>` : ""}
@@ -417,7 +412,7 @@ function renderShare() {
 }
 
 function renderPendingResult() {
-  return `<div class="doctor-result-heading">${renderDoctorPortrait()}<h1>${escape(t("result"))}</h1></div>
+  return `<h1>${escape(t("result"))}</h1>
     ${renderDoctorFeedback()}
     <div class="actions">${button("retry-result", "retryResult")}${button("home", "back", true)}</div>`;
 }
