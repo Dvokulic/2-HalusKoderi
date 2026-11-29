@@ -85,6 +85,16 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
 .card .question.urgent { background: #fce8df; }
 .doctor-question { display: flex; align-items: center; gap: .7rem; }
 .doctor-question-avatar { flex: none; border-radius: 50%; object-fit: cover; }
+#app[data-doctor-idle] .card:not([data-doctor-idea]) .doctor-question-avatar {
+  animation: doctor-idle 5s ease-in-out infinite;
+}
+@keyframes doctor-idle { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-3deg); } 34% { transform: rotate(1deg); } 55% { transform: rotate(0); } }
+.card[data-doctor-idea] .doctor-question-avatar {
+  width: 64px; height: 72px; border-radius: .65rem; object-fit: cover; object-position: top;
+}
+.doctor-result-heading { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; }
+.doctor-result-heading img { flex: none; border-radius: .65rem; object-fit: cover; object-position: top; }
+.doctor-result-heading h1 { margin: 0; }
 .card .action-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 .card .action-list label.choice {
   min-height: 2.6rem; padding: .45rem .65rem; border: 1px solid var(--line); border-radius: .55rem;
@@ -164,6 +174,15 @@ footer { padding-top: .65rem; border-top: 1px solid var(--line); }
     animation: doctor-panel-pulse 4.6s ease-out both;
   }
   .card:has(> p.question[aria-live]) :is(.doctor-feedback-avatar, .doctor-question-avatar) { display: none; }
+  #app[data-doctor-idle] .card:has(> p.question[aria-live]):not([data-doctor-idea])::before {
+    animation: doctor-idle 5s ease-in-out infinite;
+  }
+  .card[data-doctor-idea]:has(> p.question[aria-live])::before {
+    background-image: url("./doctor-motion.svg#idea");
+    background-size: cover;
+    background-position: center top;
+  }
+  .card[data-doctor-idea]:has(> p.question[aria-live])::after { display: none; }
   .card:has(> p.question[aria-live]):has(.doctor-feedback[data-state="thinking"]:not([hidden]))::before {
     animation: doctor-thinking-sway 2.2s ease-in-out infinite;
   }
@@ -178,6 +197,8 @@ footer { padding-top: .65rem; border-top: 1px solid var(--line); }
   .card:has(> p.question[aria-live])::after { display: none; }
   .doctor-feedback[data-state="thinking"] :is(.doctor-feedback-avatar, .thinking-dots),
   .card:has(.doctor-feedback[data-state="thinking"]:not([hidden]))::before { animation: none !important; }
+  #app[data-doctor-idle] .card:has(> p.question[aria-live])::before,
+  #app[data-doctor-idle] .card:not([data-doctor-idea]) .doctor-question-avatar { animation: none; }
 }
 @media (max-width: 440px) {
   .site-header { min-height: 66px; gap: .5rem; }
