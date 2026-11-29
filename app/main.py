@@ -20,7 +20,7 @@ from uuid import UUID
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, StringConstraints, field_validator
+from pydantic import BaseModel, Field, StringConstraints, ValidationInfo, field_validator
 
 from engine import core as core_engine
 
@@ -60,11 +60,12 @@ class PatientProfile(BaseModel):
     weight_kg: float | None = Field(default=None, gt=0, allow_inf_nan=False, strict=True)
     pregnancy_status: Literal["yes", "no", "unknown"] | None = None
 
-    @field_validator("weight_kg", mode="before")
+    @field_validator("age", "weight_kg", mode="before")
     @classmethod
-    def reject_non_finite_weight(cls, value):
+    def reject_non_finite_profile_number(cls, value, info: ValidationInfo):
         if isinstance(value, float) and not math.isfinite(value):
-            raise HTTPException(422, "Weight must be a positive finite number")
+            detail = "Age must be a finite number" if info.field_name == "age" else "Weight must be a positive finite number"
+            raise HTTPException(422, detail)
         return value
 
 

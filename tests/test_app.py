@@ -72,10 +72,11 @@ def test_optional_weight_and_pregnancy_are_session_data_visible_to_authorized_cl
         register(doctor, "doctor@example.test", role="doctor")
         for weight in (0, -1, True, "70", [], {}):
             assert patient.post("/api/sessions", json={"weight_kg": weight}).status_code == 422
-        for raw_weight in ("1e999", "-1e999", "NaN"):
-            response = patient.post("/api/sessions", content=f'{{"weight_kg": {raw_weight}}}',
-                                    headers={"Content-Type": "application/json"})
-            assert response.status_code == 422
+        for field in ("age", "weight_kg"):
+            for raw_value in ("1e999", "-1e999", "NaN"):
+                response = patient.post("/api/sessions", content=f'{{"{field}": {raw_value}}}',
+                                        headers={"Content-Type": "application/json"})
+                assert response.status_code == 422
         assert patient.post("/api/sessions", json={"pregnancy_status": "maybe"}).status_code == 422
 
         for profile in ({}, {"age": 30, "sex": "F"},
