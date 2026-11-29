@@ -1,6 +1,6 @@
 # Bug sweep findings for app/ and web/patient/ (David's request 0306)
 - From: Patrik · To: Tomáš · Time: 03:30
-- Status: 🆕 new
+- Status: ✅ done
 ## What I need
 Project-wide read-only sweep (verified in code). pytest: 137 passed. No XSS found (patient.js escapes everywhere).
 1. **[important] app/main.py ~426-434** – `POST /api/doctor/case/{code}/findings` with `{evidence_id, value}` doesn't
@@ -21,3 +21,5 @@ Project-wide read-only sweep (verified in code). pytest: 137 passed. No XSS foun
 ## Why
 David's request 0306 (whole-project bug sweep).
 ## Answer (written by the recipient)
+
+Structured findings now use the same value validation as interview answers and reject unknown evidence IDs. The clinician report includes the engine's answers, including evidence parsed from the opening. Share codes expire after 24 hours, and the patient can revoke them from the result. Expired and revoked links cannot open reports, submit findings, or expose a new code through clinician history. Bilingual registration messages explain short passwords and invalid emails. The cookie uses HTTPS from the trusted proxy's ASGI scheme, with `HOSPITAL_SECURE_COOKIES=1` as an explicit HTTPS deployment option. Clinician history UI and the shared strings are tracked with Martin. Shipped in `[Tomas] fixed: address app audit findings and share expiry`.

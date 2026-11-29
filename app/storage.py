@@ -43,7 +43,8 @@ class Storage:
                     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
                 CREATE TABLE IF NOT EXISTS shares (
-                    code TEXT PRIMARY KEY, session_id TEXT UNIQUE NOT NULL REFERENCES sessions(id)
+                    code TEXT PRIMARY KEY, session_id TEXT UNIQUE NOT NULL REFERENCES sessions(id),
+                    expires_at INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE IF NOT EXISTS clinician_visits (
                     visit_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -60,3 +61,8 @@ class Storage:
                     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
                 );
             """)
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                columns = {row["name"] for row in db.execute("PRAGMA table_info(shares)")}
+                if "expires_at" not in columns:
+                    db.execute("ALTER TABLE shares ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0")

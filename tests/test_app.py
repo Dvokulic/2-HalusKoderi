@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app.main import create_app
 from app.security import COOKIE_NAME
@@ -47,7 +48,7 @@ def test_authenticated_interview_history_and_share(tmp_path):
         assert report["profile"] == {"age": 32, "sex": "F"}
         assert report["top"][0]["name"] == "Influenza"
         assert doctor.post(f"/api/doctor/case/{code}/findings",
-                           json={"evidence_id": "demo_exam", "value": True}).status_code == 200
+                           json={"evidence_id": "fever", "value": True}).status_code == 200
         assert patient.get("/api/history").json()[0]["timeline"][-1]["kind"] == "finding"
         assert patient.post(f"/api/sessions/{case_id}/change",
                             json={"text": "A new synthetic symptom"}).status_code == 200
@@ -109,6 +110,55 @@ def test_clinician_history_records_only_successful_visits_per_account(tmp_path):
         assert doctor.get(f"/api/doctor/case/{first_code}").status_code == 404
 
 
+def test_shares_expire_and_revocation_does_not_leak_replacement_codes(tmp_path):
+    db_path = tmp_path / "demo.db"
+    with sqlite3.connect(db_path) as db:
+        db.execute("CREATE TABLE shares (code TEXT PRIMARY KEY, session_id TEXT UNIQUE NOT NULL REFERENCES sessions(id))")
+    with TestClient(create_app(db_path, engine=mock)) as patient, TestClient(create_app(db_path, engine=mock)) as doctor:
+        register(patient)
+        register(doctor, "doctor@example.test", role="doctor")
+        case_id = patient.post("/api/sessions").json()["session_id"]
+        share_path = f"/api/sessions/{case_id}/share"
+        assert patient.get(share_path).json() is None
+        original = patient.post(share_path).json()
+        assert original["expires_at"] > 0
+        assert patient.get(share_path).json() == original == patient.post(share_path).json()
+        report_path = f"/api/doctor/case/{original['code']}"
+        assert doctor.get(report_path).status_code == 200
+        assert doctor.get("/api/doctor/history").json()[0]["code"] == original["code"]
+        assert doctor.delete(share_path).status_code == 403
+
+        with sqlite3.connect(db_path) as db:
+            db.execute("UPDATE shares SET expires_at = 0 WHERE session_id = ?", (case_id,))
+        assert patient.get(share_path).json() is None
+        assert doctor.get(report_path).status_code == 404
+        assert doctor.post(report_path + "/findings", json={"text": "Synthetic note"}).status_code == 404
+        assert doctor.get("/api/doctor/history").json() == []
+
+        replacement = patient.post(share_path).json()
+        assert replacement["code"] != original["code"]
+        assert doctor.get("/api/doctor/history").json() == []
+        replacement_path = f"/api/doctor/case/{replacement['code']}"
+        assert doctor.get(replacement_path).status_code == 200
+        assert patient.delete(share_path).status_code == 204
+        assert patient.delete(share_path).status_code == 204
+        assert doctor.get(replacement_path).status_code == 404
+        assert doctor.get("/api/doctor/history").json() == []
+        assert patient.get(f"/api/sessions/{case_id}/result").status_code == 200
+
+
+def test_cookie_security_uses_trusted_proxy_scheme_or_deploy_override(tmp_path, monkeypatch):
+    monkeypatch.delenv("HOSPITAL_SECURE_COOKIES", raising=False)
+    app = create_app(tmp_path / "demo.db", engine=mock)
+    proxied = ProxyHeadersMiddleware(app, trusted_hosts=["127.0.0.1"])
+    with TestClient(proxied, client=("127.0.0.1", 1234), headers={"X-Forwarded-Proto": "https"}) as client:
+        assert "; secure" in register(client, "trusted@example.test").headers["set-cookie"].lower()
+    with TestClient(proxied, client=("198.51.100.1", 1234), headers={"X-Forwarded-Proto": "https"}) as client:
+        assert "; secure" not in register(client, "untrusted@example.test").headers["set-cookie"].lower()
+        monkeypatch.setenv("HOSPITAL_SECURE_COOKIES", "1")
+        assert "; secure" in register(client, "forced@example.test").headers["set-cookie"].lower()
+
+
 def test_synthetic_red_flag_stops_questions_and_hides_routine_result(tmp_path):
     app = create_app(tmp_path / "demo.db", engine=mock)
     with TestClient(app) as patient, TestClient(app) as stranger:
@@ -152,6 +202,7 @@ def test_opening_description_seeds_questions_once_and_bypasses_them_when_urgent(
         code = patient.post(path + "/share").json()["code"]
         report = doctor.get(f"/api/doctor/case/{code}").json()
         assert report["profile"] == {"age": 32}
+        assert report["answers"] == {"fever": True, "cough": True}
         assert len(report["timeline"]) == 1
         assert report["timeline"][0]["text"] == "Mám horúčku a kašeľ."
         assert len(patient.get("/api/history").json()) == 1
@@ -345,6 +396,16 @@ def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp
         before = doctor.get(report_path).json()
         assert before["profile"] == {"age": 0}
         assert not before.get("mock")
+
+        invalid_findings = [
+            {"evidence_id": "fever", "value": "yes"},
+            {"evidence_id": "fever", "value": 1},
+            {"evidence_id": "onset", "value": "unlisted"},
+            {"evidence_id": "unknown", "value": True},
+        ]
+        for finding in invalid_findings:
+            assert doctor.post(report_path + "/findings", json=finding).status_code == 422
+        assert doctor.get(report_path).json() == before
 
         response = doctor.post(report_path + "/findings", json={"evidence_id": "fever", "value": True})
         assert response.status_code == 200, response.text

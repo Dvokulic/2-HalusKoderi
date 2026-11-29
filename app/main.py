@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 Language = Literal["sk", "en"]
 Role = Literal["patient", "doctor"]
 LanguageOverride = Annotated[Language | None, Query()]
+SHARE_SECONDS = 24 * 60 * 60
 
 
 class Credentials(BaseModel):
@@ -153,6 +154,18 @@ def localized_state(row, language: Language | None):
     return state
 
 
+def validate_evidence_value(evidence, value):
+    valid_options = [option["value"] for option in evidence["options"]]
+    valid = (
+        value is None
+        or (evidence["type"] == "binary" and type(value) is bool)
+        or (evidence["type"] == "categorical" and value in valid_options)
+        or (evidence["type"] == "multi" and isinstance(value, list) and all(item in valid_options for item in value))
+    )
+    if not valid:
+        raise HTTPException(422, "Answer does not match the evidence options")
+
+
 def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> FastAPI:
     storage = Storage(Path(db_path or os.getenv("HOSPITAL_DB_PATH") or ROOT / "app" / "app.db"))
 
@@ -208,7 +221,8 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         db.execute("INSERT INTO login_sessions VALUES (?, ?, ?)",
                    (hash_token(token), user_id, int(time.time()) + SESSION_SECONDS))
         response.set_cookie(COOKIE_NAME, token, max_age=SESSION_SECONDS, httponly=True,
-                            secure=request.url.scheme == "https", samesite="lax")
+                            secure=request.url.scheme == "https" or os.getenv("HOSPITAL_SECURE_COOKIES") == "1",
+                            samesite="lax")
 
     def owned_session(db, case_id, user):
         require_role(user, "patient")
@@ -222,11 +236,16 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         require_role(user, "doctor")
         row = db.execute("""
             SELECT sessions.* FROM shares JOIN sessions ON shares.session_id = sessions.id
-            WHERE shares.code = ?
-        """, (code.strip().upper(),)).fetchone()
+            WHERE shares.code = ? AND shares.expires_at > ?
+        """, (code.strip().upper(), int(time.time()))).fetchone()
         if not row:
             raise HTTPException(404, "Shared case not found")
         return row
+
+    def active_share(db, case_id, now):
+        row = db.execute("SELECT code, expires_at FROM shares WHERE session_id = ? AND expires_at > ?",
+                         (case_id, now)).fetchone()
+        return dict(row) if row else None
 
     def timeline(db, case_id):
         rows = db.execute("""
@@ -342,15 +361,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
                         raise HTTPException(422, "answer_needs_clarification")
                     payload["value"] = value
                 value = payload["value"]
-                valid_options = [option["value"] for option in question["options"]]
-                valid = (
-                    (question["type"] == "binary" and type(value) is bool)
-                    or (question["type"] == "categorical" and value in valid_options)
-                    or (question["type"] == "multi" and isinstance(value, list)
-                        and all(item in valid_options for item in value))
-                )
-                if value is not None and not valid:
-                    raise HTTPException(422, "Answer does not match the question options")
+                validate_evidence_value(question, value)
                 state = engine.answer(state, question["id"], value)
             save_update(db, row, state, "answer", {**payload, "question": question})
         return interview_status(state)
@@ -384,15 +395,40 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
                     for row in rows]
 
     @app.post("/api/sessions/{case_id}/share")
-    def share(case_id: str, user=Depends(current_user), lang: LanguageOverride = None):
+    def share(case_id: str, response: Response, user=Depends(current_user), lang: LanguageOverride = None):
+        response.headers["Cache-Control"] = "no-store"
         with storage.connection() as db:
             owned_session(db, case_id, user)
+            db.execute("BEGIN IMMEDIATE")
+            now = int(time.time())
+            current = active_share(db, case_id, now)
+            if current:
+                return current
+            db.execute("DELETE FROM shares WHERE session_id = ?", (case_id,))
+            db.execute("DELETE FROM clinician_visits WHERE session_id = ?", (case_id,))
             code = secrets.token_hex(8).upper()
-            db.execute("INSERT OR IGNORE INTO shares VALUES (?, ?)", (code, case_id))
-            row = db.execute("SELECT code FROM shares WHERE session_id = ?", (case_id,)).fetchone()
-            if not row:
+            expires_at = now + SHARE_SECONDS
+            saved = db.execute("""
+                INSERT INTO shares (code, session_id, expires_at) VALUES (?, ?, ?)
+                ON CONFLICT(code) DO NOTHING
+            """, (code, case_id, expires_at))
+            if not saved.rowcount:
                 raise HTTPException(503, "Could not generate a share code. Please try again.")
-            return {"code": row["code"]}
+            return {"code": code, "expires_at": expires_at}
+
+    @app.get("/api/sessions/{case_id}/share")
+    def share_status(case_id: str, response: Response, user=Depends(current_user)):
+        response.headers["Cache-Control"] = "no-store"
+        with storage.connection() as db:
+            owned_session(db, case_id, user)
+            return active_share(db, case_id, int(time.time()))
+
+    @app.delete("/api/sessions/{case_id}/share", status_code=204)
+    def revoke_share(case_id: str, user=Depends(current_user)):
+        with storage.connection() as db:
+            owned_session(db, case_id, user)
+            db.execute("DELETE FROM shares WHERE session_id = ?", (case_id,))
+            db.execute("DELETE FROM clinician_visits WHERE session_id = ?", (case_id,))
 
     @app.get("/api/doctor/history")
     def doctor_history(response: Response, user=Depends(current_user)):
@@ -402,9 +438,9 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             rows = db.execute("""
                 SELECT clinician_visits.session_id, shares.code, clinician_visits.last_opened_at
                 FROM clinician_visits JOIN shares ON shares.session_id = clinician_visits.session_id
-                WHERE clinician_visits.doctor_id = ?
+                WHERE clinician_visits.doctor_id = ? AND shares.expires_at > ?
                 ORDER BY clinician_visits.visit_id DESC
-            """, (user["id"],)).fetchall()
+            """, (user["id"], int(time.time()))).fetchall()
         return [dict(row) for row in rows]
 
     @app.get("/api/doctor/case/{code}")
@@ -413,7 +449,9 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             row = shared_session(db, code, user)
             state = localized_state(row, lang or user["lang"])
             report = {"session_id": row["id"], "profile": state["profile"],
-                      "timeline": timeline(db, row["id"]), **engine.result(state)}
+                      "timeline": timeline(db, row["id"]), "answers": state["answers"], **engine.result(state)}
+            db.execute("BEGIN IMMEDIATE")
+            shared_session(db, code, user)
             db.execute("""
                 INSERT INTO clinician_visits (doctor_id, session_id, last_opened_at)
                 VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
@@ -427,7 +465,18 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         payload = body.record()
         with storage.connection() as db:
             row = shared_session(db, code, user)
+            if "evidence_id" in payload:
+                evidence_id = payload["evidence_id"]
+                if engine is core_engine:
+                    evidence = core_engine.load_model().evidences_by_id.get(evidence_id)
+                else:
+                    evidence = next((item for item in engine.QUESTIONS if item["id"] == evidence_id), None)
+                if evidence is None:
+                    raise HTTPException(422, "Unknown evidence ID")
+                validate_evidence_value(evidence, payload["value"])
             state = engine.update(localized_state(row, None), payload)
+            db.execute("BEGIN IMMEDIATE")
+            shared_session(db, code, user)
             save_update(db, row, state, "finding", payload)
             db.execute("INSERT INTO findings (session_id, doctor_id, payload) VALUES (?, ?, ?)",
                        (row["id"], user["id"], json.dumps(payload)))

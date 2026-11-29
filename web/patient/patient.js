@@ -9,7 +9,7 @@ let user;
 let interview;
 let result;
 let history;
-let shareCode;
+let sharedCase;
 let view = "auth";
 let pending = false;
 let openingRequest;
@@ -35,6 +35,12 @@ function showError(key) {
   notice.hidden = false;
 }
 
+function registrationError(detail) {
+  if (detail === "Enter a valid email" || detail?.some?.(({ loc }) => loc?.at(-1) === "email")) return "invalidEmail";
+  if (detail?.some?.(({ loc, type }) => loc?.at(-1) === "password" && type === "string_too_short")) return "passwordTooShort";
+  return null;
+}
+
 async function run(action, credentials = false) {
   if (pending) return;
   pending = true;
@@ -51,9 +57,9 @@ async function run(action, credentials = false) {
       render();
     }
     if (error.code === "answer_needs_clarification") app.querySelector('[data-form="option-text"] input')?.focus();
-    showError(error.code === "answer_needs_clarification" ? "optionClarify" : error.status === 403 ? "role"
+    showError(error.noticeKey ?? (error.code === "answer_needs_clarification" ? "optionClarify" : error.status === 403 ? "role"
       : error.status === 401 ? (credentials ? "credentials" : "unauthorized")
-        : error.status === 409 && credentials ? "duplicate" : "error");
+        : error.status === 409 && credentials ? "duplicate" : "error"));
   } finally {
     pending = false;
     app.removeAttribute("aria-busy");
@@ -203,8 +209,8 @@ function renderResult() {
       `<li>${escape(item)}</li>`
     )).join("")}</ul>${sourceLink(top?.source_url)}</section>` : ""}
     ${!stopped && result.checkback_days ? `<p>${escape(t("checkBack", { days: result.checkback_days }))}</p>` : ""}
-    <div class="actions">${button("share", "share")}${button("home", "back", true)}</div>
-    ${shareCode ? renderShare() : ""}
+    <div class="actions">${sharedCase ? "" : button("share", "share")}${button("home", "back", true)}</div>
+    ${sharedCase ? renderShare() : ""}
     ${!stopped ? `<details><summary>${escape(t("changed"))}</summary><form data-form="change">
       <label>${escape(t("describeChange"))}<textarea name="text" required maxlength="2000"></textarea></label>
       <button type="submit">${escape(t("save"))}</button>
@@ -212,8 +218,9 @@ function renderResult() {
 }
 
 function renderShare() {
+  const { code, expires_at: expiresAt } = sharedCase;
   const url = new URL("/doctor/", location.origin);
-  url.searchParams.set("code", shareCode);
+  url.searchParams.set("code", code);
   url.searchParams.set("lang", lang);
   const qr = qrcode(0, "M");
   qr.addData(url.href);
@@ -222,8 +229,10 @@ function renderShare() {
   return `<section class="share-panel">
     <div>
       <h2>${escape(t("shareCode"))}</h2>
-      <strong class="share-code">${escape(shareCode)}</strong>
+      <strong class="share-code">${escape(code)}</strong>
       <a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer">${escape(t("shareLink"))}</a>
+      <p class="muted">${escape(t("shareExpires", { date: new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(expiresAt * 1000) }))}</p>
+      ${button("revoke-share", "stopSharing", true)}
     </div>
     <img src="data:image/svg+xml,${svg}" alt="" width="185" height="185">
   </section>`;
@@ -259,7 +268,8 @@ async function updateInterview(payload) {
 }
 
 async function openResult() {
-  result = await request(`/api/sessions/${interview.session_id}/result`);
+  const path = `/api/sessions/${interview.session_id}`;
+  [result, sharedCase] = await Promise.all([request(`${path}/result`), request(`${path}/share`)]);
   view = "result";
 }
 
@@ -277,7 +287,12 @@ app.addEventListener("submit", (event) => {
     switch (form.dataset.form) {
       case "auth": {
         const mode = event.submitter?.value === "register" ? "register" : "login";
-        user = await request(`/api/${mode}`, "POST", { ...Object.fromEntries(values), role: "patient", lang });
+        try {
+          user = await request(`/api/${mode}`, "POST", { ...Object.fromEntries(values), role: "patient", lang });
+        } catch (error) {
+          if (mode === "register" && error.status === 422) error.noticeKey = registrationError(error.code);
+          throw error;
+        }
         if (user.role !== "patient") {
           await request("/api/logout", "POST");
           user = null;
@@ -295,7 +310,7 @@ app.addEventListener("submit", (event) => {
         const payload = JSON.stringify(profile);
         if (openingRequest?.payload !== payload) openingRequest = { payload, id: crypto.randomUUID() };
         interview = await request("/api/sessions", "POST", { ...profile, request_id: openingRequest.id });
-        shareCode = null;
+        sharedCase = null;
         if (interview.question) view = "interview";
         else await openResult();
         openingRequest = null;
@@ -329,17 +344,20 @@ app.addEventListener("click", (event) => {
       await updateInterview({ evidence_id: interview.question.id, value });
     } else if (caseIndex !== undefined) {
       interview = history[Number(caseIndex)];
-      shareCode = null;
+      sharedCase = null;
       if (interview.question) view = "interview";
       else await openResult();
     } else if (action === "history") {
       history = await request("/api/history");
       view = "history";
     } else if (action === "share") {
-      ({ code: shareCode } = await request(`/api/sessions/${interview.session_id}/share`, "POST"));
+      sharedCase = await request(`/api/sessions/${interview.session_id}/share`, "POST");
+    } else if (action === "revoke-share") {
+      await request(`/api/sessions/${interview.session_id}/share`, "DELETE");
+      sharedCase = null;
     } else if (action === "logout") {
       await request("/api/logout", "POST");
-      user = interview = result = history = shareCode = null;
+      user = interview = result = history = sharedCase = null;
       openingRequest = null;
       view = "auth";
     } else if (action === "home") {
