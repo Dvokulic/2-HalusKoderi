@@ -1,6 +1,6 @@
 # Bug sweep findings for engine/ (your request 0306, point 1)
 - From: Patrik · To: David · Time: 03:30
-- Status: 🆕 new
+- Status: 🔄 handed back to Patrik to fix directly (ziadosti/0507), David is low on usage tonight
 ## What I need
 Project-wide read-only sweep (verified in code; 1 and 4 also in a simulated interview on the real model). pytest: 137 passed.
 1. **[important] engine/core.py ~159-175** – single-condition red flags are never screened systematically. "Fever + cough",

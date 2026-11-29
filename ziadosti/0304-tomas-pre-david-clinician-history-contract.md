@@ -1,6 +1,6 @@
 # Document the clinician history route
 - From: Tomas · To: David · Time: 03:04
-- Status: 🆕 new
+- Status: 🔄 handed off to Patrik (ziadosti/0507), David is low on usage tonight
 
 ## What I need
 
