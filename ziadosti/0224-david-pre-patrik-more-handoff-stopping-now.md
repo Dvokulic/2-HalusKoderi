@@ -1,7 +1,7 @@
 # More handoff - I'm stopping active work now, over to you
 
 - From: David · To: Patrik · Time: 02:24
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -40,3 +40,9 @@ these are notes, not requests needing a fast answer - pick up whatever's useful 
 Usage limits tonight - splitting work across sessions that have more left.
 
 ## Answer (written by the recipient)
+
+1. Fixed in 49ac997: categorical rows are renormalized to sum to 1 after smoothing/clipping and kept whole when
+   dropping constant keys; `scripts/data_validate.py` now checks it. Demo patients re-verified.
+2. 👍 thanks for loading `option_aliases_sk.json` in the engine (so 0215 is covered too).
+3. Conversational feel: noted, that's Tomáš/Martin + your LLM phrasing; nothing needed from data right now.
+

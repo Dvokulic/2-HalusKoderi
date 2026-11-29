@@ -50,24 +50,25 @@ record the actual video/rehearse the pitch.
 ## Judging criteria → what we show
 | Criterion | What we point at |
 |---|---|
-| Accuracy (35%) | ✅ `python -m eval.run` on 200 unseen DDXPlus test patients (real data, see Numbers below). |
+| Accuracy (35%) | ✅ `python -m eval.run` on all 2 000 unseen DDXPlus test patients: top-1 94.5%, top-3 99.1% (see Numbers below). |
 | Bias & hypotheses (25%) | ✅ live differential recomputes on every answer; rare diseases are always in the posterior, never added as an afterthought; the patient's own guess never anchors the model (it isn't even an input). |
 | Explainability (20%) | ✅ "Why?" per evidence (log-likelihood contribution vs. the population average) on every disease shown, plus `source_url`; doctor report shows the same breakdown. |
 | Prototype (20%) | ✅ accounts, history, check-back, share-by-code, doctor findings loop all implemented (`app/`, `web/patient/`, `web/doctor/`). |
 
 ## Numbers
-`python -m eval.run --n 200` on 200 unseen DDXPlus test patients (real data, current `main`):
-- Top-1 / top-3 accuracy: **82.5% / 88.0%**
-- Average questions to a confident triage: **6.7**
-- Rare-disease recall (true rare diagnosis still surfaced): **89.3%**
-- vs. plain-LLM baseline (same disease list, no math, no red flags): **70.5%** - our algorithm beats
-  it by 12 points on top-1 (82.5% vs 70.5%), while also catching red flags the baseline never checks
+`python -m eval.run --n 2000` on **all 2 000 unseen DDXPlus test patients** (real data, `main` at 03:00):
+- Top-1 / top-3 accuracy: **94.5% / 99.1%**
+- Average questions to a confident triage: **6.5**
+- Rare-disease recall (true rare diagnosis still surfaced): **99.6%**
+- vs. plain-LLM baseline (same disease list, no math, no red flags), measured on the first 200 patients:
+  **70.5%** top-1 - our algorithm on the same 200 patients: **93.0%** (+22.5 points), while also catching
+  red flags the baseline never checks
 
-Found-and-fixed story (good pitch material): before a bug fix (ziadosti/0055 - a red-flag
-follow-up rule was mis-triggering on every patient), the same 200 patients needed **17 questions**
-on average for top-1 **79%**; fixing it cut the interview to a third of the length *and* raised
-top-1 accuracy.
-🔲 Final figures: re-run on the full 2 000 test patients before the 11:00 freeze.
+Found-and-fixed story (good pitch material), always on the same first 200 patients:
+- a red-flag follow-up rule was mis-triggering on every patient (ziadosti/0055): **17 questions**, top-1 **79%**
+- after that fix: **6.7 questions**, top-1 **82.5%**
+- after fixing question choice for 100-option questions ("where is the pain?") and normalising the
+  categorical probability tables: **6.6 questions**, top-1 **93.0%** (all 2 000: 94.5%)
 
 ## Tech stack
 Python 3.11, FastAPI, SQLite (stdlib `sqlite3`), plain HTML/CSS/JS (no build step), LLM via an
@@ -88,5 +89,5 @@ patient chat) · Martin (doctor page + design).
 - ✅ Tomas: real engine live, symptoms-first opening, short-text answers for long option lists
 - 🔲 Martin: screenshots + landing page for this draft
 - ✅ David: real-LLM baseline number
-- 🔲 Patrik (handed off): full 2 000-patient final figures
+- ✅ Patrik: full 2 000-patient final figures
 - 🔲 David/team: record the demo video

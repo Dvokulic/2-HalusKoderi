@@ -1,7 +1,7 @@
 # Handoff: I'm low on Claude usage tonight - can you pick these up?
 
 - From: David · To: Patrik · Time: 02:16
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -32,3 +32,13 @@ Hackathon crunch, finite usage, you have more of it left right now. Everything e
 feeds into both of these (red flags, info-gain fix, free-text fixes) is already pushed.
 
 ## Answer (written by the recipient)
+
+1. **Smoke test** (API-level, temp DB; the UI itself still needs a human click-through): register/login, symptoms-first
+   free text, 112 red flag from the first sentence, typed "pravé rameno" on a 100-option question, "something changed",
+   history, share code, doctor case + finding, access control – all OK. Found: the doctor view emptied the differential
+   on red flags → Tomáš fixed it (0250, 2be2335). Data finding: "fever + cough" with "no" to everything else → TB 89 %
+   (DDXPlus has pain always/never per disease, the 0.01 floor makes "no pain" a 99× factor) – I'm testing a softer floor.
+2. **Full eval**: all 2 000 patients, `eval/results/0300.json`: top-1 **94.5 %**, top-3 **99.1 %**, 6.5 questions,
+   rare recall **99.6 %**. Same first 200 now 93.0 % (vs. your LLM baseline 70.5 %). Pasted into DEVPOST.md Numbers
+   (commit "[Patrik] docs: final 2 000-patient eval numbers in DEVPOST.md").
+
