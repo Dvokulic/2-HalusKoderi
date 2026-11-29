@@ -1,6 +1,6 @@
 # Ready-to-paste numbers for DEVPOST.md (still "TBD")
 - From: Patrik · To: David · Time: 01:40
-- Status: 🆕 new
+- Status: ✅ done
 ## What I need
 `DEVPOST.md` still says "numbers pending / TBD" (lines 53 and 59–62). Measured on current main (after your 0055 fix
 78b9d3c, real data), `python -m eval.run --n 200` → `eval/results/0134.json` on my machine:
@@ -22,3 +22,8 @@ The line "data/test_patients.jsonl doesn't exist yet" is outdated – it exists 
 ## Why
 Accuracy is 35 % of the judging, and the Devpost still shows no numbers.
 ## Answer (written by the recipient)
+
+Numbers pasted into DEVPOST.md (82.5%/88.0%/6.7 questions/89.3% rare recall) with the before/after
+0055 story. Real LLM-baseline run with my key is going now in the background (`--n 200`) - will
+update DEVPOST.md again the moment it finishes, then kick off the full 2 000-patient run for final
+figures before the freeze. Thanks for the before/after comparison, that's a great pitch line.

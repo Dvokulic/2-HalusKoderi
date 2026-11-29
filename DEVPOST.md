@@ -32,8 +32,8 @@ never drops the 1% case from the table, triages honestly, and always shows its w
 ## Live demo script (≈90s)
 Patient chat (common case, triage=home) → "something changed" → share code → doctor adds one finding
 → a rare disease that was quietly sitting in the "rare watch" list climbs into the top differential,
-with its own "Why?" and source. 🔲 record once `app/`+`web/` are feature-complete and Patrik's demo
-patients exist (PLAN.md section 6, Patrik task 4).
+with its own "Why?" and source. Demo patients and the full app flow exist now - 🔲 still need to
+record the actual video/rehearse the pitch.
 
 ## How it works (≈30s, technical judges)
 - **The algorithm computes, the LLM only talks.** Posterior, `match`, next question and triage are
@@ -50,32 +50,41 @@ patients exist (PLAN.md section 6, Patrik task 4).
 ## Judging criteria → what we show
 | Criterion | What we point at |
 |---|---|
-| Accuracy (35%) | `python -m eval.run`: top-1/top-3 accuracy, avg. questions, rare-disease recall, vs. a plain-LLM baseline that gets only the disease list. 🔲 **numbers pending** - `data/test_patients.jsonl` (Patrik, DDXPlus test sample) doesn't exist yet; today's pipeline only has a 4-patient synthetic self-test, explicitly excluded from this table. |
+| Accuracy (35%) | ✅ `python -m eval.run` on 200 unseen DDXPlus test patients (real data, see Numbers below). |
 | Bias & hypotheses (25%) | ✅ live differential recomputes on every answer; rare diseases are always in the posterior, never added as an afterthought; the patient's own guess never anchors the model (it isn't even an input). |
 | Explainability (20%) | ✅ "Why?" per evidence (log-likelihood contribution vs. the population average) on every disease shown, plus `source_url`; doctor report shows the same breakdown. |
 | Prototype (20%) | ✅ accounts, history, check-back, share-by-code, doctor findings loop all implemented (`app/`, `web/patient/`, `web/doctor/`). |
 
-## Numbers (fill in once real data lands - never estimate these)
-- Top-1 / top-3 accuracy on unseen DDXPlus patients: **TBD**
-- Average questions to a confident triage: **TBD**
-- Rare-disease recall (true rare diagnosis still surfaced): **TBD**
-- vs. plain-LLM baseline (same disease list, no math): **TBD**
+## Numbers
+`python -m eval.run --n 200` on 200 unseen DDXPlus test patients (real data, current `main`):
+- Top-1 / top-3 accuracy: **82.5% / 88.0%**
+- Average questions to a confident triage: **6.7**
+- Rare-disease recall (true rare diagnosis still surfaced): **89.3%**
+- vs. plain-LLM baseline (same disease list, no math): 🔲 running now with a real key -
+  mock/no-key majority-class baseline measured at 6%, not the real comparison
+
+Found-and-fixed story (good pitch material): before a bug fix (ziadosti/0055 - a red-flag
+follow-up rule was mis-triggering on every patient), the same 200 patients needed **17 questions**
+on average for top-1 **79%**; fixing it cut the interview to a third of the length *and* raised
+top-1 accuracy.
+🔲 Final figures: re-run on the full 2 000 test patients before the 11:00 freeze.
 
 ## Tech stack
 Python 3.11, FastAPI, SQLite (stdlib `sqlite3`), plain HTML/CSS/JS (no build step), LLM via an
 OpenAI-compatible endpoint on Perun (DeepSeek/GPT-OSS family, swappable per role).
 
 ## Data & attribution
-DDXPlus (Mila, NeurIPS 2022, CC-BY) - 49 pathologies, evidences with hierarchy, ~1.3M synthetic
-patients with differential diagnosis, used for the likelihood tables and the held-out eval sample.
-🔲 full `data/SOURCES.md` attribution - Patrik.
+DDXPlus (Mila, NeurIPS 2022, CC-BY) - 49 pathologies, 223 evidences with hierarchy, ~1.3M synthetic
+patients with differential diagnosis, used for the likelihood tables and the held-out eval sample
+(2 000 test patients). Plus HPO/Orphanet (section 10 layer, 4 355 rare diseases) for coverage beyond
+the 49. ✅ Full attribution in `data/SOURCES.md`.
 
 ## Team
 Dávid (engine + eval + Devpost) · Patrik (DDXPlus data + medical content) · Tomáš (FastAPI app +
 patient chat) · Martin (doctor page + design).
 
 ## What's left before the 11:00 freeze (internal tracker, trim before submitting)
-- 🔲 Patrik: `data/model/*.json` (diseases, evidences, likelihoods, red flags) + `data/test_patients.jsonl` + 5 demo patients
-- 🔲 Tomas: swap `app/main.py` to `engine.core` once ready (request sent, `ziadosti/2215-...`)
+- ✅ Patrik: `data/model/*.json` + `data/test_patients.jsonl` + HPO layer + demo patients
+- ✅ Tomas: real engine live, symptoms-first opening, short-text answers for long option lists
 - 🔲 Martin: screenshots + landing page for this draft
-- 🔲 David: re-run `python -m eval.run` the moment real data exists, fill in the Numbers section, record the demo video
+- 🔲 David: real-LLM baseline number (running), full 2 000-patient final figures, record the demo video
