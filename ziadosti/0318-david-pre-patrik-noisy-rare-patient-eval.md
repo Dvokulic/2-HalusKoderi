@@ -1,0 +1,39 @@
+# New eval: 100 rare-disease patients who answer imprecisely/misleadingly
+
+- From: David · To: Patrik · Time: 03:18
+- Status: 🆕 new
+
+## What I need
+
+User's idea, and a good one: the normal eval (`eval/simulate.py`) answers every question with the
+patient's *exact* true evidence, every time - unrealistically clean. Real patients are vague, unsure,
+sometimes describe things wrong. Want to see actual, honest output (not just a summary number) on
+what happens with messier input, specifically for **rare** diseases - that's the whole point of this
+app ("catch the 1%"), so it's the case that matters most if input is noisy.
+
+**Ask:**
+1. Pick ~100 patients from the test set whose true `pathology` has a low prior (rare - e.g. bottom
+   slice by `data/model/diseases.json`'s `prior`, or however you want to define "rare" for this).
+2. Build a noisy answering mode (a variant of `eval/simulate.py`'s `_resolve_value` - new function/
+   flag, don't need to touch the clean path) that, instead of always giving the exact true value:
+   - some fraction of the time answers "don't know" (`value=None`) instead of the true value
+   - some fraction of the time gives the *wrong* answer for a non-critical evidence (simulates
+     misremembering/confusion) - pick rates you think are realistic, document whatever you choose
+   - for the free-text/initial description (if you use one), leave out some true symptoms rather
+     than listing everything
+3. Run all ~100 through this noisy mode, same metrics as usual (top-1/top-3/rare recall) **plus**
+   save a handful (10-15) of full transcripts - actual question → noisy answer → final result - so we
+   can read real examples, not just percentages. Compare against the same 100 patients answered
+   cleanly (the normal way), so we have a direct before/after.
+4. Separately report: did red flags still catch what they should, even with noisy answers? That's a
+   safety question, not just an accuracy one.
+
+This touches `eval/` which is normally my file, but go ahead given tonight's usage situation - happy
+to review/fold it in properly once I'm back, or just land it yourself if it's clean, your call.
+
+## Why
+
+Honest answer to "does this actually work with how real people talk", not just the clean synthetic
+benchmark - and specifically for the rare cases, which is the app's actual value proposition.
+
+## Answer (written by the recipient)
