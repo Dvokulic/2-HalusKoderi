@@ -9,9 +9,11 @@ always checked before any diagnosis guess.
 from __future__ import annotations
 
 import copy
+import re
 
 from engine import bayes
 from engine import hpo
+from engine.free_text_keywords import load_keywords
 from engine.llm import LLM
 from engine.model_data import load_model
 
@@ -164,18 +166,41 @@ def answer(state: dict, evidence_id: str, value) -> dict:
 
 
 _FREE_TEXT_FALLBACK = {
+    # Only the tiny hand-made fallback model's own ids - once the real DDXPlus model (E_* ids) is
+    # live, engine/free_text_keywords.py's much larger dictionary (Patrik, ziadosti/0045) covers it.
     "fever": (True, ["fever", "horúčk", "horucka"]),
     "cough": (True, ["cough", "kaš", "kas"]),
     "chest_pain": (True, ["chest pain", "bolest na hrudi", "bolesť na hrudi", "bolí na hrudi"]),
     "shortness_of_breath": (True, ["short of breath", "dýchavic", "dychavic", "ťažko dých", "tazko dych"]),
-    # DDXPlus evidence ids (Patrik, ziadosti/2235-patrik-pre-david-real-data-tests-and-speed.md) -
-    # same keywords, so free_text's deterministic fallback still works once the real model is live.
-    "E_91": (True, ["fever", "horúčk", "horucka"]),
-    "E_201": (True, ["cough", "kaš", "kas"]),
-    "E_14": (True, ["chest pain", "bolest na hrudi", "bolesť na hrudi", "bolí na hrudi"]),
-    "E_53": (True, ["chest pain", "bolest na hrudi", "bolesť na hrudi", "bolí na hrudi"]),
-    "E_66": (True, ["short of breath", "dýchavic", "dychavic", "ťažko dých", "tazko dych"]),
 }
+
+_CLAUSE_BREAK = re.compile(r"[,.;!?]|\b(?:but|ale|len|iba|only)\b")
+
+
+def _match_keywords(text: str, data: dict, evidences_by_id: dict) -> dict:
+    """Ported by hand from scripts/data_free_text_keywords.py's match() (Patrik keeps that script
+    and this copy in sync - engine/ doesn't import scripts/). Skips a match preceded by a negation
+    word within the same clause ("Nemám horúčku, len kašlem" -> cough yes, fever not set)."""
+    low = text.lower()
+    negs = data["_meta"]["negations"]["en"] + data["_meta"]["negations"]["sk"]
+    found = {}
+    for key, item in data.items():
+        if key == "_meta":
+            continue
+        eid = item["evidence_id"]
+        if eid not in evidences_by_id:
+            continue
+        for kw in item["keywords_en"] + item["keywords_sk"]:
+            i = low.find(kw)
+            if i < 0:
+                continue
+            clause = _CLAUSE_BREAK.split(low[:i])[-1]
+            before = " ".join(clause.split()[-3:]) + " "
+            if any(before.startswith(n) or f" {n}" in f" {before}" for n in negs):
+                continue
+            found[eid] = item["value"]
+            break
+    return found
 
 
 def _free_text_fallback(text: str, model) -> dict:
@@ -186,6 +211,9 @@ def _free_text_fallback(text: str, model) -> dict:
     for eid, (value, keywords) in _FREE_TEXT_FALLBACK.items():
         if eid in model.evidences_by_id and any(k in low for k in keywords):
             found[eid] = value
+    keywords_data = load_keywords()
+    if keywords_data:
+        found.update(_match_keywords(text, keywords_data, model.evidences_by_id))
     return found
 
 

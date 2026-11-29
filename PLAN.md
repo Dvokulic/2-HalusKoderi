@@ -108,7 +108,11 @@ Until the real engine exists, `engine/mock.py` returns fixed questions and a fix
 ```
 POST /api/register {email, password, role: patient|doctor, lang}   POST /api/login   GET /api/me   PATCH /api/me {lang}
 (every endpoint also accepts ?lang=sk|en)
-POST /api/sessions                      -> {session_id, question}
+POST /api/sessions {age?, sex?, description?, request_id?} -> {session_id, question, progress}
+  # description: trimmed free text, 1-2 000 chars - seeds engine.free_text() before the first
+  # next_question(), recorded once as an "answer" timeline entry. request_id: a UUID scoped to
+  # the patient - a retry with the same request_id returns the existing session instead of a new
+  # one. The patient portal always sends description; older/other callers may omit it.
 POST /api/sessions/{id}/answer {evidence_id, value} | {text} -> {question|null, progress}
 GET  /api/sessions/{id}/result
 POST /api/sessions/{id}/change {text}   # "something changed" / check-back
