@@ -134,16 +134,15 @@ function patientDetailsKey() {
   return `haluskoderi-patient-details:${user.email}`;
 }
 
-function enterPatientFlow(registering = false) {
+function enterPatientFlow() {
   patientDetails = null;
-  profileSetupPending = registering;
+  profileSetupPending = false;
   detailsBack = "symptoms";
   try {
     const key = patientDetailsKey();
     const savedDetails = localStorage.getItem(key);
     patientDetails = JSON.parse(savedDetails);
-    profileSetupPending = registering || savedDetails === "null";
-    if (registering) localStorage.setItem(key, "null");
+    profileSetupPending = savedDetails === "null";
   } catch { /* The form still works with browser storage disabled. */ }
   view = profileSetupPending ? "details" : "symptoms";
 }
@@ -170,7 +169,7 @@ function savePatientDetails(details) {
 }
 
 function render() {
-  const formName = { details: "patient-details", symptoms: "new-case" }[view];
+  const formName = { register: "register", details: "patient-details", symptoms: "new-case" }[view];
   const previousForm = formName && app.querySelector(`form[data-form="${formName}"]`);
   const draft = previousForm ? new FormData(previousForm) : null;
   document.documentElement.lang = lang;
@@ -188,7 +187,7 @@ function render() {
     option.setAttribute("aria-pressed", String(option.dataset.language === lang));
   });
   const content = {
-    auth: renderAuth, details: renderDetails, symptoms: renderSymptoms, interview: renderInterview,
+    auth: renderAuth, register: renderAuth, details: renderDetails, symptoms: renderSymptoms, interview: renderInterview,
     result: renderResult, history: renderHistory,
     "result-pending": renderPendingResult,
   }[view]();
@@ -206,28 +205,31 @@ function render() {
 }
 
 function renderAuth() {
-  return `<h1>${escape(t("title"))}</h1>
+  const registering = view === "register";
+  return `<h1>${escape(t(registering ? "createPatientProfile" : "title"))}</h1>
     <p class="muted">${escape(t("demoAccount"))}</p>
-    <form data-form="auth">
+    <form data-form="${registering ? "register" : "auth"}">
       <label>${escape(t("email"))}<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
-      <label>${escape(t("password"))}<input type="password" name="password" autocomplete="current-password" required maxlength="128"></label>
+      <label>${escape(t("password"))}<input type="password" name="password" autocomplete="${registering ? "new-password" : "current-password"}" required maxlength="128"></label>
+      ${registering ? renderProfileFields(true) : ""}
       <div class="actions">
-        <button type="submit" value="login">${escape(t("signIn"))}</button>
-        <button type="submit" value="register" class="secondary">${escape(t("register"))}</button>
+        <button type="submit">${escape(t(registering ? "register" : "signIn"))}</button>
+        ${registering ? button("cancel-register", "back", true) : button("show-register", "register", true)}
       </div>
     </form>`;
 }
 
-function renderProfileFields() {
+function renderProfileFields(required = false) {
+  const requirement = required ? " required" : "";
   return `<fieldset class="profile-fields">
-        <legend>${escape(t("profileOptional"))}</legend>
-        <label>${escape(t("age"))}<input name="age" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
-        <label>${escape(t("sex"))}<select name="sex">
-          <option value="">${escape(t("sexUnspecified"))}</option>
+        <legend>${escape(t(required ? "patientDetailsTitle" : "profileOptional"))}</legend>
+        <label>${escape(t("age"))}<input name="age" type="number" min="0" max="120" step="1" inputmode="numeric"${requirement}></label>
+        <label>${escape(t("sex"))}<select name="sex"${requirement}>
+          <option value="">${escape(t(required ? "selectSex" : "sexUnspecified"))}</option>
           <option value="F">${escape(t("sexFemale"))}</option>
           <option value="M">${escape(t("sexMale"))}</option>
         </select></label>
-        <label>${escape(t("weightKg"))}<input name="weight_kg" type="number" step="any" inputmode="decimal"></label>
+        <label>${escape(t("weightKg"))}<input name="weight_kg" type="number" step="any" inputmode="decimal"${requirement}></label>
         <div data-pregnancy-field hidden>
           <label>${escape(t("pregnancyStatus"))}<select name="pregnancy_status" disabled>
             <option value="">${escape(t("skipProfileField"))}</option>
@@ -494,10 +496,16 @@ app.addEventListener("submit", (event) => {
   }
   run(async () => {
     switch (form.dataset.form) {
-      case "auth": {
-        const mode = event.submitter?.value === "register" ? "register" : "login";
+      case "auth":
+      case "register": {
+        const registering = form.dataset.form === "register";
+        const mode = registering ? "register" : "login";
+        const details = registering ? readPatientDetails(values) : null;
+        const credentials = { email: values.get("email"), password: values.get("password") };
         try {
-          user = await request(`/api/${mode}`, "POST", { ...Object.fromEntries(values), role: "patient", lang });
+          user = await request(`/api/${mode}`, "POST", {
+            ...credentials, role: "patient", lang, ...(registering ? { patient_profile: details } : {}),
+          });
         } catch (error) {
           if (mode === "register" && error.status === 422) error.noticeKey = registrationError(error.code);
           throw error;
@@ -507,7 +515,13 @@ app.addEventListener("submit", (event) => {
           user = null;
           throw Object.assign(new Error("Patient account required"), { status: 403 });
         }
-        enterPatientFlow(mode === "register");
+        if (registering) {
+          savePatientDetails(details);
+          detailsBack = "symptoms";
+          view = "symptoms";
+        } else {
+          enterPatientFlow();
+        }
         break;
       }
       case "patient-details": {
@@ -536,7 +550,7 @@ app.addEventListener("submit", (event) => {
         result = await request(`/api/sessions/${interview.session_id}/change`, "POST", { text: values.get("text") });
         break;
     }
-  }, form.dataset.form === "auth");
+  }, ["auth", "register"].includes(form.dataset.form));
 });
 
 function updatePregnancyField(form) {
@@ -566,7 +580,7 @@ app.addEventListener("invalid", (event) => {
 
 app.addEventListener("change", (event) => {
   const field = event.target;
-  if (field.matches('form[data-form="patient-details"] select[name="sex"]')) {
+  if (field.matches('form:is([data-form="patient-details"], [data-form="register"]) select[name="sex"]')) {
     updatePregnancyField(field.form);
   }
   if (field.matches('form[data-form="multi"] input[name="choice"]')) {
@@ -579,7 +593,11 @@ function handleAction(event) {
   if (!target || target.type === "submit") return;
   const { action, answer, option, case: caseIndex } = target.dataset;
   run(async () => {
-    if (answer !== undefined || option !== undefined) {
+    if (action === "show-register") {
+      view = "register";
+    } else if (action === "cancel-register") {
+      view = "auth";
+    } else if (answer !== undefined || option !== undefined) {
       const value = option !== undefined ? interview.question.options[Number(option)].value
         : answer === "unknown" ? null : answer === "yes";
       return updateInterview({ evidence_id: interview.question.id, value });
