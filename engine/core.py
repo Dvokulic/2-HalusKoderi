@@ -285,6 +285,10 @@ def _match_keywords(text: str, data: dict, evidences_by_id: dict) -> dict:
     and this copy in sync - engine/ doesn't import scripts/)."""
     low = text.lower()
     negs = data["_meta"]["negations"]["en"] + data["_meta"]["negations"]["sk"]
+    # ziadosti/0547: people mix accents ("mám teplotu" vs "mam teplotu" vs "mám teplotu" half-typed) and drop
+    # apostrophes ("cant breathe") - also match on an accent/apostrophe-free copy of both sides.
+    plain = _plain(low)
+    plain_negs = list(dict.fromkeys(_plain(n) for n in negs))
     found = {}
     for key, item in data.items():
         if key == "_meta":
@@ -293,12 +297,28 @@ def _match_keywords(text: str, data: dict, evidences_by_id: dict) -> dict:
         if eid not in evidences_by_id:
             continue
         for kw in item["keywords_en"] + item["keywords_sk"]:
-            i = low.find(kw)
-            if i < 0 or _is_negated(low, i, negs):
-                continue
-            found[eid] = item["value"]
-            break
+            i = _find_word_start(low, kw)
+            if i >= 0 and not _is_negated(low, i, negs):
+                found[eid] = item["value"]
+                break
+            j = _find_word_start(plain, _plain(kw))
+            if j >= 0 and not _is_negated(plain, j, plain_negs):
+                found[eid] = item["value"]
+                break
     return found
+
+
+def _find_word_start(text: str, kw: str) -> int:
+    """First index of `kw` that starts a word ("nebolí ma" does not contain the keyword "bolí ma"), -1 if none."""
+    i = text.find(kw)
+    while i > 0 and text[i - 1].isalnum():
+        i = text.find(kw, i + 1)
+    return i
+
+
+def _plain(text: str) -> str:
+    """Lowercase, accent-free, apostrophe-free form used for tolerant matching."""
+    return _strip_accents(text.lower()).replace("'", "").replace("’", "")
 
 
 def _free_text_fallback(text: str, model) -> dict:
@@ -312,7 +332,134 @@ def _free_text_fallback(text: str, model) -> dict:
     keywords_data = load_keywords()
     if keywords_data:
         found.update(_match_keywords(text, keywords_data, model.evidences_by_id))
+    for eid, value in _body_part_pain(text, model).items():
+        found.setdefault(eid, value)
     return found
+
+
+# --- colloquial body parts + broken-grammar pain ("mám bolí ľavé vajco", "brucho mi trhá") - ziadosti/0547 ---
+_BODY_PARTS_PATH = Path(__file__).resolve().parent.parent / "data" / "curated" / "body_parts.json"
+
+
+@lru_cache(maxsize=2)
+def _body_parts_cached(_mtime: float) -> dict:
+    if not _BODY_PARTS_PATH.exists():
+        return {"_meta": {}, "parts": []}
+    with open(_BODY_PARTS_PATH, encoding="utf-8") as f:
+        data = json.load(f)
+    norm = lambda words: [_plain(w) for w in words]  # noqa: E731
+    meta = data.get("_meta", {})
+    meta["pain_words"] = set(norm(meta.get("pain_words", [])))
+    meta["pain_stems"] = tuple(norm(meta.get("pain_stems", [])))
+    meta["both_words"] = set(norm(meta.get("both_words", [])))
+    for part in data.get("parts", []):
+        part["words"] = set(norm(part.get("words", [])))
+        part["plural"] = set(norm(part.get("plural", [])))
+    return data
+
+
+def _body_parts() -> dict:
+    """Patrik's data/curated/body_parts.json (optional - empty when missing), re-read when it changes."""
+    mtime = _BODY_PARTS_PATH.stat().st_mtime if _BODY_PARTS_PATH.exists() else 0.0
+    return _body_parts_cached(mtime)
+
+
+_PLAIN_NEGATIONS = None
+
+
+def _plain_negations() -> list:
+    global _PLAIN_NEGATIONS
+    if _PLAIN_NEGATIONS is None:
+        _PLAIN_NEGATIONS = list(dict.fromkeys(_plain(n) for n in _DEFAULT_NEGATIONS))
+    return _PLAIN_NEGATIONS
+
+
+def _body_part_hits(text: str) -> list:
+    """[(part, values, token index)] for every non-negated colloquial body-part word in the text; values are
+    the part's sided option when a side word is within 3 tokens, both sides for "obe"/"both" or a plural word,
+    else its unsided options (possibly empty - a side-less "knee" is not guessed)."""
+    data = _body_parts()
+    if not data["parts"]:
+        return []
+    plain = _plain(text)
+    tokens = _tokens(plain)
+    words = [t for t, _ in tokens]
+    hits = []
+    for i, (token, pos) in enumerate(tokens):
+        for part in data["parts"]:
+            if token not in part["words"] or _is_negated(plain, pos, _plain_negations()):
+                continue
+            nearby = set(words[max(0, i - 3):i + 4])
+            right, left = bool(nearby & (_SIDE_WORDS["r"] - {"r"})), bool(nearby & (_SIDE_WORDS["l"] - {"l"}))
+            sided = [v for v in (part.get("right"), part.get("left")) if v]
+            if sided and (right != left):
+                values = [part["right"] if right else part["left"]]
+            elif sided and ((right and left) or nearby & data["_meta"]["both_words"] or token in part["plural"]):
+                values = sided
+            else:
+                values = list(part.get("unsided") or [])
+            hits.append((part, values, i))
+    return hits
+
+
+_PAIN_WINDOW = 5  # a body part at most this many words from a pain word is where it hurts
+
+
+def _pain_word_positions(text: str) -> list:
+    """Token indices of non-negated pain words (bolí/boli/pichá/trhá/páli/hurts/sore...) in the text."""
+    meta = _body_parts()["_meta"]
+    plain = _plain(text)
+    stems = meta.get("pain_stems") or ("\0",)
+    return [i for i, (token, pos) in enumerate(_tokens(plain))
+            if (token in meta.get("pain_words", ()) or token.startswith(stems))
+            and not _is_negated(plain, pos, _plain_negations())]
+
+
+def _has_pain_word(text: str) -> bool:
+    return bool(_pain_word_positions(text))
+
+
+def _painful_hits(text: str) -> list:
+    """The body-part hits that are where it hurts: a word that is pain by itself ("headache"), plus for each
+    pain word (bolí/boli/pichá/trhá/páli/hurts/sore...) the nearest body part within _PAIN_WINDOW words -
+    "sore throat and runny nose" hurts in the throat, not the nose; "Boli sme doma" has no body part at all."""
+    hits = _body_part_hits(text)
+    if not hits:
+        return []
+    pain_at = _pain_word_positions(text)
+    chosen = [h for h in hits if h[0].get("implies_pain")]
+    for p in pain_at:
+        near = [h for h in hits if abs(h[2] - p) <= _PAIN_WINDOW]
+        if near:
+            best = min(near, key=lambda h: (abs(h[2] - p), h[2] < p))
+            if best not in chosen:
+                chosen.append(best)
+    return chosen
+
+
+def _body_part_pain(text: str, model) -> dict:
+    """{E_53: True, + the painful part's own binary evidences (throat -> sore throat)} when a pain word sits
+    next to a body part, or a word is pain by itself ("headache"). A pain word alone sets nothing."""
+    hits = _painful_hits(text)
+    if not hits or _PAIN not in model.evidences_by_id:
+        return {}
+    found = {_PAIN: True}
+    for part, _, _ in hits:
+        for eid in part.get("also", []):
+            evidence = model.evidences_by_id.get(eid)
+            if evidence is not None and evidence.get("type", "binary") == "binary":
+                found[eid] = True
+    return found
+
+
+def _body_part_values(text: str, question: dict, painful_only: bool = False) -> list:
+    """Option values of THIS question (E_55 / E_57 share the location list) named by colloquial body parts -
+    all of them when the patient answers "where?", only the painful ones for a symptom description."""
+    valid = {o["value"] for o in question.get("options", [])}
+    out = []
+    for _, values, _ in (_painful_hits(text) if painful_only else _body_part_hits(text)):
+        out.extend(v for v in values if v in valid and v not in out)
+    return out
 
 
 _TRUTHY = {"true", "yes", "áno", "ano", "1"}
@@ -336,7 +483,9 @@ def _coerce_value(evidence: dict, value):
         return None
     options = {o["value"] for o in evidence.get("options", [])}
     if etype == "categorical":
-        return value if value in options else None
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and float(value).is_integer():
+            value = str(int(value))  # a 0-10 scale answered as a JSON number ("7" vs 7)
+        return value if isinstance(value, str) and value in options else None
     # multi
     values = [value] if isinstance(value, str) else (value if isinstance(value, list) else [])
     valid = [v for v in values if v in options]
@@ -374,54 +523,170 @@ def _evidence_catalog(model) -> str:
     return _catalog_cache[key]
 
 
-def _free_text_llm(text: str, model, active: dict | None = None) -> dict:
+_PARSER_GUIDE = (
+    "You are the language-understanding step of a symptom checker. Patients type informal Slovak or English: "
+    "slang, typos, missing or wrong diacritics, broken grammar, dialect, vulgar words, several symptoms in one "
+    "sentence. Read the WHOLE message the way a doctor would and work out what the patient MEANS - do not look for "
+    "exact words or aliases; any phrasing a human would understand counts.\n"
+    "Examples: 'mám bolí ľavé vajco' = pain + pain location testicle(L); 'strasne ma boli hlava uz 3 dni' = pain in "
+    "the head; 'brucho mi trha' = belly pain; 'kaslem a mam teplotu' = cough + fever; 'my left ball hurts' = pain, "
+    "testicle(L); 'cant breathe properly' = shortness of breath; Slovak 'bolí ma krk' usually means a sore throat; "
+    "'gule'/'vajcia' = testicles, 'kríže' = lower back, 'žalúdok' = upper belly (epigastric).\n"
+)
+
+_PARSER_RULES = (
+    "Rules:\n"
+    "- Return EVERY evidence the message clearly states (or clearly denies) - usually several.\n"
+    "- Use ONLY evidence ids and option values from the list above; never invent one. If nothing fits, leave it out.\n"
+    "- binary -> true/false; categorical -> exactly one option value; multi -> a list of option values; a 0-10 scale "
+    "-> the number as a string (e.g. \"7\").\n"
+    "- false only when the patient explicitly denies it ('nemám horúčku' -> fever false). Never guess unmentioned symptoms.\n"
+    "- Parents: when you set a child evidence, also set its parent to true. Any pain mentioned -> the pain evidence "
+    "(E_53) true, plus its location (E_55) when the body part is said: pick the closest option(s); use a (R)/(L) "
+    "option only when the side is said, both sides for 'both'; a general region maps to its closest general option "
+    "(head -> forehead / top of the head, belly -> belly, throat -> pharynx, lower back -> lumbar spine).\n"
+)
+
+
+def _options_text(evidence: dict) -> str:
+    options = evidence.get("options", [])
+    if not options:
+        return "true/false"
+    if all(o["value"].isdigit() for o in options):
+        return f"scale {options[0]['value']}..{options[-1]['value']} (string)"
+    return "; ".join(f"{o['value']}={o.get('label_en', '')} / {o.get('label_sk', '')}" for o in options)
+
+
+def _active_block(active: dict) -> str:
+    return (
+        f"The patient is currently answering this question: {active['id']} [{active.get('type', 'binary')}] "
+        f"{active.get('question_en', '')!r} (Slovak: {active.get('question_sk', '')!r}), allowed answers: "
+        f"{_options_text(active)}.\n"
+        "Decide whether the message answers it, including implicitly ('mám bolí ľavé vajco' answers 'do you have "
+        "pain?' with yes; 'trochu' = yes; 'vôbec' = no; 'neviem'/'no idea' = don't know; 'asi 7' = 7).\n"
+    )
+
+
+_ACTIVE_VALUE_JSON = ("\"status\": \"answered\" | \"dont_know\" | \"not_answered\", \"value\": "
+                      "true/false (binary) | \"option value\" (categorical or scale) | [\"option value\", ...] (multi)")
+_ACTIVE_JSON = "\"active\": {" + _ACTIVE_VALUE_JSON + "}"
+
+
+def _llm_parser_json(system: str, text: str):
+    """The parser call; None on any failure (mock, network, invalid JSON twice) - callers fall back to keywords."""
+    try:
+        reply = _get_llm().json("parser", system, text, temperature=0.0)
+    except (RuntimeError, ValueError):  # ValueError: invalid JSON twice from the LLM (0330 #2)
+        return None
+    except Exception:  # noqa: BLE001 - an unexpected client error must never become a 500 (ziadosti/0547)
+        return None
+    return reply if isinstance(reply, dict) else None
+
+
+def _coerce_active(question: dict, reply) -> tuple | None:
+    """(resolved, value) from the LLM's {"status", "value"} about the active question, or None when the LLM
+    did not answer it (or answered with something invalid) - then the deterministic resolver gets its turn."""
+    if not isinstance(reply, dict):
+        return None
+    status = reply.get("status")
+    if status == "dont_know":
+        return True, None
+    if status != "answered":
+        return None
+    value = reply.get("value")
+    etype = question.get("type", "binary")
+    if etype == "multi" and (value is False or value in ("no", [])):
+        default = question.get("default_value")
+        if default in {o["value"] for o in question.get("options", [])}:
+            return True, [default]  # "does it radiate anywhere?" - "no" -> "nowhere"
+        return None
+    if etype != "binary" and isinstance(value, str) and value.lower() in ("yes", "no"):
+        yes_no = _yes_no_options(question)
+        if not yes_no:
+            return None
+        value = yes_no[value.lower()]
+    coerced = _coerce_value(question, value)
+    return None if coerced is None else (True, coerced)
+
+
+def _free_text_llm_full(text: str, model, active: dict | None = None) -> tuple:
+    """({evidence_id: value}, active (resolved, value) or None) - the LLM reads the whole message first
+    (ziadosti/0547); every id and value is validated, anything unknown is dropped."""
     system = (
-        "You map a patient's free-text message (Slovak or English) to known medical evidence ids.\n"
-        "Known evidences, one per line (id [type, parent] question | option value=meaning):\n"
-        f"{_evidence_catalog(model)}\n"
-        "Reply with JSON {\"updates\": [{\"evidence_id\": str, \"value\": bool|str|[str]}]}. "
-        "Binary evidences take true/false, categorical one option value, multi a list of option values. "
-        "Only use evidence ids and option values from the list above. Set false only when the patient "
-        "explicitly denies something. When you set a child evidence, also set its parent to true (e.g. any "
-        "pain mentioned -> the pain evidence true, plus its location when the body part is clear). "
-        "If nothing matches, return an empty list."
+        _PARSER_GUIDE
+        + "Map the patient's message to these known evidences, one per line (id [type, parent] question | option value=meaning):\n"
+        + _evidence_catalog(model) + "\n" + _PARSER_RULES
     )
     if active is not None:
-        system += (f"\nThe patient is currently answering this question: {active['id']} "
-                   f"({active.get('question_en', '')}). If the message answers it, include that evidence too.")
-    try:
-        reply = _get_llm().json("parser", system, text)
-    except (RuntimeError, ValueError):  # ValueError: invalid JSON twice from the LLM (0330 #2)
-        return {}
+        system += _active_block(active)
+        system += ("Reply with JSON {\"updates\": [{\"evidence_id\": str, \"value\": bool|str|[str]}], "
+                   + _ACTIVE_JSON + "}.")
+    else:
+        system += "Reply with JSON {\"updates\": [{\"evidence_id\": str, \"value\": bool|str|[str]}]}."
+    reply = _llm_parser_json(system, text)
+    if reply is None:
+        return {}, None
     updates = reply.get("updates")
     out = {}
     for item in updates if isinstance(updates, list) else []:
         if not isinstance(item, dict):
             continue
         eid = item.get("evidence_id")
-        evidence = model.evidences_by_id.get(eid)
+        evidence = model.evidences_by_id.get(eid) if isinstance(eid, str) else None
         if evidence is None:
             continue
         value = _coerce_value(evidence, item.get("value"))
         if value is not None:
             out[eid] = value
-    return out
+    active_result = _coerce_active(active, reply.get("active")) if active is not None else None
+    return out, active_result
+
+
+def _free_text_llm(text: str, model, active: dict | None = None) -> dict:
+    return _free_text_llm_full(text, model, active)[0]
+
+
+def _merge_keywords(found: dict, keywords: dict) -> dict:
+    """LLM answers win; keyword hits only add what the LLM missed (multi lists are united)."""
+    for eid, value in keywords.items():
+        if eid not in found:
+            found[eid] = value
+        elif isinstance(found[eid], list) and isinstance(value, list):
+            found[eid] = found[eid] + [v for v in value if v not in found[eid]]
+    return found
 
 
 _PAIN, _PAIN_LOCATION = "E_53", "E_55"  # DDXPlus: "do you have pain?" and its child "where?"
 
 
+_PAIN_CLAUSE_BREAK = re.compile(r"[,.;!?]|\s(?:a|aj|and|ale|but|plus|potom|then|also)\s", re.IGNORECASE)
+
+
+def _pain_clauses(text: str) -> str:
+    """Only the clauses of the text that talk about pain (have a pain word or a word like "headache");
+    the whole text when none does (the pain itself was answered earlier)."""
+    clauses = [c for c in _PAIN_CLAUSE_BREAK.split(text) if c and c.strip()]
+    painful = [c for c in clauses if _painful_hits(c) or _has_pain_word(c)]
+    return " , ".join(painful) if painful else text
+
+
 def _add_pain_location(text: str, found: dict, answers: dict, model) -> dict:
     """When the text says it hurts, also pick up WHERE from body-part words matching E_55's own option
     labels/aliases ("bolí ma penis" -> penis), word-boundary only, so the next question is not "where is
-    the pain?" when it was just said. A side-less "knee" stays unset (left or right is not guessed)."""
+    the pain?" when it was just said; when no label matches, Patrik's colloquial body-part list
+    (data/curated/body_parts.json: "ľavé vajco" -> testicle(L), "brucho" -> belly) is tried. A side-less
+    "knee" stays unset (left or right is not guessed)."""
     location = model.evidences_by_id.get(_PAIN_LOCATION)
     if location is None or _PAIN_LOCATION in found or _PAIN_LOCATION in answers:
         return found
     if found.get(_PAIN) is not True and answers.get(_PAIN) is not True:
         return found
-    values = [v for v in _resolve_question_text_fallback(text, location, strict=True)
+    where = _pain_clauses(text)  # "sore throat and runny nose" -> only "sore throat" is about the pain
+    values = [v for v in _resolve_question_text_fallback(where, location, strict=True)
               if v != location.get("default_value")]
+    if not values:
+        values = [v for v in _body_part_values(where, location, painful_only=where != text)
+                  if v != location.get("default_value")]
     if values:
         found[_PAIN_LOCATION] = values
     return found
@@ -431,7 +696,9 @@ def free_text(state: dict, text: str, *, answer_active: bool = True) -> dict:
     """Maps free text to evidences. Past the opening description it is usually a reply to the question on
     screen (the app's free-text box), so a plain "áno" / "nie" / "neviem" / option name also answers that
     active question - before this, such a reply changed nothing and the same question came back forever
-    (ziadosti/0452). `answer_active=False` for check-back text, which answers no question."""
+    (ziadosti/0452). `answer_active=False` for check-back text, which answers no question.
+    With an API key the LLM reads the whole message FIRST (ziadosti/0547) and keyword hits are only merged in
+    afterwards; without a key (or when the LLM call fails) the keyword path is all there is."""
     model = load_model()
     llm = _get_llm()
     active = None
@@ -440,12 +707,21 @@ def free_text(state: dict, text: str, *, answer_active: bool = True) -> dict:
         active = model.evidences_by_id.get(question["id"]) if question else None
     s = copy.deepcopy(state)
     s["free_text"].append(text)
-    found = _free_text_fallback(text, model) if llm.mock else _free_text_llm(text, model, active)
+    keywords = _free_text_fallback(text, model)
+    active_result = None
+    if llm.mock:
+        found = keywords
+    else:
+        found, active_result = _free_text_llm_full(text, model, active)
+        found = _merge_keywords(found, keywords)
     found = _add_pain_location(text, found, s["answers"], model)
     if active is not None:
-        resolved, value = _resolve_active(text, active, use_llm=False)
-        if resolved:
-            found[active["id"]] = value
+        if active_result is not None:
+            found[active["id"]] = active_result[1]
+        elif llm.mock or active["id"] not in found:
+            resolved, value = _resolve_active(text, active, use_llm=False)
+            if resolved:
+                found[active["id"]] = value
     s["pending"] = active["id"] if active is not None and active["id"] not in found else None
     s["answers"].update(found)
     _imply_parents(s["answers"], model)
@@ -691,27 +967,36 @@ def _yes_no_options(question: dict) -> dict:
     return {"no": by_label["N"], "yes": by_label["Y"]} if set(by_label) == {"N", "Y"} else {}
 
 
-def _resolve_question_text_llm(text: str, question: dict) -> list:
-    options = [o["value"] for o in question.get("options", [])]
-    meanings = "; ".join(f"{o['value']} = {o.get('label_en', o['value'])}" for o in question.get("options", []))
+def _resolve_active_llm(text: str, question: dict) -> tuple | None:
+    """The LLM reads the whole reply to the active question (ziadosti/0547): yes / no / don't know / option(s) /
+    scale. (resolved, value), or None when it did not answer it or the reply was invalid (keywords decide then)."""
     system = (
-        "The patient was asked this question and typed a free-text answer (Slovak or English). Map it to "
-        "zero, one, or more of the allowed option values below - never invent a value outside this list, and "
-        f"return an empty list if you're not sure. Question: {question.get('question_en')!r}. "
-        f"Allowed values (value = meaning): {meanings}. Reply with JSON {{\"values\": [str, ...]}}."
+        _PARSER_GUIDE + _active_block(question)
+        + "Only use the allowed answers above - never invent a value. Use not_answered when the message does not "
+          "answer this question or you are not sure.\n"
+        + "Reply with JSON {" + _ACTIVE_VALUE_JSON + "}."
     )
-    try:
-        reply = _get_llm().json("parser", system, text)
-    except (RuntimeError, ValueError):  # ValueError: invalid JSON twice from the LLM (0330 #2)
+    reply = _llm_parser_json(system, text)
+    return _coerce_active(question, reply) if reply is not None else None
+
+
+def _resolve_question_text_llm(text: str, question: dict) -> list:
+    """Kept for callers that want plain option values: the active-question LLM resolution as a list."""
+    result = _resolve_active_llm(text, question)
+    if not result or result[1] is None:
         return []
-    values = reply.get("values")
-    valid = set(options)
-    return [v for v in values if isinstance(v, str) and v in valid] if isinstance(values, list) else []
+    return result[1] if isinstance(result[1], list) else [result[1]]
 
 
 def _resolve_active(text: str, question: dict, use_llm: bool) -> tuple:
     """(resolved, value) for a typed reply to `question` (the raw evidence). "Don't know" resolves to None
-    for every type - it always moves the interview forward, like the "Neviem" button."""
+    for every type - it always moves the interview forward, like the "Neviem" button. With an LLM the model
+    reads the reply FIRST (ziadosti/0547); the deterministic resolver below only runs when it did not
+    answer (or there is no key)."""
+    if use_llm:
+        result = _resolve_active_llm(text, question)
+        if result is not None:
+            return result
     reply = _parse_reply(text)
     if reply == "unknown":
         return True, None
@@ -719,12 +1004,6 @@ def _resolve_active(text: str, question: dict, use_llm: bool) -> tuple:
     if etype == "binary":
         if reply in ("yes", "no"):
             return True, reply == "yes"
-        if use_llm:
-            yes_no = {"question_en": question.get("question_en"),
-                      "options": [{"value": "yes", "label_en": "yes"}, {"value": "no", "label_en": "no"}]}
-            values = set(_resolve_question_text_llm(text, yes_no))
-            if len(values) == 1:
-                return True, values.pop() == "yes"
         return False, None
     yes_no = _yes_no_options(question)
     if yes_no and reply in yes_no:
@@ -733,8 +1012,8 @@ def _resolve_active(text: str, question: dict, use_llm: bool) -> tuple:
     if etype == "multi" and reply == "no" and default in {o["value"] for o in question.get("options", [])}:
         return True, [default]  # "does the pain radiate anywhere?" - "nie" -> "nowhere"
     matched = _resolve_question_text_fallback(text, question)
-    if (not matched or (etype == "categorical" and len(matched) != 1)) and use_llm:
-        matched = _resolve_question_text_llm(text, question)
+    if not matched:
+        matched = _body_part_values(text, question)  # "ľavé vajco" -> testicle(L) (data/curated/body_parts.json)
     if not matched or (etype == "categorical" and len(matched) != 1):
         return False, None
     return True, (matched[0] if etype == "categorical" else matched)

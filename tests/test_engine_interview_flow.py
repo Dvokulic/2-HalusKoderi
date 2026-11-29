@@ -36,7 +36,9 @@ def test_opening_pain_also_sets_the_location_when_clear(text, location):
 
 def test_side_less_or_incidental_body_words_are_not_guessed_as_a_location():
     assert "E_55" not in _opening("my knee hurts")["answers"]          # left or right is not guessed
-    assert "E_55" not in _opening("bolí ma hlava celú noc")["answers"]  # "celú" is not "čelo" (forehead)
+    assert "E_55" not in _opening("bolí ma koleno celú noc")["answers"]  # "celú" is not "čelo" (forehead)
+    # ziadosti/0547: a plain "head" is a known general region now (forehead + top of the head), not "celú"
+    assert _opening("bolí ma hlava celú noc")["answers"]["E_55"] == ["V_89", "V_62"]
 
 
 def test_a_child_answer_implies_its_parent():

@@ -26,11 +26,15 @@ EVIDENCES = ROOT / "data" / "model" / "evidences.json"
 
 # evidence id: (value, english keywords, slovak keywords). Slovak without diacritics is added automatically.
 K = {
-    "E_91": (True, ["fever", "feverish", "high temperature"], ["horúčk", "mám teplotu", "zvýšenú teplotu"]),
+    "E_91": (True, ["fever", "feverish", "high temperature", "running a temperature", "high temp"],
+             ["horúčk", "mám teplotu", "zvýšenú teplotu", "vysokú teplotu", "zvýšená teplota", "teplotu mám"]),
     "E_201": (True, ["cough"], ["kašl", "kašeľ", "kašle"]),
     "E_66": (True, ["short of breath", "shortness of breath", "can't breathe", "cannot breathe", "breathless",
-                    "hard to breathe", "difficulty breathing", "trouble breathing"],
-             ["dýchavic", "ťažko sa mi dýcha", "ťažko dýcham", "nemôžem dýchať", "nemôžem sa nadýchnuť", "nedá sa mi dýchať"]),
+                    "hard to breathe", "difficulty breathing", "trouble breathing", "cant breathe", "can not breathe",
+                    "struggling to breathe", "hard time breathing", "breathing is hard", "out of breath"],
+             ["dýchavic", "ťažko sa mi dýcha", "ťažko dýcham", "nemôžem dýchať", "nemôžem sa nadýchnuť", "nedá sa mi dýchať",
+              "zle sa mi dýcha", "zle dýcham", "ťažko sa dýcha", "nemôžem sa nadychnúť", "lapám po dychu",
+              "nevládzem dýchať", "dusí ma"]),
     "E_14": (True, ["chest pain", "pain in my chest", "chest hurts", "pressure in my chest", "chest pressure",
                     "chest tightness", "tight chest"],
              ["bolesť na hrudi", "bolí ma na hrudi", "bolí ma hrudník", "bolesť hrudníka", "tlak na hrudi",

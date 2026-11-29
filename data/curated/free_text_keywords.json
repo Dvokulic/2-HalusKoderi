@@ -29,7 +29,9 @@
     "keywords_en": [
       "fever",
       "feverish",
-      "high temperature"
+      "high temperature",
+      "running a temperature",
+      "high temp"
     ],
     "keywords_sk": [
       "horúčk",
@@ -37,7 +39,13 @@
       "mám teplotu",
       "mam teplotu",
       "zvýšenú teplotu",
-      "zvysenu teplotu"
+      "zvysenu teplotu",
+      "vysokú teplotu",
+      "vysoku teplotu",
+      "zvýšená teplota",
+      "zvysena teplota",
+      "teplotu mám",
+      "teplotu mam"
     ]
   },
   "E_201": {
@@ -66,7 +74,13 @@
       "breathless",
       "hard to breathe",
       "difficulty breathing",
-      "trouble breathing"
+      "trouble breathing",
+      "cant breathe",
+      "can not breathe",
+      "struggling to breathe",
+      "hard time breathing",
+      "breathing is hard",
+      "out of breath"
     ],
     "keywords_sk": [
       "dýchavic",
@@ -80,7 +94,20 @@
       "nemôžem sa nadýchnuť",
       "nemozem sa nadychnut",
       "nedá sa mi dýchať",
-      "neda sa mi dychat"
+      "neda sa mi dychat",
+      "zle sa mi dýcha",
+      "zle sa mi dycha",
+      "zle dýcham",
+      "zle dycham",
+      "ťažko sa dýcha",
+      "tazko sa dycha",
+      "nemôžem sa nadychnúť",
+      "lapám po dychu",
+      "lapam po dychu",
+      "nevládzem dýchať",
+      "nevladzem dychat",
+      "dusí ma",
+      "dusi ma"
     ]
   },
   "E_14": {

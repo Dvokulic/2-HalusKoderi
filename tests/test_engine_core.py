@@ -160,7 +160,9 @@ def test_coerce_value_rejects_untrustworthy_llm_output(etype, options, raw, expe
 def test_free_text_llm_never_crashes_on_a_malformed_reply(monkeypatch, malformed_reply):
     monkeypatch.setattr(engine, "_get_llm", lambda: _StubLLM(malformed_reply))
     s = engine.free_text(engine.new_session({}, "en"), "I have a fever")
-    assert s["answers"] == {}  # nothing trustworthy in the reply - safely ignored, no crash
+    # nothing trustworthy in the reply - safely ignored, no crash; only the keyword hits are merged in
+    # (ziadosti/0547: the LLM reads first, keywords add what it missed)
+    assert s["answers"] == engine._free_text_fallback("I have a fever", engine.load_model())
 
 
 @pytest.mark.parametrize("malformed_reply", [
