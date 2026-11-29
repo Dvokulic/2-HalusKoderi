@@ -990,24 +990,26 @@ def _resolve_question_text_llm(text: str, question: dict) -> list:
 
 def _resolve_active(text: str, question: dict, use_llm: bool) -> tuple:
     """(resolved, value) for a typed reply to `question` (the raw evidence). "Don't know" resolves to None
-    for every type - it always moves the interview forward, like the "Neviem" button. With an LLM the model
-    reads the reply FIRST (ziadosti/0547); the deterministic resolver below only runs when it did not
-    answer (or there is no key)."""
+    for every type - it always moves the interview forward, like the "Neviem" button. A clear yes/no/don't-
+    know reply (e.g. "ano, mam cervene bodky okolo ucha" - extra detail after a plain "ano") is decided by
+    the deterministic word-list resolver FIRST, since it is cheap and unambiguous; an LLM reply that
+    second-guesses an unmistakable "yes, and also X" into "please clarify" was the exact complaint in
+    ziadosti/0655. The LLM only gets a say when the reply is not one of those clear cases (ziadosti/0547)."""
+    etype = question.get("type", "binary")
+    reply = _parse_reply(text)
+    if reply == "unknown":
+        return True, None
+    if etype == "binary" and reply in ("yes", "no"):
+        return True, reply == "yes"
+    yes_no = _yes_no_options(question) if etype != "binary" else {}
+    if yes_no and reply in yes_no:
+        return True, (yes_no[reply] if etype == "categorical" else [yes_no[reply]])
     if use_llm:
         result = _resolve_active_llm(text, question)
         if result is not None:
             return result
-    reply = _parse_reply(text)
-    if reply == "unknown":
-        return True, None
-    etype = question.get("type", "binary")
     if etype == "binary":
-        if reply in ("yes", "no"):
-            return True, reply == "yes"
         return False, None
-    yes_no = _yes_no_options(question)
-    if yes_no and reply in yes_no:
-        return True, (yes_no[reply] if etype == "categorical" else [yes_no[reply]])
     default = question.get("default_value")
     if etype == "multi" and reply == "no" and default in {o["value"] for o in question.get("options", [])}:
         return True, [default]  # "does the pain radiate anywhere?" - "nie" -> "nowhere"

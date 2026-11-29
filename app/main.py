@@ -67,6 +67,8 @@ class RegistrationPatientProfile(PatientProfile):
 
 class Registration(Credentials):
     password: str = Field(min_length=8, max_length=128)
+    first_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    last_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
     role: Role = "patient"
     lang: Language = "sk"
     patient_profile: RegistrationPatientProfile | None = None
@@ -197,7 +199,7 @@ def typed_answer_state(engine, state, question, text):
 
 
 def public_user(user):
-    profile = {key: user[key] for key in ("email", "role", "lang")}
+    profile = {key: user[key] for key in ("email", "role", "lang", "first_name", "last_name")}
     if user["role"] == "patient":
         stored = user["patient_profile"]
         profile["patient_profile"] = json.loads(stored) if stored is not None else None
@@ -390,8 +392,10 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         password = hash_password(body.password)
         with storage.connection() as db:
             try:
-                cursor = db.execute("INSERT INTO users (email, password_hash, role, lang, patient_profile) VALUES (?, ?, ?, ?, ?)",
-                                    (email, password, body.role, language, profile))
+                cursor = db.execute(
+                    "INSERT INTO users (email, password_hash, role, lang, patient_profile, first_name, last_name) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (email, password, body.role, language, profile, body.first_name, body.last_name))
             except sqlite3.IntegrityError as exc:
                 raise HTTPException(409, "Email is already registered") from exc
             start_login(db, request, response, cursor.lastrowid)

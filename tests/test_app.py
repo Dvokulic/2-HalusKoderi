@@ -14,6 +14,7 @@ from engine import core, mock, model_data
 def register(client, email="patient@example.test", role="patient", lang="sk"):
     body = {
         "email": email, "password": "fictional-demo-password", "role": role, "lang": lang,
+        "first_name": "Test", "last_name": "Patient",
     }
     if role == "patient":
         body["patient_profile"] = {"age": 30, "sex": "F", "weight_kg": 60}
@@ -129,7 +130,8 @@ def test_account_onboarding_persists_across_logins_and_preserves_case_snapshots(
 
 def test_patient_signup_requires_profile_fields_and_restricts_pregnancy(tmp_path):
     with TestClient(create_app(tmp_path / "demo.db", engine=mock)) as client:
-        body = {"email": "new-patient@example.test", "password": "fictional-demo-password"}
+        body = {"email": "new-patient@example.test", "password": "fictional-demo-password",
+                "first_name": "Test", "last_name": "Patient"}
         complete = {"age": 32, "sex": "F", "weight_kg": 61.5}
         assert client.post("/api/register", json=body).status_code == 422
         for field in complete:

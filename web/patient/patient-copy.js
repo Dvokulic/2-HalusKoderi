@@ -2,6 +2,7 @@
 const local = {
   sk: {
     title: "Domáci lekár", signIn: "Prihlásiť sa", register: "Vytvoriť účet",
+    doctorName: "Dr. Domáci", firstName: "Meno", lastName: "Priezvisko",
     doctorThinking: "Premýšľam nad tvojou odpoveďou",
     doctorRetry: "Teraz sa mi to nepodarilo načítať. Skús to ešte raz.",
     answerRequired: "Skús mi napísať odpoveď alebo vyber jednu z možností.",
@@ -44,6 +45,7 @@ const local = {
   },
   en: {
     title: "Home Doctor", signIn: "Sign in", register: "Create an account",
+    doctorName: "Dr. Domáci", firstName: "First name", lastName: "Last name",
     doctorThinking: "I’m thinking about your answer",
     doctorRetry: "I couldn’t load that just now. Please try again.",
     answerRequired: "Write me an answer or choose one of the options.",

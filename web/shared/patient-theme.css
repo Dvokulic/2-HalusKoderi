@@ -60,11 +60,7 @@ body { min-height: 100vh; background: radial-gradient(ellipse at 14% 0, #dceaff,
   display: inline-block; margin-inline-start: .5rem; letter-spacing: .14em;
   animation: thinking-dots 1.25s ease-in-out infinite alternate;
 }
-.doctor-feedback[data-state="thinking"] .doctor-feedback-avatar {
-  animation: doctor-thinking-sway 2.2s ease-in-out infinite;
-}
 @keyframes thinking-dots { from { opacity: .4; transform: translateY(1px); } to { opacity: 1; transform: translateY(-2px); } }
-@keyframes doctor-thinking-sway { 50% { transform: rotate(-4deg); } }
 main, footer, #notice { width: min(880px, calc(100% - 2rem)); }
 #app:has(> .card > p.question[aria-live]) { width: min(92%, 100rem); }
 main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
@@ -84,11 +80,8 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
 }
 .card .question.urgent { background: #fce8df; }
 .doctor-question { display: flex; align-items: center; gap: .7rem; }
+.doctor-name { display: block; font-size: .78rem; font-weight: 750; color: var(--primary-blue); }
 .doctor-question-avatar { flex: none; border-radius: 50%; object-fit: cover; }
-#app[data-doctor-idle] .card:not([data-doctor-idea]) .doctor-question-avatar {
-  animation: doctor-idle 5s ease-in-out infinite;
-}
-@keyframes doctor-idle { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-3deg); } 34% { transform: rotate(1deg); } 55% { transform: rotate(0); } }
 .card[data-doctor-idea] .doctor-question-avatar {
   width: 64px; height: 72px; border-radius: .65rem; object-fit: cover; object-position: top;
 }
@@ -117,10 +110,10 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
 }
 .card form[data-form="free-text"] button { justify-self: start; }
 .card .profile-fields { background: var(--background); }
-.card form[data-form="new-case"] textarea { min-height: 7rem; }
 button:not(.secondary):hover { background: var(--primary-dark); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--focus-color); }
 input:not([type=checkbox]), select, textarea { min-height: 2.65rem; border-radius: .55rem; padding-inline: .75rem; }
+textarea { resize: none; overflow: hidden; max-height: 40vh; padding-block: .6rem; }
 .card button, .site-header button { border-radius: .55rem; min-height: 2.65rem; }
 .profile-fields, .share-panel { border-radius: .7rem; padding: .9rem; }
 .result-entry, .history-entry {
@@ -174,18 +167,12 @@ footer { padding-top: .65rem; border-top: 1px solid var(--line); }
     animation: doctor-panel-pulse 4.6s ease-out both;
   }
   .card:has(> p.question[aria-live]) :is(.doctor-feedback-avatar, .doctor-question-avatar) { display: none; }
-  #app[data-doctor-idle] .card:has(> p.question[aria-live]):not([data-doctor-idea])::before {
-    animation: doctor-idle 5s ease-in-out infinite;
-  }
   .card[data-doctor-idea]:has(> p.question[aria-live])::before {
     background-image: url("./doctor-motion.svg#idea");
     background-size: cover;
     background-position: center top;
   }
   .card[data-doctor-idea]:has(> p.question[aria-live])::after { display: none; }
-  .card:has(> p.question[aria-live]):has(.doctor-feedback[data-state="thinking"]:not([hidden]))::before {
-    animation: doctor-thinking-sway 2.2s ease-in-out infinite;
-  }
 }
 @keyframes doctor-panel-pulse {
   0%, 100% { opacity: 0; }
@@ -195,10 +182,7 @@ footer { padding-top: .65rem; border-top: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) {
   .card:has(> p.question[aria-live])::after { display: none; }
-  .doctor-feedback[data-state="thinking"] :is(.doctor-feedback-avatar, .thinking-dots),
-  .card:has(.doctor-feedback[data-state="thinking"]:not([hidden]))::before { animation: none !important; }
-  #app[data-doctor-idle] .card:has(> p.question[aria-live])::before,
-  #app[data-doctor-idle] .card:not([data-doctor-idea]) .doctor-question-avatar { animation: none; }
+  .doctor-feedback[data-state="thinking"] .thinking-dots { animation: none !important; }
 }
 @media (max-width: 440px) {
   .site-header { min-height: 66px; gap: .5rem; }

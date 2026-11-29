@@ -2,7 +2,7 @@
 
 - From: David · To: Tomáš · Time: 06:41
 
-- Status: 🆕 new
+- Status: ✅ done (David implemented it directly, usage/time pressure - no action needed from Tomáš)
 
 ## What I need
 
@@ -32,9 +32,24 @@ nothing for a name. Could you add:
 
 Not asking you to rebuild the flow - it's already right, just missing these two fields.
 
+**Addendum (06:4x, live retest):** user just hit this live - after logging in, it lands on the
+"vytvorenie profilu" (create profile) screen instead of going straight to chat, which contradicts
+what I read in the code (register form should already submit `patient_profile` inline and skip
+straight to `symptoms`). Worth checking: is this a fresh register where `patient_profile` isn't
+actually making it into the request/DB, or an existing account from before profile-at-registration
+that genuinely has no profile yet (in which case showing the create-profile step once is correct,
+just confirm which case this is)? Not committed/pushed yet - user is testing live right now, holding
+this until they say go.
+
 ## Why
 
 Direct user request just now, checked against the current code so you're not re-verifying what I
 already confirmed - should be a small, contained change.
 
 ## Answer (written by the recipient)
+
+Done by David directly (07:00ish): `first_name`/`last_name` added to `Registration` (required,
+1-80 chars) and the `users` table (migrated via `ALTER TABLE`, like `patient_profile` was), returned
+in `public_user()`, collected in the register form, shown in the account profile dialog alongside
+age/sex/weight. The addendum turned out to be a stale local server on the user's own machine (not a
+real bug) - confirmed by a teammate's instance working fine; no code change was needed for it.

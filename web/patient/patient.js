@@ -66,6 +66,11 @@ function scheduleDoctorIdle() {
   }, 2500);
 }
 
+function autoGrowTextarea(field) {
+  field.style.height = "auto";
+  field.style.height = `${field.scrollHeight}px`;
+}
+
 function registrationError(detail) {
   if (detail === "Enter a valid email" || detail?.some?.(({ loc }) => loc?.at(-1) === "email")) return "invalidEmail";
   if (detail?.some?.(({ loc, type }) => loc?.at(-1) === "password" && type === "string_too_short")) return "passwordTooShort";
@@ -133,7 +138,7 @@ function button(action, key, secondary = false) {
 function renderDoctorFeedback() {
   return `<div class="doctor-feedback" role="status" tabindex="-1" hidden>
     <img class="doctor-feedback-avatar" src="../shared/doctor-avatar.svg" alt="" width="54" height="54">
-    <p class="doctor-bubble"><span class="doctor-message"></span><span class="thinking-dots" aria-hidden="true">•••</span></p>
+    <p class="doctor-bubble"><span class="doctor-name">${escape(t("doctorName"))}</span><span class="doctor-message"></span><span class="thinking-dots" aria-hidden="true">•••</span></p>
   </div>`;
 }
 
@@ -141,7 +146,7 @@ function renderDoctorQuestion(text, idea = false) {
   const avatar = idea ? "doctor-motion.svg#idea" : "doctor-avatar.svg";
   return `<p class="question doctor-question" aria-live="polite">
     <img class="doctor-question-avatar" src="../shared/${avatar}" alt="" width="42" height="42">
-    <span>${escape(text)}</span>
+    <span><span class="doctor-name">${escape(t("doctorName"))}</span>${escape(text)}</span>
   </p>`;
 }
 
@@ -183,6 +188,12 @@ function render() {
   profileToggle.setAttribute("aria-label", t("accountProfile"));
   document.querySelector("#profile-close").setAttribute("aria-label", t("closeProfile"));
   document.querySelector("#account-email").textContent = user?.email ?? "";
+  document.querySelector("#account-first-name").textContent = user?.first_name ?? "";
+  document.querySelector("#account-last-name").textContent = user?.last_name ?? "";
+  document.querySelector("#account-age").textContent = user?.patient_profile?.age ?? "";
+  document.querySelector("#account-sex").textContent = user?.patient_profile?.sex === "F" ? t("sexFemale")
+    : user?.patient_profile?.sex === "M" ? t("sexMale") : "";
+  document.querySelector("#account-weight").textContent = user?.patient_profile?.weight_kg ?? "";
   for (const label of document.querySelectorAll("[data-profile-copy]")) {
     label.textContent = t(label.dataset.profileCopy);
   }
@@ -211,6 +222,7 @@ function render() {
     }
     if (form.elements.sex) updatePregnancyField(form);
   }
+  for (const field of app.querySelectorAll("textarea")) autoGrowTextarea(field);
   scheduleDoctorIdle();
 }
 
@@ -219,6 +231,8 @@ function renderAuth() {
   return `<h1>${escape(t(registering ? "createPatientProfile" : "title"))}</h1>
     <p class="muted">${escape(t("demoAccount"))}</p>
     <form data-form="${registering ? "register" : "auth"}">
+      ${registering ? `<label>${escape(t("firstName"))}<input name="first_name" autocomplete="given-name" required maxlength="80"></label>
+      <label>${escape(t("lastName"))}<input name="last_name" autocomplete="family-name" required maxlength="80"></label>` : ""}
       <label>${escape(t("email"))}<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
       <label>${escape(t("password"))}<input type="password" name="password" autocomplete="${registering ? "new-password" : "current-password"}" required maxlength="128"></label>
       ${registering ? renderProfileFields(true) : ""}
@@ -515,9 +529,10 @@ app.addEventListener("submit", (event) => {
         const mode = registering ? "register" : "login";
         const details = registering ? readPatientDetails(values) : null;
         const credentials = { email: values.get("email"), password: values.get("password") };
+        const names = registering ? { first_name: values.get("first_name"), last_name: values.get("last_name") } : {};
         try {
           user = await request(`/api/${mode}`, "POST", {
-            ...credentials, role: "patient", lang, ...(registering ? { patient_profile: details } : {}),
+            ...credentials, ...names, role: "patient", lang, ...(registering ? { patient_profile: details } : {}),
           });
         } catch (error) {
           if (mode === "register" && error.status === 422) error.noticeKey = registrationError(error.code);
@@ -582,6 +597,9 @@ app.addEventListener("keydown", (event) => {
 });
 
 app.addEventListener("input", scheduleDoctorIdle);
+app.addEventListener("input", (event) => {
+  if (event.target.tagName === "TEXTAREA") autoGrowTextarea(event.target);
+});
 
 app.addEventListener("invalid", (event) => {
   const field = event.target;
