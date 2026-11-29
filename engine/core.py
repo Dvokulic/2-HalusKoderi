@@ -538,4 +538,77 @@ def result(state: dict) -> dict:
         "advice": list(advice),
         "summary": summary_templates[lang],
         "no_confident_match": no_confident_match,
+        # Patrik, ziadosti/0357 (Tomas) + 0342/0353 (Martin): additive fields. The app shows `self_care` to the
+        # patient only for home/doctor triage without a red flag; `treatment_references` is clinician-only.
+        "self_care": _self_care(top_disease, lang),
+        "treatment_references": _treatment_references(top_disease["id"], state.get("profile") or {}, lang,
+                                                      triage, bool(red_flag_msg)),
     }
+
+
+# Advice items that are about medicines or escalation are not "non-drug self-care": they stay in `advice` only.
+_NOT_SELF_CARE = ("112", "emergency", "pohotovos", "urgent", "seek ", "doctor", "lekár", "lekar", "remedy", "medicine", "inhaler",
+                  "antihistamin", "liek", "prípravok", "pripravok", "inhalátor", "inhalator", "adrenalin",
+                  "auto-injector", "pharmacist", "lekárnik")
+
+
+def _self_care(disease: dict, lang: str) -> list:
+    """Sourced, non-drug comfort measures from the disease's curated advice (data/curated/diseases_curated.json)."""
+    items = disease.get(f"advice_{lang}") or disease.get("advice_en", [])
+    source = disease.get("source_url")
+    if not source:
+        return []
+    return [{"kind": "non_drug", "text": text, "source_url": source}
+            for text in items if not any(word in text.lower() for word in _NOT_SELF_CARE)]
+
+
+_OTC_PATH = Path(__file__).resolve().parent.parent / "data" / "curated" / "otc_refs.json"
+
+
+@lru_cache(maxsize=2)
+def _load_otc(_mtime: float) -> dict:
+    try:
+        return json.loads(_OTC_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _treatment_references(disease_id: str, profile: dict, lang: str, triage: str, red_flag: bool) -> dict:
+    """Clinician-only, non-prescription symptom-relief references (data/curated/otc_refs.json, Patrik).
+    Never clears an option from the profile alone: missing weight / unknown pregnancy stay "unknown", and any
+    pregnancy other than a reported "no" asks for a clinician check. No doses - the leaflet link is the dose source."""
+    mtime = _OTC_PATH.stat().st_mtime if _OTC_PATH.exists() else 0.0
+    data = _load_otc(mtime)
+    condition = (data.get("conditions") or {}).get(disease_id)
+    meta = data.get("_meta") or {}
+    base = {"status": "no_reviewed_entry", "items": [],
+            "not_covered": meta.get(f"not_covered_{lang}") or meta.get("not_covered_en"),
+            "disclaimer": meta.get(f"disclaimer_{lang}") or meta.get("disclaimer_en"),
+            "urgent_first": bool(red_flag) or triage in ("112", "emergency")}
+    if not condition:
+        return base
+    pregnancy = profile.get("pregnancy_status") or "unknown"
+    weight = profile.get("weight_kg")
+    checks = [{"field": "pregnancy_status", "value": pregnancy,
+               "status": "ok_reported_no" if pregnancy == "no" else "needs_clinician_check"},
+              {"field": "weight_kg", "value": weight,
+               "status": "not_used_by_source" if weight else "unknown"},
+              {"field": "age", "value": profile.get("age"),
+               "status": "needs_clinician_check" if profile.get("age") is None else "see_for_whom"}]
+    items = []
+    for key in condition.get("substances", []):
+        sub = (data.get("substances") or {}).get(key)
+        if not sub:
+            continue
+        items.append({"inn": sub.get("inn", key), "atc": sub.get("atc"),
+                      "name": sub.get(f"name_{lang}") or sub.get("name_en"),
+                      "use": sub.get(f"use_{lang}") or sub.get("use_en"),
+                      "for_whom": sub.get(f"for_whom_{lang}") or sub.get("for_whom_en"),
+                      "not_for": sub.get("not_for", []), "cautions": sub.get("cautions", []),
+                      "side_effects": sub.get("side_effects"), "dispensing": sub.get("dispensing", "unknown"),
+                      "leaflet_url": sub.get("leaflet_url"), "source_url": sub.get("source_url"),
+                      "profile_checks": checks})
+    return {**base, "status": "reviewed" if items else "no_reviewed_entry", "items": items,
+            "purpose": condition.get(f"purpose_{lang}") or condition.get("purpose_en"),
+            "source_url": condition.get("source_url"),
+            "registry": (meta.get("sukl_snapshot") or {})}

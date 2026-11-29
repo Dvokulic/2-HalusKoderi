@@ -83,7 +83,8 @@ data/test_patients.jsonl     DDXPlus test sample: {age, sex, evidences:[..], ini
 
 ### 5.2 Engine API (David → Tomáš), pure Python, JSON-serializable state
 ```python
-engine.new_session(profile: {age, sex}, lang: "sk"|"en" = "sk") -> state
+engine.new_session(profile: {age, sex, weight_kg?, pregnancy_status?: "yes"|"no"|"unknown"}, lang: "sk"|"en" = "sk") -> state
+  # missing weight_kg / pregnancy_status = unknown (never treated as "no")
 engine.next_question(state) -> {id, text, type, options} | None   # None = done
 engine.answer(state, evidence_id, value) -> state
 engine.free_text(state, text) -> state                           # LLM maps text -> evidences
@@ -97,7 +98,11 @@ engine.result(state) -> {
   "refine_by": [{id, question, expected_gain}],                                       # new - same ranking as "missing", richer shape
   "checkback_days": int, "advice": [str], "summary": str,
   "no_confident_match": bool,                                                         # new - true when nothing fits well; top/advice/summary are still filled in, never empty
-  "likely_nothing_serious": bool }                                                     # new - true only when every shown disease (top+rare_watch) is itself mild/home-triage; never hides which disease it names
+  "likely_nothing_serious": bool,                                                     # new - true only when every shown disease (top+rare_watch) is itself mild/home-triage; never hides which disease it names
+  "self_care": [{kind: "non_drug", text, source_url}],        # Patrik 0357 - patient-visible only for home/doctor, no red flag
+  "treatment_references": {status: "reviewed"|"no_reviewed_entry", items: [{inn, atc, name, use, for_whom, not_for,
+      cautions, side_effects, dispensing, leaflet_url, source_url, profile_checks}], purpose, disclaimer, not_covered,
+      urgent_first, registry} }                                # CLINICIAN-ONLY (0342/0353): OTC symptom relief, no doses
 engine.update(state, change_text | findings) -> state            # check-back or doctor findings
 engine.has_red_flag(state) -> bool  # same rules as result()'s red_flag, skips the differential/HPO -
                                      # for a cheap "should I stop right now" check (Tomáš, ziadosti/0054)
