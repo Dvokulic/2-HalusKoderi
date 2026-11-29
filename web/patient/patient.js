@@ -15,6 +15,7 @@ let sharedCase;
 let view = "auth";
 let pending = false;
 let openingRequest;
+let evidenceCatalog;
 const t = (key, values) => translate(sharedCopy, lang, key, values);
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]
@@ -178,12 +179,17 @@ function sourceLink(value) {
 }
 
 function disease(item) {
-  const why = Array.isArray(item.why) ? item.why : [];
+  const entries = Array.isArray(item.why) ? item.why : [];
+  const why = entries.flatMap(({ evidence }) => {
+    const term = Object.hasOwn(evidenceCatalog ?? {}, evidence) ? evidenceCatalog[evidence] : null;
+    const key = `evidence_${evidence}`;
+    const fallback = sharedCopy?.t?.(key, lang);
+    const label = term?.[`label_${lang}`] || term?.label_en || (fallback !== key ? fallback : null);
+    return label ? [`<li>${escape(label)}</li>`] : [];
+  });
   return `<article class="result-entry"><h3>${escape(item.name)}</h3>
     ${item.rule_out_by ? `<p>${escape(item.rule_out_by)}</p>` : ""}${sourceLink(item.source_url)}
-    ${why.length ? `<details><summary>${escape(t("why"))}</summary><ul>${why.map((entry) => (
-      `<li>${escape(entry.evidence)}</li>`
-    )).join("")}</ul></details>` : ""}</article>`;
+    ${why.length ? `<details><summary>${escape(t("why"))}</summary><ul>${why.join("")}</ul></details>` : ""}</article>`;
 }
 
 function renderUncertainty() {
@@ -288,6 +294,11 @@ async function updateInterview(payload) {
 async function openResult() {
   const path = `/api/sessions/${interview.session_id}`;
   [result, sharedCase] = await Promise.all([request(`${path}/result`), request(`${path}/share`)]);
+  if (!isUrgent(result) && !evidenceCatalog) {
+    evidenceCatalog = await fetch("../doctor/evidence-labels.json")
+      .then((response) => response.ok ? response.json() : undefined)
+      .catch(() => undefined);
+  }
   view = "result";
 }
 
