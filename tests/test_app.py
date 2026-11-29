@@ -65,6 +65,31 @@ def test_authenticated_interview_history_and_share(tmp_path):
         }).status_code == 200
 
 
+def test_optional_weight_and_pregnancy_are_session_data_visible_to_authorized_clinicians(tmp_path):
+    with TestClient(create_app(tmp_path / "demo.db", engine=mock)) as patient, \
+         TestClient(create_app(tmp_path / "demo.db", engine=mock)) as doctor:
+        register(patient)
+        register(doctor, "doctor@example.test", role="doctor")
+        for weight in (0, -1, True, "70", [], {}):
+            assert patient.post("/api/sessions", json={"weight_kg": weight}).status_code == 422
+        for raw_weight in ("1e999", "-1e999", "NaN"):
+            response = patient.post("/api/sessions", content=f'{{"weight_kg": {raw_weight}}}',
+                                    headers={"Content-Type": "application/json"})
+            assert response.status_code == 422
+        assert patient.post("/api/sessions", json={"pregnancy_status": "maybe"}).status_code == 422
+
+        for profile in ({}, {"age": 30, "sex": "F"},
+                        {"sex": "F", "weight_kg": 63.5, "pregnancy_status": "unknown"},
+                        {"weight_kg": 65, "pregnancy_status": "yes"}, {"pregnancy_status": "no"}):
+            started = patient.post("/api/sessions", json=profile)
+            assert started.status_code == 201, started.text
+            path = f"/api/sessions/{started.json()['session_id']}"
+            code = patient.post(path + "/share").json()["code"]
+            report_path = f"/api/doctor/case/{code}"
+            assert patient.get(report_path).status_code == 403
+            assert doctor.get(report_path).json()["profile"] == profile
+
+
 def test_clinician_history_records_only_successful_visits_per_account(tmp_path):
     db_path = tmp_path / "demo.db"
     app = create_app(db_path, engine=mock)
@@ -356,10 +381,12 @@ def test_urgent_result_metadata_is_visible_only_in_clinician_response(tmp_path, 
         code = patient.post(path + "/share").json()["code"]
         report_path = f"/api/doctor/case/{code}"
         expected = result_with_metadata(mock.new_session({}, "en"))
+        expected_patient = {**expected, "advice": [], "self_care": [],
+                            "summary": "Most likely possibility: Influenza."}
         report = doctor.get(report_path).json()
         assert {key: report[key] for key in expected} == expected
-        assert patient.get(path + "/result").json() == expected
-        assert patient.post(path + "/change", json={"text": "Synthetic follow-up"}).json() == expected
+        assert patient.get(path + "/result").json() == expected_patient
+        assert patient.post(path + "/change", json={"text": "Synthetic follow-up"}).json() == expected_patient
         assert doctor.post(report_path + "/findings", json={"text": "Synthetic finding"}).json() == expected
 
         for evidence, value in (("fever", False), ("cough", False), ("chest_pain", True), ("onset", "sudden")):
@@ -380,6 +407,45 @@ def test_urgent_result_metadata_is_visible_only_in_clinician_response(tmp_path, 
         urgent_report = doctor.get(report_path).json()
         assert {key: urgent_report[key] for key in expected_urgent} == expected_urgent
         assert doctor.post(report_path + "/findings", json={"text": "Synthetic finding"}).json() == expected_urgent
+
+
+def test_patient_responses_only_expose_sourced_non_drug_self_care(tmp_path, monkeypatch):
+    original = mock.result
+    drug = "SYNTHETIC_RX_ONLY"
+    care = {"kind": "non_drug", "text": "Synthetic source-backed comfort measure",
+            "source_url": "https://example.test/review"}
+
+    def result_with_treatment(state):
+        result = original(state)
+        result["top"][0]["treatment_references"] = [drug]
+        return {**result, "advice": [drug], "summary": drug, "treatment_summary": drug,
+                "treatment_references": [{"medicine": drug}],
+                "self_care": [{**care, "clinician_summary": drug},
+                              {**care, "kind": "prescription", "text": drug},
+                              {**care, "source_url": "", "text": "unsourced comfort measure"}]}
+
+    monkeypatch.setattr(mock, "result", result_with_treatment)
+    app = create_app(tmp_path / "demo.db", engine=mock)
+    with TestClient(app) as patient, TestClient(app) as doctor:
+        register(patient, lang="en")
+        register(doctor, "doctor@example.test", role="doctor", lang="en")
+        case = patient.post("/api/sessions").json()
+        path = f"/api/sessions/{case['session_id']}"
+        shared = patient.post(path + "/share").json()
+        report_path = f"/api/doctor/case/{shared['code']}"
+        for response in (patient.get(path + "/result"), patient.post(path + "/change", json={"text": "Synthetic update"})):
+            assert response.status_code == 200
+            assert response.json()["self_care"] == [{"text": care["text"], "source_url": care["source_url"]}]
+            assert drug not in response.text
+        assert drug not in patient.get("/api/history").text
+        assert patient.get(report_path).status_code == 403
+        assert doctor.get(report_path).json()["treatment_references"] == [{"medicine": drug}]
+
+        for evidence, value in (("fever", False), ("cough", False), ("chest_pain", True), ("onset", "sudden")):
+            assert patient.post(path + "/answer", json={"evidence_id": evidence, "value": value}).status_code == 200
+        urgent = patient.get(path + "/result")
+        assert urgent.json()["triage"] == "112" and urgent.json()["self_care"] == []
+        assert drug not in urgent.text
 
 
 def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp_path, monkeypatch):

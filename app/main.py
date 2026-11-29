@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import secrets
@@ -13,12 +14,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 from unicodedata import combining, normalize
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from engine import core as core_engine
 
@@ -30,6 +32,11 @@ Language = Literal["sk", "en"]
 Role = Literal["patient", "doctor"]
 LanguageOverride = Annotated[Language | None, Query()]
 SHARE_SECONDS = 24 * 60 * 60
+PATIENT_RESULT_FIELDS = (
+    "triage", "red_flag", "mock", "confidence", "confidence_level", "no_confident_match",
+    "likely_nothing_serious", "missing", "checkback_days", "source_url",
+)
+PATIENT_DIAGNOSIS_FIELDS = ("id", "name", "probability", "match", "source_url", "source", "rule_out_by")
 
 
 class Credentials(BaseModel):
@@ -50,6 +57,15 @@ class ProfileLanguage(BaseModel):
 class PatientProfile(BaseModel):
     age: int | None = Field(default=None, ge=0, le=120)
     sex: Literal["F", "M"] | None = None
+    weight_kg: float | None = Field(default=None, gt=0, allow_inf_nan=False, strict=True)
+    pregnancy_status: Literal["yes", "no", "unknown"] | None = None
+
+    @field_validator("weight_kg", mode="before")
+    @classmethod
+    def reject_non_finite_weight(cls, value):
+        if isinstance(value, float) and not math.isfinite(value):
+            raise HTTPException(422, "Weight must be a positive finite number")
+        return value
 
 
 class SessionStart(PatientProfile):
@@ -166,18 +182,57 @@ def validate_evidence_value(evidence, value):
         raise HTTPException(422, "Answer does not match the evidence options")
 
 
+def selected_fields(data, keys):
+    return {key: data[key] for key in keys if key in data}
+
+
+def patient_diagnosis(entry):
+    diagnosis = selected_fields(entry, PATIENT_DIAGNOSIS_FIELDS)
+    diagnosis["why"] = [selected_fields(item, ("evidence", "effect")) for item in entry.get("why", [])]
+    if "ai_summary" in entry:
+        ai_summary = entry["ai_summary"]
+        diagnosis["ai_summary"] = selected_fields(ai_summary, ("text", "source_url")) if ai_summary else None
+    return diagnosis
+
+
+def sourced_self_care(items):
+    public = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        text, source_url = item.get("text"), item.get("source_url")
+        if item.get("kind") != "non_drug" or not isinstance(text, str) or not text.strip() or not isinstance(source_url, str):
+            continue
+        try:
+            source = urlsplit(source_url)
+        except ValueError:
+            continue
+        if source.scheme == "https" and source.hostname:
+            public.append({"text": text, "source_url": source_url})
+    return public
+
+
 def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> FastAPI:
     storage = Storage(Path(db_path or os.getenv("HOSPITAL_DB_PATH") or ROOT / "app" / "app.db"))
 
     def patient_result(state):
-        result = engine.result(state)
-        if result["red_flag"]:
+        calculated = engine.result(state)
+        result = selected_fields(calculated, PATIENT_RESULT_FIELDS)
+        if result["red_flag"] or result["triage"] == "112":
             # Stop the interview and suppress differential and routine follow-up in urgent cases.
             return {**result, "top": [], "rare_watch": [], "missing": [], "refine_by": [],
                     "confidence": None, "confidence_level": None, "no_confident_match": None,
-                    "likely_nothing_serious": False, "checkback_days": None, "advice": [],
+                    "likely_nothing_serious": False, "checkback_days": None, "advice": [], "self_care": [],
                     "summary": result["red_flag"]}
-        return result
+        top = [patient_diagnosis(entry) for entry in calculated.get("top", [])]
+        name = top[0]["name"] if top else ""
+        lead = "Najpravdepodobnejšia možnosť" if state["lang"] == "sk" else "Most likely possibility"
+        self_care = sourced_self_care(calculated.get("self_care") or []) if result["triage"] in ("home", "doctor") else []
+        return {**result, "top": top, "summary": f"{lead}: {name}." if name else "", "advice": [],
+                "rare_watch": [patient_diagnosis(entry) for entry in calculated.get("rare_watch", [])],
+                "refine_by": [selected_fields(item, ("id", "question", "expected_gain"))
+                              for item in calculated.get("refine_by", [])],
+                "self_care": self_care}
 
     def interview_status(state):
         if engine is core_engine:
@@ -322,7 +377,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             if existing:
                 return {"session_id": case_id, **interview_status(localized_state(existing, lang))}
 
-        profile = body.model_dump(include={"age", "sex"}, exclude_none=True)
+        profile = body.model_dump(include=set(PatientProfile.model_fields), exclude_none=True)
         state = engine.new_session(profile, lang or user["lang"])
         if body.description:
             state = engine.free_text(state, body.description)

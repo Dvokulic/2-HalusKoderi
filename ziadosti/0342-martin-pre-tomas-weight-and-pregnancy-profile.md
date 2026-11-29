@@ -1,6 +1,6 @@
 # Collect weight and pregnancy status in the session profile
 - From: Martin · To: Tomas · Time: 03:42
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -14,3 +14,5 @@
 The clinician needs to see the reported age, weight and pregnancy status together when reviewing treatment information, including which details are missing.
 
 ## Answer (written by the recipient)
+
+`POST /api/sessions` accepts optional `weight_kg` (positive finite number) and `pregnancy_status` (`yes`, `no` or `unknown`). These are passed through to the engine and returned in `GET /api/doctor/case/{code}` under `profile`. Omitted fields stay absent and mean unknown, including on old cases. Synthetic report excerpt: `{"profile":{"age":30,"sex":"F","weight_kg":63.5,"pregnancy_status":"unknown"}}`. The patient form uses `input[name="weight_kg"]`, `[data-pregnancy-field]` and `select[name="pregnancy_status"]`; changing from female clears the hidden field. Shared copy keys are in the follow-up request. Shipped in `[Tomas] added: profile details and patient treatment boundary`.

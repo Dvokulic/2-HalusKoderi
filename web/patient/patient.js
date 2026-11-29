@@ -107,6 +107,15 @@ function renderHome() {
           <option value="F">${escape(t("sexFemale"))}</option>
           <option value="M">${escape(t("sexMale"))}</option>
         </select></label>
+        <label>${escape(t("weightKg"))}<input name="weight_kg" type="number" step="any" inputmode="decimal"></label>
+        <div data-pregnancy-field hidden>
+          <label>${escape(t("pregnancyStatus"))}<select name="pregnancy_status" disabled>
+            <option value="">${escape(t("skipProfileField"))}</option>
+            <option value="yes">${escape(t("yes"))}</option>
+            <option value="no">${escape(t("no"))}</option>
+            <option value="unknown">${escape(t("noAnswer"))}</option>
+          </select></label>
+        </div>
       </fieldset>
       <label>${escape(t("openingDescription"))}<textarea name="description" aria-required="true" maxlength="2000"></textarea></label>
       <div class="actions"><button type="submit">${escape(t("newCase"))}</button></div>
@@ -196,7 +205,7 @@ function renderResult() {
     ${result.mock ? `<p class="muted">${escape(t("mock"))}</p>` : ""}
     <section class="question ${urgent ? "urgent" : ""}" ${urgent ? 'role="status"' : ""}>
       <h2>${escape(t("nextStep"))}</h2><strong>${escape(t(`triage_${result.triage}`))}</strong>
-      <p>${escape(result.red_flag ?? result.summary)}</p>${sourceLink(result.source_url ?? top?.source_url)}
+      ${result.red_flag || result.summary ? `<p>${escape(result.red_flag ?? result.summary)}</p>` : ""}${sourceLink(result.source_url ?? top?.source_url)}
     </section>
     ${stopped ? "" : renderUncertainty()}
     ${!stopped && top ? `<section><h2>${escape(t("likely"))}</h2>${disease(top)}</section>` : ""}
@@ -205,9 +214,9 @@ function renderResult() {
     ${!stopped && refinement.length ? `<section><h2>${escape(t("refineResult"))}</h2><ul>${refinement.map((item) => (
       `<li>${escape(item.question)}</li>`
     )).join("")}</ul></section>` : ""}
-    ${!stopped && result.advice?.length ? `<section><h2>${escape(t("advice"))}</h2><ul>${result.advice.map((item) => (
-      `<li>${escape(item)}</li>`
-    )).join("")}</ul>${sourceLink(top?.source_url)}</section>` : ""}
+    ${!stopped && result.self_care?.length ? `<section><h2>${escape(t("selfCare"))}</h2><ul>${result.self_care.map((item) => (
+      `<li>${escape(item.text)} ${sourceLink(item.source_url)}</li>`
+    )).join("")}</ul></section>` : ""}
     ${!stopped && result.checkback_days ? `<p>${escape(t("checkBack", { days: result.checkback_days }))}</p>` : ""}
     <div class="actions">${sharedCase ? "" : button("share", "share")}${button("home", "back", true)}</div>
     ${sharedCase ? renderShare() : ""}
@@ -283,6 +292,12 @@ app.addEventListener("submit", (event) => {
     form.elements.description.focus();
     return;
   }
+  const weight = values.get("weight_kg");
+  if (weight && (!Number.isFinite(Number(weight)) || Number(weight) <= 0)) {
+    showError("weightInvalid");
+    form.elements.weight_kg.focus();
+    return;
+  }
   run(async () => {
     switch (form.dataset.form) {
       case "auth": {
@@ -304,9 +319,12 @@ app.addEventListener("submit", (event) => {
       case "new-case": {
         const age = values.get("age");
         const sex = values.get("sex");
+        const pregnancy = values.get("pregnancy_status");
         const profile = { description };
         if (age !== "") profile.age = Number(age);
         if (sex) profile.sex = sex;
+        if (weight) profile.weight_kg = Number(weight);
+        if (sex === "F" && pregnancy) profile.pregnancy_status = pregnancy;
         const payload = JSON.stringify(profile);
         if (openingRequest?.payload !== payload) openingRequest = { payload, id: crypto.randomUUID() };
         interview = await request("/api/sessions", "POST", { ...profile, request_id: openingRequest.id });
@@ -331,6 +349,17 @@ app.addEventListener("submit", (event) => {
         break;
     }
   }, form.dataset.form === "auth");
+});
+
+app.addEventListener("change", (event) => {
+  const sex = event.target;
+  if (!sex.matches('form[data-form="new-case"] select[name="sex"]')) return;
+  const field = sex.form.querySelector("[data-pregnancy-field]");
+  const pregnancy = sex.form.elements.pregnancy_status;
+  const visible = sex.value === "F";
+  field.hidden = !visible;
+  pregnancy.disabled = !visible;
+  if (!visible) pregnancy.value = "";
 });
 
 app.addEventListener("click", (event) => {
