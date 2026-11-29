@@ -1,7 +1,7 @@
 const i18n = (function () {
   const dictionary = {
     sk: {
-      brand: "HalušKóderi", product: "Domáci lekár", language: "Jazyk",
+      product: "Domáci lekár", language: "Jazyk",
       home: "Domov", patientPortal: "Pre pacienta", doctorPortal: "Pre lekára",
       disclaimer: "Edukačný prototyp, nie zdravotnícka pomôcka. Rozhoduje lekár.",
       welcome: "Domáci lekár", landingTitle: "Od prvého príznaku k lepším otázkam.",
@@ -61,7 +61,7 @@ const i18n = (function () {
       mostLikely: "Najpravdepodobnejšie", needsRulingOut: "Treba vylúčiť", advice: "Odporúčania",
     },
     en: {
-      brand: "HalušKóderi", product: "Home Doctor", language: "Language",
+      product: "Home Doctor", language: "Language",
       home: "Home", patientPortal: "Patient", doctorPortal: "Doctor",
       disclaimer: "Educational prototype, not a medical device. A doctor decides.",
       welcome: "Home Doctor", landingTitle: "From the first symptom to better questions.",
