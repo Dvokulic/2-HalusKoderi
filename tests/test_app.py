@@ -232,7 +232,7 @@ def test_typed_options_use_slovak_aliases_and_the_core_resolver(tmp_path, monkey
         assert patient.get("/api/history").json()[0]["timeline"][0]["value"] == ["neck"]
 
 
-def test_additive_engine_fields_pass_through_until_an_urgent_result(tmp_path, monkeypatch):
+def test_urgent_result_metadata_is_visible_only_in_clinician_response(tmp_path, monkeypatch):
     original_result = mock.result
 
     def result_with_metadata(state):
@@ -274,8 +274,16 @@ def test_additive_engine_fields_pass_through_until_an_urgent_result(tmp_path, mo
         assert result["refine_by"] == result["missing"] == result["rare_watch"] == []
         assert result["confidence_level"] is None and result["no_confident_match"] is None
         assert result["likely_nothing_serious"] is False
+        assert patient.post(path + "/change", json={"text": "Synthetic follow-up"}).json() == result
+        assert patient.get(report_path).status_code == 403
+        assert patient.post(report_path + "/findings", json={"text": "Synthetic finding"}).status_code == 403
+
+        expected_urgent = result_with_metadata({**mock.new_session({}, "en"), "answers": {
+            "fever": False, "cough": False, "chest_pain": True, "onset": "sudden",
+        }})
         urgent_report = doctor.get(report_path).json()
-        assert {key: urgent_report[key] for key in result} == result
+        assert {key: urgent_report[key] for key in expected_urgent} == expected_urgent
+        assert doctor.post(report_path + "/findings", json={"text": "Synthetic finding"}).json() == expected_urgent
 
 
 def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp_path, monkeypatch):
@@ -307,11 +315,17 @@ def test_clinician_findings_recompute_core_result_and_can_stop_the_interview(tmp
             assert response.status_code == 200, response.text
         urgent = response.json()
         assert urgent["triage"] == "112" and urgent["red_flag"]
-        assert urgent["top"] == urgent["rare_watch"] == urgent["missing"] == urgent["refine_by"] == urgent["advice"] == []
-        assert urgent["confidence"] is None and urgent["checkback_days"] is None
-        assert urgent["confidence_level"] is None and urgent["no_confident_match"] is None
+        assert urgent["top"] and urgent["confidence"] is not None
         assert urgent["likely_nothing_serious"] is False
-        assert patient.get(path + "/result").json() == urgent
+        report = doctor.get(report_path).json()
+        assert {key: report[key] for key in urgent} == urgent
+
+        patient_result = patient.get(path + "/result").json()
+        assert patient_result["triage"] == urgent["triage"] and patient_result["summary"] == urgent["red_flag"]
+        for key in ("top", "rare_watch", "missing", "refine_by", "advice"):
+            assert patient_result[key] == []
+        for key in ("confidence", "confidence_level", "no_confident_match", "checkback_days"):
+            assert patient_result[key] is None
         assert patient.get("/api/history").json()[0]["question"] is None
         assert patient.post(path + "/answer", json={"text": "demo"}).status_code == 409
 

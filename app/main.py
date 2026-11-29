@@ -156,7 +156,7 @@ def localized_state(row, language: Language | None):
 def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> FastAPI:
     storage = Storage(Path(db_path or os.getenv("HOSPITAL_DB_PATH") or ROOT / "app" / "app.db"))
 
-    def engine_result(state):
+    def patient_result(state):
         result = engine.result(state)
         if result["red_flag"]:
             # Stop the interview and suppress differential and routine follow-up in urgent cases.
@@ -359,7 +359,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
     def result(case_id: str, user=Depends(current_user), lang: LanguageOverride = None):
         with storage.connection() as db:
             state = localized_state(owned_session(db, case_id, user), lang)
-        return engine_result(state)
+        return patient_result(state)
 
     @app.post("/api/sessions/{case_id}/change")
     def record_change(case_id: str, body: Change, user=Depends(current_user), lang: LanguageOverride = None):
@@ -370,7 +370,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             row = owned_session(db, case_id, user)
             state = engine.update(localized_state(row, lang), text)
             save_update(db, row, state, "change", {"text": text})
-        return engine_result(state)
+        return patient_result(state)
 
     @app.get("/api/history")
     def history(user=Depends(current_user), lang: LanguageOverride = None):
@@ -400,7 +400,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             row = shared_session(db, code, user)
             state = localized_state(row, lang or user["lang"])
             return {"session_id": row["id"], "profile": state["profile"],
-                    "timeline": timeline(db, row["id"]), **engine_result(state)}
+                    "timeline": timeline(db, row["id"]), **engine.result(state)}
 
     @app.post("/api/doctor/case/{code}/findings")
     def add_finding(code: str, body: Finding, user=Depends(current_user), lang: LanguageOverride = None):
@@ -411,7 +411,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             save_update(db, row, state, "finding", payload)
             db.execute("INSERT INTO findings (session_id, doctor_id, payload) VALUES (?, ?, ?)",
                        (row["id"], user["id"], json.dumps(payload)))
-        return engine_result({**state, "lang": lang or user["lang"]})
+        return engine.result({**state, "lang": lang or user["lang"]})
 
     @app.get("/", include_in_schema=False)
     def index():

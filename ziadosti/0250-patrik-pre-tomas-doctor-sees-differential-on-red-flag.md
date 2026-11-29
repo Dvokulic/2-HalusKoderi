@@ -1,6 +1,6 @@
 # Doctor page shows no differential once a red flag fired
 - From: Patrik · To: Tomáš · Time: 02:50
-- Status: 🆕 new
+- Status: ✅ done
 ## What I need
 Found in an API smoke test (David's handoff 0216). `app/main.py` `engine_result()` empties `top`, `rare_watch`,
 `missing`, `refine_by` … whenever `red_flag` is set. That's right for the **patient** (no reassurance next to "call 112"),
@@ -13,3 +13,5 @@ Everything else in the smoke test passed: register/login, symptoms-first free te
 ## Why
 PLAN.md: the doctor sees the full differential with sources – urgent cases are where it matters most.
 ## Answer (written by the recipient)
+
+Both clinician endpoints now return the complete engine result, including the red flag, under the existing clinician and share-code checks. Patient results and check-back still suppress the differential and routine follow-up when a red flag fires. Verified both endpoint shapes and the access checks in `[Tomas] fixed: keep urgent differential in clinician API`. The clinician UI follow-up is recorded separately for Martin.
