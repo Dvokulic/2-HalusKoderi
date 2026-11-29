@@ -9,8 +9,11 @@ always checked before any diagnosis guess.
 from __future__ import annotations
 
 import copy
+import json
 import re
 import unicodedata
+from functools import lru_cache
+from pathlib import Path
 
 from engine import bayes
 from engine import hpo
@@ -306,23 +309,66 @@ def _strip_accents(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
 
 
+_MIN_LABEL_LENGTH = 3  # a label shorter than this (e.g. "N" for "no travel") false-matches almost
+                       # any text as a substring - too short to trust for free-text resolution
+_LATERALITY = re.compile(r"^(.*?)\s*\((L|R)\)$", re.IGNORECASE)
+
+_SK_ALIASES_PATH = Path(__file__).resolve().parent.parent / "data" / "curated" / "option_aliases_sk.json"
+
+
+@lru_cache(maxsize=1)
+def _sk_aliases_cached(_mtime: float) -> dict:
+    if not _SK_ALIASES_PATH.exists():
+        return {}
+    with open(_SK_ALIASES_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _sk_aliases(value: str) -> list:
+    """Patrik's curated Slovak gender/word-order aliases (data/curated/option_aliases_sk.json,
+    ziadosti/0200) for options like "shoulder(R)" - "pravé rameno" has nothing in common with the
+    English label, so no generic rule can derive it; optional, [] when the file doesn't exist."""
+    mtime = _SK_ALIASES_PATH.stat().st_mtime if _SK_ALIASES_PATH.exists() else 0.0
+    return _sk_aliases_cached(mtime).get(value, [])
+
+
+def _label_variants(label: str) -> list:
+    """Extra normalized forms worth searching for, beyond the literal label - a patient types
+    natural word order ("left shoulder"), not clinical notation ("shoulder(L)")."""
+    variants = [label]
+    m = _LATERALITY.match(label)
+    if m:
+        base, side = m.group(1).strip(), m.group(2).upper()
+        word = "left" if side == "L" else "right"
+        variants.append(f"{word} {base}")
+        variants.append(f"{base} {word}")
+    return variants
+
+
 def _resolve_question_text_fallback(text: str, question: dict) -> list:
     """Deterministic (works without an LLM): which of THIS question's own options are mentioned
-    in the text, matched by label (accent/case-insensitive substring) - never the full free-text
-    vocabulary (Martin, ziadosti/0135). Drops a hit whose matched label is itself a substring of
-    another hit's matched label (e.g. the real DDXPlus "ankle(R)" vs. "posterior aspect of the
-    ankle(R)") - keeps only the most specific match instead of silently accepting both."""
+    in the text, matched by label (accent/case-insensitive substring, plus left/right word-order
+    variants and Patrik's Slovak aliases) - never the full free-text vocabulary (Martin,
+    ziadosti/0135). Drops a hit whose matched label is itself a substring of another hit's matched
+    label (e.g. the real DDXPlus "ankle(R)" vs. "posterior aspect of the ankle(R)") - keeps only
+    the most specific match instead of silently accepting both."""
     low = _strip_accents(text.lower())
     hits = []  # (value, matched_label)
     for option in question.get("options", []):
+        candidates = []
         for field in ("label_en", "label_sk"):
             label = option.get(field)
             if label:
-                normalized = _strip_accents(label.lower())
-                i = low.find(normalized)
-                if i >= 0 and not _is_negated(low, i, _DEFAULT_NEGATIONS):
-                    hits.append((option["value"], normalized))
-                    break
+                candidates.extend(_label_variants(label))
+        candidates.extend(_sk_aliases(option["value"]))
+        for candidate in candidates:
+            normalized = _strip_accents(candidate.lower())
+            if len(normalized) < _MIN_LABEL_LENGTH:
+                continue
+            i = low.find(normalized)
+            if i >= 0 and not _is_negated(low, i, _DEFAULT_NEGATIONS):
+                hits.append((option["value"], normalized))
+                break
     labels = [label for _, label in hits]
     return [value for value, label in hits if not any(label != other and label in other for other in labels)]
 

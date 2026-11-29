@@ -654,3 +654,37 @@ def test_answer_active_question_text_prefers_the_more_specific_label(monkeypatch
     r = engine.answer_active_question_text(s, "pain in the posterior aspect of the ankle(R)")
     assert r["resolved"] is True
     assert r["state"]["answers"]["pain_location"] == ["posterior_ankle_r"]  # not also "ankle_r"
+
+
+def test_answer_active_question_text_matches_natural_left_right_word_order(monkeypatch):
+    # Live verification tonight (real E_57/E_204 data) found two gaps: (1) clinical notation
+    # "shoulder(L)" never matches natural phrasing "left shoulder" (reversed word order - this is
+    # the same underlying issue Patrik flagged for Slovak, ziadosti/0141, but it also affects
+    # English); (2) a short label like "N" (for "no travel") false-matches almost any text as a
+    # bare substring, making that option effectively unresolvable via free text either way.
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com", "triage_default": "home", "checkback_days": 3}
+    location = {
+        "id": "pain_location", "type": "multi", "question_en": "Where is the pain?", "question_sk": "Kde?",
+        "options": [{"value": "shoulder_l", "label_en": "shoulder(L)", "label_sk": "rameno (vľavo)"},
+                    {"value": "jaw", "label_en": "jaw", "label_sk": "čeľusť"}],
+    }
+    likelihoods = {f"pain_location={o['value']}": 0.5 for o in location["options"]}
+    model = ModelData(diseases=[{**disease, "id": "x", "prior": 0.5}, {**disease, "id": "y", "prior": 0.5}],
+                       evidences=[location], likelihoods={"x": likelihoods, "y": likelihoods},
+                       red_flags=[], source="fallback")
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    s = engine.new_session({}, "en")
+    r = engine.answer_active_question_text(s, "it radiates to my left shoulder and my jaw")
+    assert r["resolved"] is True
+    assert sorted(r["state"]["answers"]["pain_location"]) == ["jaw", "shoulder_l"]
+
+
+def test_short_labels_are_not_matched_as_bare_substrings():
+    question = {"id": "travel", "type": "categorical",
+                "options": [{"value": "no_travel", "label_en": "N"},
+                            {"value": "west_africa", "label_en": "West Africa"}]}
+    # "N" would otherwise match almost any English sentence containing the letter n
+    assert engine._resolve_question_text_fallback("I traveled to West Africa", question) == ["west_africa"]
+    assert engine._resolve_question_text_fallback("I have not been anywhere", question) == []
