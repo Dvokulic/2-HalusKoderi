@@ -155,6 +155,44 @@ def test_core_interview_skips_full_results_and_stops_on_any_triggered_rule(tmp_p
         assert len(result_calls) == 1
 
 
+def test_typed_option_answers_only_accept_unambiguous_active_values(tmp_path, monkeypatch):
+    options = {
+        "en": [("left", "shoulder(L)"), ("right", "shoulder(R)"), ("neck", "neck")],
+        "sk": [("left", "rameno (vľavo)"), ("right", "rameno (vpravo)"), ("neck", "krk")],
+    }
+
+    def next_question(state):
+        if "radiation" not in state["answers"]:
+            return {"id": "radiation", "type": "multi", "text": "Synthetic options",
+                    "options": [{"value": value, "label": label} for value, label in options[state["lang"]]]}
+        if "intensity" not in state["answers"]:
+            return {"id": "intensity", "type": "categorical", "text": "Synthetic scale",
+                    "options": [{"value": str(number), "label": str(number)} for number in range(11)]}
+        return None
+
+    monkeypatch.setattr(mock, "next_question", next_question)
+    with TestClient(create_app(tmp_path / "demo.db", engine=mock)) as patient:
+        register(patient)
+        for lang, text in (("en", "left shoulder and neck"), ("sk", "Rameno vlavo, krk")):
+            case = patient.post(f"/api/sessions?lang={lang}").json()
+            path = f"/api/sessions/{case['session_id']}/answer?lang={lang}"
+            assert patient.post(path, json={"evidence_id": "intensity", "text": "3"}).status_code == 409
+            for unmatched in ("shoulder", "neck, somewhere else"):
+                response = patient.post(path, json={"evidence_id": "radiation", "text": unmatched})
+                assert response.status_code == 422
+                assert response.json()["detail"] == "answer_needs_clarification"
+            current = patient.get("/api/history").json()[0]
+            assert current["timeline"] == [] and current["question"]["id"] == "radiation"
+
+            response = patient.post(path, json={"evidence_id": "radiation", "text": text})
+            assert response.status_code == 200, response.text
+            assert response.json()["question"]["id"] == "intensity"
+            response = patient.post(path, json={"evidence_id": "intensity", "text": " 3 "})
+            assert response.status_code == 200 and response.json()["question"] is None
+            timeline = patient.get("/api/history").json()[0]["timeline"]
+            assert [(entry["text"], entry["value"]) for entry in timeline] == [(text, ["left", "neck"]), ("3", "3")]
+
+
 def test_additive_engine_fields_pass_through_until_an_urgent_result(tmp_path, monkeypatch):
     original_result = mock.result
 

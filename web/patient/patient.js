@@ -1,4 +1,3 @@
-import { pullPage } from "/shared/page-pull.js";
 import { loadSharedCopy, translate } from "./patient-copy.js";
 import { qrcode } from "./vendor/qrcode.mjs";
 
@@ -24,7 +23,10 @@ async function request(path, method = "GET", body) {
     method,
     ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
-  if (!response.ok) throw Object.assign(new Error("API request failed"), { status: response.status });
+  if (!response.ok) {
+    const problem = response.status === 422 ? await response.json().catch(() => null) : null;
+    throw Object.assign(new Error("API request failed"), { status: response.status, code: problem?.detail });
+  }
   return response.status === 204 ? null : response.json();
 }
 
@@ -35,19 +37,12 @@ function showError(key) {
 
 async function run(action, credentials = false) {
   if (pending) return;
-  const previousView = view;
   pending = true;
   app.setAttribute("aria-busy", "true");
   notice.hidden = true;
   try {
     await action();
-    const enteredPortal = previousView === "auth" && view === "home";
-    const startedInterview = previousView === "home" && view === "interview";
-    if (enteredPortal || startedInterview) {
-      await pullPage(render, "left").catch(() => render());
-    } else {
-      render();
-    }
+    render();
     app.focus();
   } catch (error) {
     if (error.status === 401 && !credentials) {
@@ -55,7 +50,8 @@ async function run(action, credentials = false) {
       view = "auth";
       render();
     }
-    showError(error.status === 403 ? "role"
+    if (error.code === "answer_needs_clarification") app.querySelector('[data-form="option-text"] input')?.focus();
+    showError(error.code === "answer_needs_clarification" ? "optionClarify" : error.status === 403 ? "role"
       : error.status === 401 ? (credentials ? "credentials" : "unauthorized")
         : error.status === 409 && credentials ? "duplicate" : "error");
   } finally {
@@ -115,8 +111,17 @@ function renderHome() {
 
 function renderInterview() {
   const question = interview.question;
+  const useText = (question.type === "categorical" || question.type === "multi") && question.options.length > 6;
+  const unknown = `<button type="button" class="secondary" data-answer="unknown">${escape(t("noAnswer"))}</button>`;
   let answers;
-  if (question.type === "binary") {
+  if (useText) {
+    answers = `<form data-form="option-text">
+      <label>${escape(t("freeText"))}<input name="text" type="text" maxlength="160" required
+        ${question.type === "multi" ? 'aria-describedby="option-list-hint"' : ""}></label>
+      ${question.type === "multi" ? `<small id="option-list-hint">${escape(t("optionListHint"))}</small>` : ""}
+      <div class="actions"><button type="submit">${escape(t("answer"))}</button>${unknown}</div>
+    </form>`;
+  } else if (question.type === "binary") {
     answers = ["yes", "no"].map((value) =>
       `<button type="button" data-answer="${value}">${escape(t(value))}</button>`).join("");
   } else if (question.type === "multi") {
@@ -130,11 +135,11 @@ function renderInterview() {
   return `<h1>${escape(t("title"))}</h1>
     <p class="muted">${escape(t("answered"))}: ${interview.progress.answered}</p>
     <p class="question" aria-live="polite">${escape(question.text)}</p>
-    <div class="action-list">${answers}<button type="button" class="secondary" data-answer="unknown">${escape(t("noAnswer"))}</button></div>
+    ${useText ? answers : `<div class="action-list">${answers}${unknown}</div>
     <form data-form="free-text">
       <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000"></textarea></label>
       <button type="submit">${escape(t("answer"))}</button>
-    </form><div class="actions">${button("home", "back", true)}</div>`;
+    </form>`}<div class="actions">${button("home", "back", true)}</div>`;
 }
 
 function sourceLink(value) {
@@ -290,6 +295,9 @@ app.addEventListener("submit", (event) => {
       }
       case "free-text":
         await updateInterview({ text: values.get("text") });
+        break;
+      case "option-text":
+        await updateInterview({ evidence_id: interview.question.id, text: values.get("text") });
         break;
       case "multi":
         await updateInterview({ evidence_id: interview.question.id,

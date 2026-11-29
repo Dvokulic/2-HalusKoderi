@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import sqlite3
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Literal
+from unicodedata import combining, normalize
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
@@ -70,6 +72,44 @@ class Change(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
 
 
+class InterviewAnswer(Finding):
+    def record(self) -> dict:
+        if self.evidence_id is not None and self.text is not None:
+            if self.value is not None or not 1 <= len(self.text.strip()) <= 160:
+                raise HTTPException(422, "answer_needs_clarification")
+            return {"evidence_id": self.evidence_id, "text": self.text.strip()}
+        return super().record()
+
+
+def option_key(text: str) -> str:
+    text = normalize("NFKD", text.casefold())
+    without_accents = "".join(char for char in text if not combining(char))
+    return " ".join(re.findall(r"[^\W_]+", without_accents))
+
+
+def match_option_labels(question, alternate, text):
+    labels = {}
+    for option in question["options"] + alternate:
+        key = option_key(option["label"])
+        labels.setdefault(key, set()).add(option["value"])
+        label, _, side = key.rpartition(" ")
+        if side in ("l", "r") and label:
+            direction = "left" if side == "l" else "right"
+            labels.setdefault(f"{direction} {label}", set()).add(option["value"])
+
+    def match(part):
+        candidates = labels.get(option_key(part), set())
+        return next(iter(candidates)) if len(candidates) == 1 else None
+
+    exact = match(text)
+    if question["type"] == "categorical":
+        return exact
+    if exact is not None:
+        return [exact]
+    values = [match(part) for part in re.split(r"[,;]|\s+(?:and|a)\s+", text, flags=re.IGNORECASE)]
+    return list(dict.fromkeys(values)) if None not in values else None
+
+
 def public_user(user):
     return {key: user[key] for key in ("email", "role", "lang")}
 
@@ -97,7 +137,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
     def interview_status(state):
         if engine is core_engine:
             # The portal stops on any triggered rule, even if the engine can ask about a more urgent one.
-            red_flag = core_engine._triggered_red_flags(state["answers"], core_engine.load_model().red_flags)
+            red_flag = core_engine.has_red_flag(state)
         else:
             red_flag = engine.result(state)["red_flag"]
         question = None if red_flag else engine.next_question(state)
@@ -247,7 +287,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         return {"session_id": case_id, **(status if saved.rowcount else interview_status(state))}
 
     @app.post("/api/sessions/{case_id}/answer")
-    def answer(case_id: str, body: Finding, user=Depends(current_user), lang: LanguageOverride = None):
+    def answer(case_id: str, body: InterviewAnswer, user=Depends(current_user), lang: LanguageOverride = None):
         payload = body.record()
         with storage.connection() as db:
             row = owned_session(db, case_id, user)
@@ -255,11 +295,20 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             question = interview_status(state)["question"]
             if not question:
                 raise HTTPException(409, "The interview has ended")
-            if "text" in payload:
+            if "evidence_id" not in payload:
                 state = engine.free_text(state, payload["text"])
             else:
                 if payload["evidence_id"] != question["id"]:
                     raise HTTPException(409, "This question is no longer active")
+                if "text" in payload:
+                    if question["type"] not in ("categorical", "multi"):
+                        raise HTTPException(422, "answer_needs_clarification")
+                    alternate = engine.next_question({**state, "lang": "sk" if state["lang"] == "en" else "en"})
+                    labels = alternate["options"] if alternate and alternate["id"] == question["id"] else []
+                    value = match_option_labels(question, labels, payload["text"])
+                    if value is None:
+                        raise HTTPException(422, "answer_needs_clarification")
+                    payload["value"] = value
                 value = payload["value"]
                 valid_options = [option["value"] for option in question["options"]]
                 valid = (

@@ -1,6 +1,6 @@
 # Use a short text answer for questions with long option lists
 - From: Martin · To: Tomas · Time: 01:35
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -10,3 +10,5 @@
 - The hand animation was removed from the shared assets. Remove the obsolete `pullPage` import and call from the patient portal when convenient. The existing shared export now renders immediately.
 
 ## Answer (written by the recipient)
+
+Questions with more than six categorical or multi-select options now have a short question-scoped answer and retain “Don't know.” The app accepts unambiguous option labels in Slovak or English and leaves the question and input in place when the text cannot be mapped. Short lists and binary questions keep their controls. Removed the obsolete page-pull call, switched to the public red-flag method, and sent the remaining language and resolver work to the owners. Shipped in `[Tomas] added: short text answers for long question lists`.
