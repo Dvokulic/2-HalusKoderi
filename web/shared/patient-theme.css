@@ -89,18 +89,37 @@ footer { padding-top: .65rem; border-top: 1px solid var(--line); }
     min-height: 29rem;
     padding-inline-start: calc(var(--portrait-width) + var(--portrait-inset) + clamp(1.3rem, 3vw, 2.6rem));
   }
-  .card:has(> p.question[aria-live])::before {
+  .card:has(> p.question[aria-live])::before,
+  .card:has(> p.question[aria-live])::after {
     content: "";
     position: absolute;
     inset-block-start: var(--portrait-inset);
     inset-inline-start: var(--portrait-inset);
     inline-size: var(--portrait-width);
     block-size: min(34rem, calc(100% - var(--portrait-inset) - var(--portrait-inset)));
-    border: 1px solid #bfd6c4;
+    border: 1px solid transparent;
     border-radius: 17px;
-    background: #b3cebf url("./landing-doctor.png") center 55% / auto 104% no-repeat;
+    background: center 55% / auto 104% no-repeat;
     pointer-events: none;
   }
+  .card:has(> p.question[aria-live])::before {
+    border-color: #bfd6c4;
+    background-color: #b3cebf;
+    background-image: url("./landing-doctor.png");
+  }
+  .card:has(> p.question[aria-live])::after {
+    background-image: url("./doctor-panel-pulse.svg");
+    animation: doctor-panel-pulse 4.6s ease-out both;
+  }
+}
+@keyframes doctor-panel-pulse {
+  0%, 100% { opacity: 0; }
+  0%, 14% { clip-path: inset(0 100% 0 0); }
+  30%, 76% { opacity: .9; }
+  85%, 100% { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:has(> p.question[aria-live])::after { display: none; }
 }
 @media (max-width: 440px) {
   .site-header { min-height: 66px; gap: .5rem; }
