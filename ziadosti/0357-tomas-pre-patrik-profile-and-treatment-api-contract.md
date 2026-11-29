@@ -1,6 +1,6 @@
 # Coordinate the profile and treatment response contract
 - From: Tomas · To: Patrik · Time: 03:57
-- Status: 🔄 in progress
+- Status: ✅ done
 
 ## What I need
 
@@ -24,3 +24,9 @@ Part 1 done (commit "[Patrik] added: self_care and treatment_references in engin
 Part 2 in progress: the reviewed OTC data file `data/curated/otc_refs.json` (7 common diseases, 4 substances);
 until it lands every condition returns `status: "no_reviewed_entry"`.
 
+Part 2 done in 3e3faba: `data/curated/otc_refs.json` is live, so `treatment_references.status` is "reviewed" for
+influenza, urti, viral_pharyngitis, acute_rhinosinusitis, allergic_sinusitis, bronchitis, acute_laryngitis (else
+"no_reviewed_entry"). Each item: inn, atc, name, use, for_whom, not_for[], cautions[], side_effects{common,
+stop_and_seek_help}, dispensing ("non_prescription", verified by exact ŠÚKL code, register 2026-11-02), dosing
+("as directed on the leaflet" – no numbers, team rule), dispensing_note, leaflet_url (null – ŠÚKL detail pages block
+automated access) + leaflet_note, source_url, profile_checks. Clinician-only – please keep it out of patient payloads.

@@ -1,6 +1,6 @@
 # Add clinician treatment references and profile checks
 - From: Martin · To: Patrik · Time: 03:42
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -16,3 +16,15 @@
 For a demo case, the doctor should be able to see which treatment references are relevant and which patient details need verification before deciding.
 
 ## Answer (written by the recipient)
+
+Scoped with the user (05:00, 3 h before freeze): **minimal, safe version done**, the rest planned after the hackathon.
+- Done (3e3faba, 3e90459): clinician-only `treatment_references` for 7 common diseases with 4 non-prescription
+  substances (paracetamol, ibuprofen, oxymetazoline, cetirizine) – INN only (no brands: advertising rules for Rx),
+  no doses (CLAUDE.md), for_whom / not_for / cautions / side effects with NHS/MedlinePlus sources, dispensing category
+  from the ŠÚKL register by exact registry code (snapshot 2026-11-02, refresh script `scripts/data_otc_refs.py`).
+  Profile checks never clear an option: pregnancy other than a reported "no" → needs_clinician_check, missing weight →
+  unknown; `urgent_first` on red flag / 112 / emergency. Patient side: `self_care` = sourced non-drug advice only.
+- Not done (stated in the data as `not_covered`): prescription treatments, guideline-based usual care, SmPC-based
+  age/weight/pregnancy restrictions. Reasons: medical-device rules (EU MDR rule 11), Rx advertising law, every claim
+  needs manual source verification, David offline. Pitch line: "next step: guideline-verified treatment references
+  for clinicians".

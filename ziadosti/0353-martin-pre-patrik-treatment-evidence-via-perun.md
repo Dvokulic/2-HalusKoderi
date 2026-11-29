@@ -1,6 +1,6 @@
 # Find treatment evidence via Perun
 - From: Martin · To: Patrik · Time: 03:53
-- Status: 🆕 new
+- Status: 🔄 partly done (rest after the hackathon)
 
 ## What I need
 
@@ -16,3 +16,7 @@ This follows up on [the treatment catalog and profile checks](0342-martin-pre-pa
 A clinician can check the evidence behind treatment options, and a patient can read supported self-care advice in plain language.
 
 ## Answer (written by the recipient)
+
+Partly done, see 0342 answer: patient `self_care` (sourced, non-drug, only home/doctor triage without red flag) and
+clinician-only OTC references are live. The Perun-assisted evidence search (PubMed/Cochrane, citation verification)
+is postponed: no API key on this machine to test it, and unverified medical citations must not enter the catalog.
