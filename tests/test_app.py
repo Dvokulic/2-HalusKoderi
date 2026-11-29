@@ -64,6 +64,51 @@ def test_authenticated_interview_history_and_share(tmp_path):
         }).status_code == 200
 
 
+def test_clinician_history_records_only_successful_visits_per_account(tmp_path):
+    db_path = tmp_path / "demo.db"
+    app = create_app(db_path, engine=mock)
+    history_path = "/api/doctor/history"
+    with TestClient(app) as patient, TestClient(app) as doctor, TestClient(app) as other_doctor:
+        assert other_doctor.get(history_path).status_code == 401
+        register(patient)
+        register(doctor, "doctor@example.test", role="doctor")
+        register(other_doctor, "other-doctor@example.test", role="doctor")
+        assert patient.get(history_path).status_code == 403
+        assert doctor.get(history_path).json() == []
+        assert other_doctor.get(history_path).json() == []
+        assert doctor.get("/api/doctor/case/INVALID").status_code == 404
+        assert doctor.get(history_path).json() == []
+
+        first = patient.post("/api/sessions").json()["session_id"]
+        second = patient.post("/api/sessions").json()["session_id"]
+        first_code = patient.post(f"/api/sessions/{first}/share").json()["code"]
+        second_code = patient.post(f"/api/sessions/{second}/share").json()["code"]
+        assert doctor.get(f"/api/doctor/case/{first_code.lower()}").json()["session_id"] == first
+        assert doctor.get(f"/api/doctor/case/{second_code}").json()["session_id"] == second
+        assert [item["session_id"] for item in doctor.get(history_path).json()] == [second, first]
+        assert other_doctor.get(history_path).json() == []
+        assert other_doctor.get(f"/api/doctor/case/{second_code}").status_code == 200
+        other_history = other_doctor.get(history_path).json()
+        assert [item["session_id"] for item in other_history] == [second]
+
+        previous_visit = "2000-01-01T00:00:00.000Z"
+        with sqlite3.connect(db_path) as db:
+            db.execute("UPDATE clinician_visits SET last_opened_at = ? WHERE session_id = ?", (previous_visit, first))
+        assert doctor.get(f"/api/doctor/case/{first_code}").status_code == 200
+        response = doctor.get(history_path)
+        assert response.headers["cache-control"] == "no-store"
+        history = response.json()
+        assert [item["session_id"] for item in history] == [first, second]
+        assert history[0] == {"session_id": first, "code": first_code, "last_opened_at": history[0]["last_opened_at"]}
+        assert history[0]["last_opened_at"].endswith("Z") and history[0]["last_opened_at"] > previous_visit
+        assert other_doctor.get(history_path).json() == other_history
+
+        with sqlite3.connect(db_path) as db:
+            db.execute("DELETE FROM shares WHERE code = ?", (first_code,))
+        assert [item["session_id"] for item in doctor.get(history_path).json()] == [second]
+        assert doctor.get(f"/api/doctor/case/{first_code}").status_code == 404
+
+
 def test_synthetic_red_flag_stops_questions_and_hides_routine_result(tmp_path):
     app = create_app(tmp_path / "demo.db", engine=mock)
     with TestClient(app) as patient, TestClient(app) as stranger:

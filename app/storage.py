@@ -45,6 +45,15 @@ class Storage:
                 CREATE TABLE IF NOT EXISTS shares (
                     code TEXT PRIMARY KEY, session_id TEXT UNIQUE NOT NULL REFERENCES sessions(id)
                 );
+                CREATE TABLE IF NOT EXISTS clinician_visits (
+                    visit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    doctor_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+                    last_opened_at TEXT NOT NULL,
+                    UNIQUE (doctor_id, session_id)
+                );
+                CREATE INDEX IF NOT EXISTS clinician_visits_recent
+                    ON clinician_visits (doctor_id, visit_id DESC);
                 CREATE TABLE IF NOT EXISTS findings (
                     id INTEGER PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id),
                     doctor_id INTEGER NOT NULL REFERENCES users(id), payload TEXT NOT NULL,

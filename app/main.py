@@ -394,13 +394,33 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
                 raise HTTPException(503, "Could not generate a share code. Please try again.")
             return {"code": row["code"]}
 
+    @app.get("/api/doctor/history")
+    def doctor_history(response: Response, user=Depends(current_user)):
+        require_role(user, "doctor")
+        response.headers["Cache-Control"] = "no-store"
+        with storage.connection() as db:
+            rows = db.execute("""
+                SELECT clinician_visits.session_id, shares.code, clinician_visits.last_opened_at
+                FROM clinician_visits JOIN shares ON shares.session_id = clinician_visits.session_id
+                WHERE clinician_visits.doctor_id = ?
+                ORDER BY clinician_visits.visit_id DESC
+            """, (user["id"],)).fetchall()
+        return [dict(row) for row in rows]
+
     @app.get("/api/doctor/case/{code}")
     def doctor_case(code: str, user=Depends(current_user), lang: LanguageOverride = None):
         with storage.connection() as db:
             row = shared_session(db, code, user)
             state = localized_state(row, lang or user["lang"])
-            return {"session_id": row["id"], "profile": state["profile"],
-                    "timeline": timeline(db, row["id"]), **engine.result(state)}
+            report = {"session_id": row["id"], "profile": state["profile"],
+                      "timeline": timeline(db, row["id"]), **engine.result(state)}
+            db.execute("""
+                INSERT INTO clinician_visits (doctor_id, session_id, last_opened_at)
+                VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+                ON CONFLICT(doctor_id, session_id) DO UPDATE SET
+                    visit_id = excluded.visit_id, last_opened_at = excluded.last_opened_at
+            """, (user["id"], row["id"]))
+        return report
 
     @app.post("/api/doctor/case/{code}/findings")
     def add_finding(code: str, body: Finding, user=Depends(current_user), lang: LanguageOverride = None):

@@ -1,6 +1,6 @@
 # Add a clinician's recently opened cases
 - From: Martin · To: Tomas · Time: 02:57
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -13,3 +13,5 @@
 Clinicians can currently open a shared report by code, but have no list of the cases they viewed previously. A recent-case list lets them pick up where they left off.
 
 ## Answer (written by the recipient)
+
+`GET /api/doctor/history` returns the signed-in clinician's recent visits, newest first. Each item has `session_id` (stable case reference), `code` (share code), and `last_opened_at` (ISO 8601 UTC). Reopen with `GET /api/doctor/case/{code}`. A successful report load refreshes the existing visit for that clinician and case. Missing shares are excluded, and role and share checks still apply. Tests cover empty histories, repeat opens, ordering, and isolation. Shipped in `[Tomas] added: recent clinician case history`.
