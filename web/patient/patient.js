@@ -4,6 +4,8 @@ import { qrcode } from "./vendor/qrcode.mjs";
 const app = document.querySelector("#app");
 const notice = document.querySelector("#notice");
 const loading = document.querySelector("#loading");
+const accountProfile = document.querySelector("#account-profile");
+const profileToggle = document.querySelector("#profile-toggle");
 const sharedCopy = await loadSharedCopy();
 const queryLanguage = new URLSearchParams(location.search).get("lang");
 const requestedLanguage = ["sk", "en"].includes(queryLanguage) ? queryLanguage : null;
@@ -14,6 +16,7 @@ let result;
 let history;
 let sharedCase;
 let view = "auth";
+let historyBack = "home";
 let pending = false;
 let openingRequest;
 let evidenceCatalog;
@@ -52,7 +55,7 @@ async function run(action, credentials = false) {
   app.setAttribute("aria-busy", "true");
   notice.hidden = true;
   loading.textContent = t("loading");
-  const buttons = document.querySelectorAll("#app button:enabled, [data-language]:enabled");
+  const buttons = document.querySelectorAll("#app button:enabled, .header-controls button:enabled");
   for (const button of buttons) button.disabled = true;
   try {
     const feedback = await action();
@@ -94,6 +97,14 @@ function render() {
   const draft = previousForm ? new FormData(previousForm) : null;
   document.documentElement.lang = lang;
   document.querySelector("#disclaimer").textContent = t("disclaimer");
+  profileToggle.hidden = !user;
+  profileToggle.setAttribute("aria-label", t("accountProfile"));
+  document.querySelector("#profile-close").setAttribute("aria-label", t("closeProfile"));
+  document.querySelector("#account-email").textContent = user?.email ?? "";
+  for (const label of document.querySelectorAll("[data-profile-copy]")) {
+    label.textContent = t(label.dataset.profileCopy);
+  }
+  if (!user && accountProfile.open) accountProfile.close();
   document.querySelectorAll("[data-language]").forEach((option) => {
     option.setAttribute("aria-pressed", String(option.dataset.language === lang));
   });
@@ -124,7 +135,7 @@ function renderAuth() {
 }
 
 function renderHome() {
-  return `<h1>${escape(t("welcome"))}</h1><p class="muted">${escape(user.email)}</p>
+  return `<h1>${escape(t("welcome"))}</h1>
     <form data-form="new-case">
       <fieldset class="profile-fields">
         <legend>${escape(t("profileOptional"))}</legend>
@@ -146,9 +157,7 @@ function renderHome() {
       </fieldset>
       <label>${escape(t("openingDescription"))}<textarea name="description" aria-required="true" maxlength="2000"></textarea></label>
       <div class="actions"><button type="submit">${escape(t("newCase"))}</button></div>
-    </form>
-    <div class="actions">${button("history", "history", true)}
-    ${button("logout", "logout", true)}</div>`;
+    </form>`;
 }
 
 function renderInterview() {
@@ -304,7 +313,7 @@ function renderHistory() {
       ${renderDoctorFindings(entry)}
       <button type="button" data-case="${index}">${escape(t("openCase"))}</button></article>`).join("")
     : `<p>${escape(t("noHistory"))}</p>`}
-    ${button("home", "back", true)}`;
+    ${button("history-back", "back", true)}`;
 }
 
 async function updateInterview(payload) {
@@ -432,7 +441,7 @@ app.addEventListener("change", (event) => {
   if (sex.matches('form[data-form="new-case"] select[name="sex"]')) updatePregnancyField(sex.form);
 });
 
-app.addEventListener("click", (event) => {
+function handleAction(event) {
   const target = event.target.closest("button");
   if (!target || target.type === "submit") return;
   const { action, answer, option, case: caseIndex } = target.dataset;
@@ -449,7 +458,18 @@ app.addEventListener("click", (event) => {
       await openResult();
     } else if (action === "history") {
       history = await request("/api/history");
+      if (view !== "history") historyBack = view;
       view = "history";
+    } else if (action === "history-back") {
+      if (historyBack === "interview") {
+        interview = history.find((entry) => entry.session_id === interview.session_id) ?? interview;
+        await showInterview();
+      } else if (historyBack === "result") {
+        view = "result-pending";
+        await openResult();
+      } else {
+        view = historyBack;
+      }
     } else if (action === "share") {
       sharedCase = await request(`/api/sessions/${interview.session_id}/share`, "POST");
     } else if (action === "revoke-share") {
@@ -460,10 +480,23 @@ app.addEventListener("click", (event) => {
       user = interview = result = history = sharedCase = null;
       openingRequest = null;
       view = "auth";
+      location.replace(`/?lang=${lang}`);
     } else if (action === "home") {
       view = "home";
     }
   });
+}
+
+app.addEventListener("click", handleAction);
+profileToggle.addEventListener("click", () => {
+  if (!user || pending) return;
+  profileToggle.focus();
+  accountProfile.showModal();
+});
+accountProfile.addEventListener("click", (event) => {
+  if (!event.target.closest("button[data-action]")) return;
+  accountProfile.close();
+  handleAction(event);
 });
 
 document.querySelectorAll("[data-language]").forEach((button) => {

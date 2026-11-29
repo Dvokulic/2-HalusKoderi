@@ -12,12 +12,37 @@
 </head>
 <body>
   <header class="site-header">
-    <a href="/patient/" class="brand">HalušKóderi</a>
-    <nav aria-label="Language">
-      <button type="button" data-language="sk" lang="sk">SK</button>
-      <button type="button" data-language="en" lang="en">EN</button>
-    </nav>
+    <a href="/" class="brand">HalušKóderi</a>
+    <div class="header-controls">
+      <nav aria-label="Language">
+        <button type="button" data-language="sk" lang="sk">SK</button>
+        <button type="button" data-language="en" lang="en">EN</button>
+      </nav>
+      <button type="button" id="profile-toggle" class="secondary" aria-haspopup="dialog" aria-controls="account-profile" aria-label="Profil" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.25"></circle>
+          <path d="M5 20v-1.25A4.75 4.75 0 0 1 9.75 14h4.5A4.75 4.75 0 0 1 19 18.75V20"></path>
+        </svg>
+        <span data-profile-copy="accountProfile">Profil</span>
+      </button>
+    </div>
   </header>
+  <dialog id="account-profile" aria-labelledby="profile-title">
+    <div class="account-heading">
+      <h2 id="profile-title" data-profile-copy="accountProfile">Profil</h2>
+      <form method="dialog">
+        <button type="submit" class="secondary" id="profile-close" aria-label="Zavrieť" autofocus>×</button>
+      </form>
+    </div>
+    <dl class="account-details">
+      <dt data-profile-copy="email">E-mail</dt>
+      <dd id="account-email"></dd>
+    </dl>
+    <div class="account-actions">
+      <button type="button" class="secondary" data-action="history" data-profile-copy="history">História</button>
+      <button type="button" class="secondary" data-action="logout" data-profile-copy="logout">Odhlásiť sa</button>
+    </div>
+  </dialog>
   <div class="feedback">
     <p id="loading" role="status"></p>
     <p id="notice" role="alert" tabindex="-1" hidden></p>

@@ -7,15 +7,35 @@
 body { min-height: 100vh; background: radial-gradient(ellipse at 14% 0, #dceaff, transparent 50%), var(--background); }
 .site-header {
   min-height: 72px;
-  padding-inline: max(1rem, calc((100% - 1120px) / 2));
+  padding-inline: clamp(.75rem, 3vw, 3.5rem);
   box-shadow: 0 1px 0 #1453bc12;
 }
+.header-controls { display: flex; align-items: center; gap: clamp(.45rem, 1.25vw, 1.1rem); }
+.site-header nav { flex-wrap: nowrap; }
 .brand {
   display: inline-flex; align-items: center; gap: .7rem;
   font: 750 1rem "Segoe UI", system-ui, sans-serif;
 }
-.brand::before { content: ""; width: 38px; height: 38px; background: url("./logo.svg") center / contain no-repeat; }
+.brand::before { content: ""; flex: none; width: 38px; height: 38px; background: url("./logo.svg") center / contain no-repeat; }
+#profile-toggle:not([hidden]) { display: inline-flex; align-items: center; gap: .45rem; }
+#profile-toggle svg { flex: none; }
+#account-profile {
+  width: min(24rem, calc(100% - 1.5rem)); max-width: none;
+  margin: 4.75rem clamp(.75rem, 3vw, 3.5rem) auto auto;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--line); border-radius: 1rem;
+  background: var(--paper); color: var(--ink); box-shadow: var(--panel-shadow);
+}
+#account-profile::backdrop { background: rgb(15 32 43 / .3); }
+.account-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.account-heading h2 { margin: 0; font-size: 1.35rem; }
+#profile-close { min-width: 2.5rem; padding: .2rem; font-size: 1.25rem; }
+.account-details { margin-block: 1rem; padding-block: .85rem; border-block: 1px solid var(--line); }
+.account-details dt { font-size: .82rem; color: var(--muted); }
+.account-details dd { margin: .15rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.account-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
 main, footer, #notice { width: min(880px, calc(100% - 2rem)); }
+#app:has(> .card > p.question[aria-live]) { width: min(92%, 100rem); }
 main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
 #app:focus { outline: none; }
 .card {
@@ -81,12 +101,11 @@ footer { padding-top: .65rem; border-top: 1px solid var(--line); }
   .result-entry, .history-entry { background: #f8faf3; }
 }
 @media (min-width: 900px) {
-  #app:has(> .card > p.question[aria-live]) { width: min(1080px, calc(100% - 2.5rem)); }
   .card:has(> p.question[aria-live]) {
     --portrait-inset: clamp(1.35rem, 3vw, 2.2rem);
-    --portrait-width: clamp(185px, 24vw, 275px);
+    --portrait-width: clamp(185px, 23%, 340px);
     position: relative;
-    min-height: 29rem;
+    min-height: clamp(29rem, 58svh, 42rem);
     padding-inline-start: calc(var(--portrait-width) + var(--portrait-inset) + clamp(1.3rem, 3vw, 2.6rem));
   }
   .card:has(> p.question[aria-live])::before,
@@ -123,6 +142,8 @@ footer { padding-top: .65rem; border-top: 1px solid var(--line); }
 }
 @media (max-width: 440px) {
   .site-header { min-height: 66px; gap: .5rem; }
-  .site-header nav { flex-wrap: nowrap; }
+  .brand { gap: .45rem; font-size: .92rem; }
+  .brand::before { width: 31px; height: 31px; }
   .site-header button { min-width: 0; padding-inline: .5rem; }
+  #profile-toggle span { display: none; }
 }
