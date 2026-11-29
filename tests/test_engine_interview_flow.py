@@ -157,3 +157,22 @@ def test_unrelated_free_text_keeps_the_question_on_screen_next():
     s2 = engine.free_text(s, "a kašlem")
     assert s2["answers"].get("E_201") is True and q["id"] not in s2["answers"]
     assert engine.next_question(s2)["id"] == q["id"]
+
+
+def test_active_question_box_understands_a_description_not_just_the_questions_own_wording():
+    # ziadosti/0655: "okolo ucha mám vyrážky" answers "do you have changes/redness on your skin?"
+    # (E_129) without using any of that question's own wording - must not be bounced to "clarify".
+    s = engine.new_session({}, "sk")
+    s["free_text"].append("x")
+    s["pending"] = "E_129"
+    r = engine.answer_active_question_text(s, "okolo ucha mám vyrážky")
+    assert r["resolved"] is True
+    assert r["state"]["answers"]["E_129"] is True
+
+
+def test_active_question_box_still_asks_to_clarify_when_truly_uninformative():
+    s = engine.new_session({}, "sk")
+    s["free_text"].append("x")
+    s["pending"] = "E_129"
+    r = engine.answer_active_question_text(s, "mám obed o chvíľu")  # "I'm having lunch soon" - no symptom
+    assert r["resolved"] is False and r["state"] == s

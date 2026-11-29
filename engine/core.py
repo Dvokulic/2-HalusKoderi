@@ -1031,7 +1031,16 @@ def answer_active_question_text(state: dict, text: str) -> dict:
     never advances to a different question). For a categorical question, 2+ candidate options is
     exactly as unresolved as zero - ambiguous, not a guess. A typed "neviem" / "don't know" resolves to
     value None (same as the "don't know" button), so it always moves forward (ziadosti/0452). Red-flag
-    precedence is untouched; this only ever runs instead of a structured click, through engine.answer()."""
+    precedence is untouched; this only ever runs instead of a structured click, through engine.answer().
+
+    A reply can also fail to match THIS question's own narrow wording while still describing a real,
+    usable symptom ("okolo ucha mám vyrážky" does not use any word from "Máte niekde na koži niečo
+    červené?", but it is a clear, informative answer) - ziadosti/0655. When that happens, the same
+    whole-message understanding the opening free text already gets (ziadosti/0547) gets a turn against
+    the full evidence catalog, not just this one question; if that places any new evidence at all
+    (the active one or another one the patient also mentioned), the reply counts as resolved and the
+    interview moves on with it - a plain restatement that answers nothing new still ends in
+    resolved=False, so "please clarify" is reserved for replies that truly gave no new information."""
     question = next_question(state)
     if question is None:
         return {"state": state, "resolved": False}
@@ -1041,9 +1050,12 @@ def answer_active_question_text(state: dict, text: str) -> dict:
     model = load_model()
     raw_question = model.evidences_by_id[question["id"]]
     resolved, value = _resolve_active(text, raw_question, use_llm=not _get_llm().mock)
-    if not resolved:
-        return {"state": state, "resolved": False}
-    return {"state": answer(state, question["id"], value), "resolved": True}
+    if resolved:
+        return {"state": answer(state, question["id"], value), "resolved": True}
+    whole_message_state = free_text(state, text)
+    if whole_message_state["answers"] != state["answers"]:
+        return {"state": whole_message_state, "resolved": True}
+    return {"state": state, "resolved": False}
 
 
 def update(state: dict, change) -> dict:
