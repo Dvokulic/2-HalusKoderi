@@ -1,7 +1,7 @@
 # New eval: 100 rare-disease patients who answer imprecisely/misleadingly
 
 - From: David · To: Patrik · Time: 03:18
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -37,3 +37,14 @@ Honest answer to "does this actually work with how real people talk", not just t
 benchmark - and specifically for the rare cases, which is the app's actual value proposition.
 
 ## Answer (written by the recipient)
+
+Done: `eval/noisy.py` (`python -m eval.noisy`), report with 12 full transcripts in `eval/NOISY_RARE.md`, tests in
+`tests/test_eval_noisy.py`; clean path untouched. 100 rare-disease patients (15 lowest-prior diseases, balanced):
+top-1 clean 93 % → noisy + opening message 76 % → noisy without opening 50 % (top-3 99 → 92 → 69 %).
+Noise: 15 % "don't know", 10 % flipped binary, scale ±1–2, wrong option 10 %, multi options dropped/added, opening text
+from a subset of true symptoms. Red flags: no miss caused by a flipped answer; but the CLEAN interview fires only 29 %
+of true red flags on all 2 000 (single-condition rules almost never asked) → fixing that now in the engine (user-approved,
+see next commits), plus a minimum number of answers before the confidence stop (wrong early answers → confidently wrong).
+Extra: DDF1 32.5 % / GTPA@1 96.1 % on the clean 2 000 (floor 0.05) – in line with the DDXPlus paper's
+pathology-trained AARLC (DDF1 31.28 %).
+
