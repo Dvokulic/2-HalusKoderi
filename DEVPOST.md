@@ -60,8 +60,8 @@ record the actual video/rehearse the pitch.
 - Top-1 / top-3 accuracy: **82.5% / 88.0%**
 - Average questions to a confident triage: **6.7**
 - Rare-disease recall (true rare diagnosis still surfaced): **89.3%**
-- vs. plain-LLM baseline (same disease list, no math): 🔲 running now with a real key -
-  mock/no-key majority-class baseline measured at 6%, not the real comparison
+- vs. plain-LLM baseline (same disease list, no math, no red flags): **70.5%** - our algorithm beats
+  it by 12 points on top-1 (82.5% vs 70.5%), while also catching red flags the baseline never checks
 
 Found-and-fixed story (good pitch material): before a bug fix (ziadosti/0055 - a red-flag
 follow-up rule was mis-triggering on every patient), the same 200 patients needed **17 questions**
@@ -87,4 +87,6 @@ patient chat) · Martin (doctor page + design).
 - ✅ Patrik: `data/model/*.json` + `data/test_patients.jsonl` + HPO layer + demo patients
 - ✅ Tomas: real engine live, symptoms-first opening, short-text answers for long option lists
 - 🔲 Martin: screenshots + landing page for this draft
-- 🔲 David: real-LLM baseline number (running), full 2 000-patient final figures, record the demo video
+- ✅ David: real-LLM baseline number
+- 🔲 Patrik (handed off): full 2 000-patient final figures
+- 🔲 David/team: record the demo video
