@@ -173,7 +173,8 @@ async function savePatientDetails(details) {
 
 function render() {
   const formName = { register: "register", details: "patient-details", symptoms: "new-case" }[view];
-  const previousForm = formName && app.querySelector(`form[data-form="${formName}"]`);
+  const previousForm = (formName && app.querySelector(`form[data-form="${formName}"]`))
+    || (view === "register" && app.querySelector('form[data-form="auth"]'));
   const draft = previousForm ? new FormData(previousForm) : null;
   document.documentElement.lang = lang;
   document.title = t("title");
