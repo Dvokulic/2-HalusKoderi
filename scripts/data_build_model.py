@@ -17,7 +17,7 @@ Binary: P(present). Categorical: P(value) for every option (missing -> the evide
 Multi: P(option selected) per option.
 Priors: pathology frequencies in the train set.
 
-Run: python scripts/data_build_model.py [--floor 0.01] [--test-size 2000]
+Run: python scripts/data_build_model.py [--floor 0.05] [--test-size 2000]
 """
 
 from __future__ import annotations
@@ -78,7 +78,7 @@ def split_token(tok: str):
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--floor", type=float, default=0.01)
+    ap.add_argument("--floor", type=float, default=0.05)
     ap.add_argument("--test-size", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()

@@ -16,7 +16,7 @@ What we derived (changes made, as required by CC BY):
   (DDXPlus uses 1 = most severe).
 - `data/model/evidences.json`: the 223 evidences (questions) with options and hierarchy (`parent` = DDXPlus `code_question`).
 - `data/model/likelihoods.json`: P(evidence | disease) counted over 1 025 602 train patients, Laplace-smoothed and clipped
-  to [0.01, 0.99] (`scripts/data_build_model.py`).
+  to [0.05, 0.95] (`scripts/data_build_model.py`), so a single answer can shift a disease by at most ~19× – DDXPlus is synthetic and many symptoms are 0 % or 100 % for a disease, and real patients make mistakes.
 - `data/test_patients.jsonl`: 2 000 random patients from the DDXPlus **test** set (seed 42), for evaluation only, never for tuning.
 - The full CSVs are not committed. Download them into `data/ddxplus/raw/` (git-ignored) and run the scripts below.
 
