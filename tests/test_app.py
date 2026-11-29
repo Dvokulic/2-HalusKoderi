@@ -91,6 +91,54 @@ def test_optional_weight_and_pregnancy_are_session_data_visible_to_authorized_cl
             assert doctor.get(report_path).json()["profile"] == profile
 
 
+def test_patient_history_orders_in_same_second_and_upgrades_old_schema(tmp_path):
+    db_path = tmp_path / "demo.db"
+    with sqlite3.connect(db_path) as db:
+        db.execute("""
+            CREATE TABLE sessions (
+                id TEXT PRIMARY KEY, patient_id INTEGER NOT NULL REFERENCES users(id),
+                state TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 0,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+    with TestClient(create_app(db_path, engine=mock)) as patient:
+        register(patient)
+        older = patient.post("/api/sessions").json()["session_id"]
+        newer = patient.post("/api/sessions").json()["session_id"]
+        assert [entry["session_id"] for entry in patient.get("/api/history").json()] == [newer, older]
+        with sqlite3.connect(db_path) as db:
+            db.executescript("""
+                UPDATE sessions SET updated_at = '2026-01-01 12:00:00';
+                CREATE TRIGGER fixed_session_timestamp AFTER UPDATE OF state ON sessions BEGIN
+                    UPDATE sessions SET updated_at = '2026-01-01 12:00:00' WHERE id = NEW.id;
+                END;
+            """)
+        assert patient.post(f"/api/sessions/{older}/change", json={"text": "Synthetic update"}).status_code == 200
+        history = patient.get("/api/history").json()
+        assert [entry["session_id"] for entry in history] == [older, newer]
+        assert history[0]["updated_at"] == history[1]["updated_at"]
+
+
+def test_multi_select_requires_a_value_or_explicit_unknown(tmp_path, monkeypatch):
+    def next_question(state):
+        if "choice" in state["answers"]:
+            return None
+        return {"id": "choice", "type": "multi", "text": "Synthetic choices",
+                "options": [{"value": "a", "label": "Option A"}, {"value": "b", "label": "Option B"}]}
+
+    monkeypatch.setattr(mock, "next_question", next_question)
+    with TestClient(create_app(tmp_path / "demo.db", engine=mock)) as patient:
+        register(patient)
+        case = patient.post("/api/sessions").json()
+        path = f"/api/sessions/{case['session_id']}/answer"
+        assert patient.post(path, json={"evidence_id": "choice"}).status_code == 422
+        assert patient.post(path, json={"evidence_id": "choice", "value": []}).status_code == 422
+        history = patient.get("/api/history").json()[0]
+        assert history["timeline"] == [] and history["question"]["id"] == "choice"
+        accepted = patient.post(path, json={"evidence_id": "choice", "value": None})
+        assert accepted.status_code == 200 and accepted.json()["progress"]["done"]
+
+
 def test_clinician_history_records_only_successful_visits_per_account(tmp_path):
     db_path = tmp_path / "demo.db"
     app = create_app(db_path, engine=mock)

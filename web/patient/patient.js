@@ -166,10 +166,16 @@ function renderInterview() {
   const unknown = `<button type="button" class="secondary" data-answer="unknown">${escape(t("noAnswer"))}</button>`;
   let answers;
   if (useText) {
+    const minimum = Number(question.options[0].value);
+    const numericScale = question.type === "categorical" && Number.isInteger(minimum)
+      && question.options.every(({ label, value }, index) => label === String(minimum + index) && value === label);
+    const hint = numericScale ? t("optionRangeHint", { min: minimum, max: minimum + question.options.length - 1 })
+      : question.type === "multi" ? t("optionListHint") : "";
     answers = `<form data-form="option-text">
       <label>${escape(t("freeText"))}<input name="text" type="text" maxlength="160" required
-        ${question.type === "multi" ? 'aria-describedby="option-list-hint"' : ""}></label>
-      ${question.type === "multi" ? `<small id="option-list-hint">${escape(t("optionListHint"))}</small>` : ""}
+        ${hint ? 'aria-describedby="option-list-hint"' : ""}
+        ${numericScale && minimum >= 0 ? 'inputmode="numeric"' : ""}></label>
+      ${hint ? `<small id="option-list-hint">${escape(hint)}</small>` : ""}
       <div class="actions"><button type="submit">${escape(t("answer"))}</button>${unknown}</div>
     </form>`;
   } else if (question.type === "binary") {
@@ -178,7 +184,7 @@ function renderInterview() {
   } else if (question.type === "multi") {
     answers = `<form data-form="multi">${question.options.map((option, index) => `
       <label class="choice"><input type="checkbox" name="choice" value="${index}">${escape(option.label)}</label>`).join("")}
-      <button type="submit">${escape(t("answer"))}</button></form>`;
+      <button type="submit" disabled>${escape(t("answer"))}</button></form>`;
   } else {
     answers = question.options.map((option, index) =>
       `<button type="button" data-option="${index}">${escape(option.label)}</button>`).join("");
@@ -437,8 +443,11 @@ function updatePregnancyField(form) {
 }
 
 app.addEventListener("change", (event) => {
-  const sex = event.target;
-  if (sex.matches('form[data-form="new-case"] select[name="sex"]')) updatePregnancyField(sex.form);
+  const field = event.target;
+  if (field.matches('form[data-form="new-case"] select[name="sex"]')) updatePregnancyField(field.form);
+  if (field.matches('form[data-form="multi"] input[name="choice"]')) {
+    field.form.querySelector('button[type="submit"]').disabled = !field.form.querySelector('input[name="choice"]:checked');
+  }
 });
 
 function handleAction(event) {

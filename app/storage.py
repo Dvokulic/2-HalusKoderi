@@ -35,7 +35,8 @@ class Storage:
                 CREATE TABLE IF NOT EXISTS sessions (
                     id TEXT PRIMARY KEY, patient_id INTEGER NOT NULL REFERENCES users(id),
                     state TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 0,
-                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    history_order INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE TABLE IF NOT EXISTS messages (
                     id INTEGER PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id),
@@ -66,3 +67,7 @@ class Storage:
                 columns = {row["name"] for row in db.execute("PRAGMA table_info(shares)")}
                 if "expires_at" not in columns:
                     db.execute("ALTER TABLE shares ADD COLUMN expires_at INTEGER NOT NULL DEFAULT 0")
+                columns = {row["name"] for row in db.execute("PRAGMA table_info(sessions)")}
+                if "history_order" not in columns:
+                    db.execute("ALTER TABLE sessions ADD COLUMN history_order INTEGER NOT NULL DEFAULT 0")
+                db.execute("CREATE INDEX IF NOT EXISTS patient_history_order ON sessions (patient_id, history_order DESC)")

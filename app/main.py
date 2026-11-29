@@ -83,6 +83,8 @@ class Finding(BaseModel):
         if self.text is not None and self.evidence_id is None and self.text.strip():
             return {"text": self.text.strip()}
         if self.evidence_id is not None and self.text is None:
+            if "value" not in self.model_fields_set:
+                raise HTTPException(422, "Provide a value for the evidence ID")
             return {"evidence_id": self.evidence_id, "value": self.value}
         raise HTTPException(422, "Provide either text or an evidence ID")
 
@@ -177,7 +179,8 @@ def validate_evidence_value(evidence, value):
         value is None
         or (evidence["type"] == "binary" and type(value) is bool)
         or (evidence["type"] == "categorical" and value in valid_options)
-        or (evidence["type"] == "multi" and isinstance(value, list) and all(item in valid_options for item in value))
+        or (evidence["type"] == "multi" and isinstance(value, list) and bool(value)
+            and all(item in valid_options for item in value))
     )
     if not valid:
         raise HTTPException(422, "Answer does not match the evidence options")
@@ -312,9 +315,10 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
 
     def save_update(db, row, state, kind, payload):
         saved = db.execute("""
-            UPDATE sessions SET state = ?, version = version + 1, updated_at = CURRENT_TIMESTAMP
+            UPDATE sessions SET state = ?, version = version + 1, updated_at = CURRENT_TIMESTAMP,
+                history_order = (SELECT COALESCE(MAX(history_order), 0) + 1 FROM sessions WHERE patient_id = ?)
             WHERE id = ? AND version = ?
-        """, (json.dumps(state), row["id"], row["version"]))
+        """, (json.dumps(state), row["patient_id"], row["id"], row["version"]))
         if not saved.rowcount:
             raise HTTPException(409, "The session changed. Please try again.")
         db.execute("INSERT INTO messages (session_id, kind, payload) VALUES (?, ?, ?)",
@@ -384,8 +388,11 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             state = engine.free_text(state, body.description)
         status = interview_status(state)
         with storage.connection() as db:
-            saved = db.execute("INSERT INTO sessions (id, patient_id, state) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING",
-                               (case_id, user["id"], json.dumps(state)))
+            saved = db.execute("""
+                INSERT INTO sessions (id, patient_id, state, history_order)
+                VALUES (?, ?, ?, (SELECT COALESCE(MAX(history_order), 0) + 1 FROM sessions WHERE patient_id = ?))
+                ON CONFLICT(id) DO NOTHING
+            """, (case_id, user["id"], json.dumps(state), user["id"]))
             if not saved.rowcount:
                 state = localized_state(owned_session(db, case_id, user), lang)
             elif body.description:
@@ -444,7 +451,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         require_role(user, "patient")
         with storage.connection() as db:
             rows = db.execute("""
-                SELECT * FROM sessions WHERE patient_id = ? ORDER BY updated_at DESC, rowid DESC
+                SELECT * FROM sessions WHERE patient_id = ? ORDER BY history_order DESC, updated_at DESC, rowid DESC
             """, (user["id"],)).fetchall()
             return [{"session_id": row["id"], "updated_at": row["updated_at"],
                      "timeline": timeline(db, row["id"]), **interview_status(localized_state(row, lang))}
