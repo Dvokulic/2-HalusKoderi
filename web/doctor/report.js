@@ -258,6 +258,17 @@ import i18n, { t } from "../shared/i18n.js";
     if (!urgent && Number.isFinite(result.checkback_days)) {
       summary.push(answerRow(t("checkBack"), t("checkBackDays", { days: result.checkback_days })));
     }
+    const { age, sex, weight_kg: weight, pregnancy_status: pregnancy } = report.profile ?? {};
+    if (Number.isFinite(age)) summary.push(answerRow(t("age"), String(age)));
+    if (sex === "F" || sex === "M") summary.push(answerRow(t("sex"), t(sex === "F" ? "female" : "male")));
+    if (Number.isFinite(weight)) {
+      const formattedWeight = new Intl.NumberFormat(i18n.lang).format(weight);
+      summary.push(answerRow(t("patient.weightKg"), formattedWeight));
+    }
+    if (sex === "F" || pregnancy) {
+      const status = pregnancy === "yes" || pregnancy === "no" ? pregnancy : "profileUnknown";
+      summary.push(answerRow(t("pregnancy"), t(status)));
+    }
     $("overview").replaceChildren(...summary);
     $("summary").textContent = redFlag ? "" : localized(result, "summary") ?? "";
     $("summary").hidden = !$("summary").textContent;
