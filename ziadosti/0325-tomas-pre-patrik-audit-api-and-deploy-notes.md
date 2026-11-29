@@ -1,5 +1,5 @@
 # Document share expiry and deployment settings
-- From: Tomas · To: David · Time: 03:25
+- From: Tomas · To: Patrik · Time: 03:25
 - Status: 🆕 new
 
 ## What I need
