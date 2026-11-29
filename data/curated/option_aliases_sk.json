@@ -1,0 +1,632 @@
+{
+  "V_14": [
+    "pravá lopata bedrovej kosti",
+    "lopata bedrovej kosti vpravo",
+    "vpravo lopata bedrovej kosti"
+  ],
+  "V_15": [
+    "ľavá lopata bedrovej kosti",
+    "lopata bedrovej kosti vľavo",
+    "vľavo lopata bedrovej kosti"
+  ],
+  "V_16": [
+    "pravá slabina",
+    "slabina vpravo",
+    "vpravo slabina"
+  ],
+  "V_17": [
+    "ľavá slabina",
+    "slabina vľavo",
+    "vľavo slabina"
+  ],
+  "V_18": [
+    "pravé podpazušie",
+    "podpazušie vpravo",
+    "vpravo podpazušie"
+  ],
+  "V_19": [
+    "ľavé podpazušie",
+    "podpazušie vľavo",
+    "vľavo podpazušie"
+  ],
+  "V_20": [
+    "pravá mandľa",
+    "mandľa vpravo",
+    "vpravo mandľa"
+  ],
+  "V_21": [
+    "ľavá mandľa",
+    "mandľa vľavo",
+    "vľavo mandľa"
+  ],
+  "V_23": [
+    "pravá zadná strana členka",
+    "zadná strana členka vpravo",
+    "vpravo zadná strana členka"
+  ],
+  "V_24": [
+    "ľavá zadná strana členka",
+    "zadná strana členka vľavo",
+    "vľavo zadná strana členka"
+  ],
+  "V_27": [
+    "pravé predlaktie",
+    "predlaktie vpravo",
+    "vpravo predlaktie"
+  ],
+  "V_28": [
+    "ľavé predlaktie",
+    "predlaktie vľavo",
+    "vľavo predlaktie"
+  ],
+  "V_30": [
+    "pravý biceps",
+    "biceps vpravo",
+    "vpravo biceps"
+  ],
+  "V_31": [
+    "ľavý biceps",
+    "biceps vľavo",
+    "vľavo biceps"
+  ],
+  "V_34": [
+    "pravý členok",
+    "členok vpravo",
+    "vpravo členok"
+  ],
+  "V_35": [
+    "ľavý členok",
+    "členok vľavo",
+    "vľavo členok"
+  ],
+  "V_41": [
+    "pravý kútik úst",
+    "kútik úst vpravo",
+    "vpravo kútik úst"
+  ],
+  "V_42": [
+    "ľavý kútik úst",
+    "kútik úst vľavo",
+    "vľavo kútik úst"
+  ],
+  "V_43": [
+    "pravá vonkajšia strana chodidla",
+    "vonkajšia strana chodidla vpravo",
+    "vpravo vonkajšia strana chodidla"
+  ],
+  "V_44": [
+    "ľavá vonkajšia strana chodidla",
+    "vonkajšia strana chodidla vľavo",
+    "vľavo vonkajšia strana chodidla"
+  ],
+  "V_45": [
+    "pravý lakeť",
+    "lakeť vpravo",
+    "vpravo lakeť"
+  ],
+  "V_46": [
+    "ľavý lakeť",
+    "lakeť vľavo",
+    "vľavo lakeť"
+  ],
+  "V_47": [
+    "pravá podkolenná jamka",
+    "podkolenná jamka vpravo",
+    "vpravo podkolenná jamka"
+  ],
+  "V_48": [
+    "ľavá podkolenná jamka",
+    "podkolenná jamka vľavo",
+    "vľavo podkolenná jamka"
+  ],
+  "V_49": [
+    "pravý hrebeň bedrovej kosti",
+    "hrebeň bedrovej kosti vpravo",
+    "vpravo hrebeň bedrovej kosti"
+  ],
+  "V_50": [
+    "ľavý hrebeň bedrovej kosti",
+    "hrebeň bedrovej kosti vľavo",
+    "vľavo hrebeň bedrovej kosti"
+  ],
+  "V_51": [
+    "pravé stehno",
+    "stehno vpravo",
+    "vpravo stehno"
+  ],
+  "V_52": [
+    "ľavé stehno",
+    "stehno vľavo",
+    "vľavo stehno"
+  ],
+  "V_53": [
+    "pravá bočná strana krku",
+    "bočná strana krku vpravo",
+    "vpravo bočná strana krku"
+  ],
+  "V_54": [
+    "ľavá bočná strana krku",
+    "bočná strana krku vľavo",
+    "vľavo bočná strana krku"
+  ],
+  "V_55": [
+    "pravá bočná strana hrudníka",
+    "bočná strana hrudníka vpravo",
+    "vpravo bočná strana hrudníka"
+  ],
+  "V_56": [
+    "ľavá bočná strana hrudníka",
+    "bočná strana hrudníka vľavo",
+    "vľavo bočná strana hrudníka"
+  ],
+  "V_57": [
+    "pravé dolné zuby",
+    "dolné zuby vpravo",
+    "vpravo dolné zuby"
+  ],
+  "V_58": [
+    "ľavé dolné zuby",
+    "dolné zuby vľavo",
+    "vľavo dolné zuby"
+  ],
+  "V_59": [
+    "pravé horné zuby",
+    "horné zuby vpravo",
+    "vpravo horné zuby"
+  ],
+  "V_60": [
+    "ľavé horné zuby",
+    "horné zuby vľavo",
+    "vľavo horné zuby"
+  ],
+  "V_63": [
+    "pravý prstenník",
+    "prstenník vpravo",
+    "vpravo prstenník"
+  ],
+  "V_64": [
+    "ľavý prstenník",
+    "prstenník vľavo",
+    "vľavo prstenník"
+  ],
+  "V_65": [
+    "pravý malíček",
+    "malíček vpravo",
+    "vpravo malíček"
+  ],
+  "V_66": [
+    "ľavý malíček",
+    "malíček vľavo",
+    "vľavo malíček"
+  ],
+  "V_67": [
+    "pravý ukazovák",
+    "ukazovák vpravo",
+    "vpravo ukazovák"
+  ],
+  "V_68": [
+    "ľavý ukazovák",
+    "ukazovák vľavo",
+    "vľavo ukazovák"
+  ],
+  "V_69": [
+    "pravý prostredník",
+    "prostredník vpravo",
+    "vpravo prostredník"
+  ],
+  "V_70": [
+    "ľavý prostredník",
+    "prostredník vľavo",
+    "vľavo prostredník"
+  ],
+  "V_72": [
+    "pravý priehlavok – vrchná strana chodidla",
+    "priehlavok – vrchná strana chodidla vpravo",
+    "vpravo priehlavok – vrchná strana chodidla"
+  ],
+  "V_73": [
+    "ľavý priehlavok – vrchná strana chodidla",
+    "priehlavok – vrchná strana chodidla vľavo",
+    "vľavo priehlavok – vrchná strana chodidla"
+  ],
+  "V_74": [
+    "pravá chrbtová strana zápästia",
+    "chrbtová strana zápästia vpravo",
+    "vpravo chrbtová strana zápästia"
+  ],
+  "V_75": [
+    "ľavá chrbtová strana zápästia",
+    "chrbtová strana zápästia vľavo",
+    "vľavo chrbtová strana zápästia"
+  ],
+  "V_76": [
+    "pravý chrbát ruky",
+    "chrbát ruky vpravo",
+    "vpravo chrbát ruky"
+  ],
+  "V_77": [
+    "ľavý chrbát ruky",
+    "chrbát ruky vľavo",
+    "vľavo chrbát ruky"
+  ],
+  "V_78": [
+    "pravá dlaňová strana predlaktia",
+    "dlaňová strana predlaktia vpravo",
+    "vpravo dlaňová strana predlaktia"
+  ],
+  "V_79": [
+    "ľavá dlaňová strana predlaktia",
+    "dlaňová strana predlaktia vľavo",
+    "vľavo dlaňová strana predlaktia"
+  ],
+  "V_80": [
+    "pravá dlaňová strana zápästia",
+    "dlaňová strana zápästia vpravo",
+    "vpravo dlaňová strana zápästia"
+  ],
+  "V_81": [
+    "ľavá dlaňová strana zápästia",
+    "dlaňová strana zápästia vľavo",
+    "vľavo dlaňová strana zápästia"
+  ],
+  "V_82": [
+    "pravý zadok",
+    "zadok vpravo",
+    "vpravo zadok"
+  ],
+  "V_83": [
+    "ľavý zadok",
+    "zadok vľavo",
+    "vľavo zadok"
+  ],
+  "V_84": [
+    "pravý bok",
+    "bok vpravo",
+    "vpravo bok"
+  ],
+  "V_85": [
+    "ľavý bok",
+    "bok vľavo",
+    "vľavo bok"
+  ],
+  "V_87": [
+    "pravé podbrušie – bedrová jamka",
+    "podbrušie – bedrová jamka vpravo",
+    "vpravo podbrušie – bedrová jamka"
+  ],
+  "V_88": [
+    "ľavé podbrušie – bedrová jamka",
+    "podbrušie – bedrová jamka vľavo",
+    "vľavo podbrušie – bedrová jamka"
+  ],
+  "V_92": [
+    "pravé koleno",
+    "koleno vpravo",
+    "vpravo koleno"
+  ],
+  "V_93": [
+    "ľavé koleno",
+    "koleno vľavo",
+    "vľavo koleno"
+  ],
+  "V_95": [
+    "pravé veľké pysky ohanbia",
+    "veľké pysky ohanbia vpravo",
+    "vpravo veľké pysky ohanbia"
+  ],
+  "V_96": [
+    "ľavé veľké pysky ohanbia",
+    "veľké pysky ohanbia vľavo",
+    "vľavo veľké pysky ohanbia"
+  ],
+  "V_97": [
+    "pravý palec na nohe",
+    "palec na nohe vpravo",
+    "vpravo palec na nohe"
+  ],
+  "V_98": [
+    "ľavý palec na nohe",
+    "palec na nohe vľavo",
+    "vľavo palec na nohe"
+  ],
+  "V_99": [
+    "pravé bedro",
+    "bedro vpravo",
+    "vpravo bedro"
+  ],
+  "V_100": [
+    "ľavé bedro",
+    "bedro vľavo",
+    "vľavo bedro"
+  ],
+  "V_103": [
+    "pravé podrebrie",
+    "podrebrie vpravo",
+    "vpravo podrebrie"
+  ],
+  "V_104": [
+    "ľavé podrebrie",
+    "podrebrie vľavo",
+    "vľavo podrebrie"
+  ],
+  "V_105": [
+    "pravá zadná strana stehna – hamstringy",
+    "zadná strana stehna – hamstringy vpravo",
+    "vpravo zadná strana stehna – hamstringy"
+  ],
+  "V_106": [
+    "ľavá zadná strana stehna – hamstringy",
+    "zadná strana stehna – hamstringy vľavo",
+    "vľavo zadná strana stehna – hamstringy"
+  ],
+  "V_108": [
+    "pravé líce",
+    "líce vpravo",
+    "vpravo líce"
+  ],
+  "V_109": [
+    "ľavé líce",
+    "líce vľavo",
+    "vľavo líce"
+  ],
+  "V_110": [
+    "pravá vnútorná strana líca",
+    "vnútorná strana líca vpravo",
+    "vpravo vnútorná strana líca"
+  ],
+  "V_111": [
+    "ľavá vnútorná strana líca",
+    "vnútorná strana líca vľavo",
+    "vľavo vnútorná strana líca"
+  ],
+  "V_113": [
+    "pravá oblasť obličky",
+    "oblasť obličky vpravo",
+    "vpravo oblasť obličky"
+  ],
+  "V_114": [
+    "ľavá oblasť obličky",
+    "oblasť obličky vľavo",
+    "vľavo oblasť obličky"
+  ],
+  "V_116": [
+    "pravá spodná pera",
+    "spodná pera vpravo",
+    "vpravo spodná pera"
+  ],
+  "V_117": [
+    "pravá horná pera",
+    "horná pera vpravo",
+    "vpravo horná pera"
+  ],
+  "V_119": [
+    "pravé lýtko",
+    "lýtko vpravo",
+    "vpravo lýtko"
+  ],
+  "V_120": [
+    "ľavé lýtko",
+    "lýtko vľavo",
+    "vľavo lýtko"
+  ],
+  "V_125": [
+    "pravé oko",
+    "oko vpravo",
+    "vpravo oko"
+  ],
+  "V_126": [
+    "ľavé oko",
+    "oko vľavo",
+    "vľavo oko"
+  ],
+  "V_127": [
+    "pravá lopatka",
+    "lopatka vpravo",
+    "vpravo lopatka"
+  ],
+  "V_128": [
+    "ľavá lopatka",
+    "lopatka vľavo",
+    "vľavo lopatka"
+  ],
+  "V_129": [
+    "pravé ucho",
+    "ucho vpravo",
+    "vpravo ucho"
+  ],
+  "V_130": [
+    "ľavé ucho",
+    "ucho vľavo",
+    "vľavo ucho"
+  ],
+  "V_131": [
+    "pravý prst na nohe (1.)",
+    "prst na nohe (1.) vpravo",
+    "vpravo prst na nohe (1.)"
+  ],
+  "V_132": [
+    "ľavý prst na nohe (1.)",
+    "prst na nohe (1.) vľavo",
+    "vľavo prst na nohe (1.)"
+  ],
+  "V_133": [
+    "pravý prst na nohe (2.)",
+    "prst na nohe (2.) vpravo",
+    "vpravo prst na nohe (2.)"
+  ],
+  "V_134": [
+    "ľavý prst na nohe (2.)",
+    "prst na nohe (2.) vľavo",
+    "vľavo prst na nohe (2.)"
+  ],
+  "V_135": [
+    "pravý prst na nohe (3.)",
+    "prst na nohe (3.) vpravo",
+    "vpravo prst na nohe (3.)"
+  ],
+  "V_136": [
+    "ľavý prst na nohe (3.)",
+    "prst na nohe (3.) vľavo",
+    "vľavo prst na nohe (3.)"
+  ],
+  "V_140": [
+    "pravá stena pošvy",
+    "stena pošvy vpravo",
+    "vpravo stena pošvy"
+  ],
+  "V_141": [
+    "ľavá stena pošvy",
+    "stena pošvy vľavo",
+    "vľavo stena pošvy"
+  ],
+  "V_142": [
+    "pravá dlaň",
+    "dlaň vpravo",
+    "vpravo dlaň"
+  ],
+  "V_143": [
+    "ľavá dlaň",
+    "dlaň vľavo",
+    "vľavo dlaň"
+  ],
+  "V_144": [
+    "pravý malý prst na nohe (4.)",
+    "malý prst na nohe (4.) vpravo",
+    "vpravo malý prst na nohe (4.)"
+  ],
+  "V_145": [
+    "ľavý malý prst na nohe (4.)",
+    "malý prst na nohe (4.) vľavo",
+    "vľavo malý prst na nohe (4.)"
+  ],
+  "V_146": [
+    "pravé malé pysky ohanbia",
+    "malé pysky ohanbia vpravo",
+    "vpravo malé pysky ohanbia"
+  ],
+  "V_147": [
+    "ľavé malé pysky ohanbia",
+    "malé pysky ohanbia vľavo",
+    "vľavo malé pysky ohanbia"
+  ],
+  "V_149": [
+    "pravé chodidlo – spodná strana",
+    "chodidlo – spodná strana vpravo",
+    "vpravo chodidlo – spodná strana"
+  ],
+  "V_150": [
+    "ľavé chodidlo – spodná strana",
+    "chodidlo – spodná strana vľavo",
+    "vľavo chodidlo – spodná strana"
+  ],
+  "V_151": [
+    "pravý palec na ruke",
+    "palec na ruke vpravo",
+    "vpravo palec na ruke"
+  ],
+  "V_152": [
+    "ľavý palec na ruke",
+    "palec na ruke vľavo",
+    "vľavo palec na ruke"
+  ],
+  "V_159": [
+    "pravý prs",
+    "prs vpravo",
+    "vpravo prs"
+  ],
+  "V_160": [
+    "ľavý prs",
+    "prs vľavo",
+    "vľavo prs"
+  ],
+  "V_164": [
+    "pravá päta",
+    "päta vpravo",
+    "vpravo päta"
+  ],
+  "V_165": [
+    "ľavá päta",
+    "päta vľavo",
+    "vľavo päta"
+  ],
+  "V_166": [
+    "pravý spánok",
+    "spánok vpravo",
+    "vpravo spánok"
+  ],
+  "V_167": [
+    "ľavý spánok",
+    "spánok vľavo",
+    "vľavo spánok"
+  ],
+  "V_168": [
+    "pravý semenník",
+    "semenník vpravo",
+    "vpravo semenník"
+  ],
+  "V_169": [
+    "ľavý semenník",
+    "semenník vľavo",
+    "vľavo semenník"
+  ],
+  "V_170": [
+    "pravá zadná stena hrudníka",
+    "zadná stena hrudníka vpravo",
+    "vpravo zadná stena hrudníka"
+  ],
+  "V_171": [
+    "ľavá zadná stena hrudníka",
+    "zadná stena hrudníka vľavo",
+    "vľavo zadná stena hrudníka"
+  ],
+  "V_172": [
+    "pravá holenná kosť",
+    "holenná kosť vpravo",
+    "vpravo holenná kosť"
+  ],
+  "V_173": [
+    "ľavá holenná kosť",
+    "holenná kosť vľavo",
+    "vľavo holenná kosť"
+  ],
+  "V_175": [
+    "pravý trapézový sval",
+    "trapézový sval vpravo",
+    "vpravo trapézový sval"
+  ],
+  "V_176": [
+    "ľavý trapézový sval",
+    "trapézový sval vľavo",
+    "vľavo trapézový sval"
+  ],
+  "V_177": [
+    "pravý triceps",
+    "triceps vpravo",
+    "vpravo triceps"
+  ],
+  "V_178": [
+    "ľavý triceps",
+    "triceps vľavo",
+    "vľavo triceps"
+  ],
+  "V_188": [
+    "pravá červeň pery",
+    "červeň pery vpravo",
+    "vpravo červeň pery"
+  ],
+  "V_189": [
+    "ľavá červeň pery",
+    "červeň pery vľavo",
+    "vľavo červeň pery"
+  ],
+  "V_194": [
+    "pravé rameno",
+    "rameno vpravo",
+    "vpravo rameno"
+  ],
+  "V_195": [
+    "ľavé rameno",
+    "rameno vľavo",
+    "vľavo rameno"
+  ]
+}
