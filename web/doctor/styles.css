@@ -20,6 +20,14 @@
 .auth { display: grid; gap: .75rem; max-width: 28rem; }
 .auth input { display: block; margin-top: .25rem; }
 .auth-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.clinician-history { margin-top: 1rem; }
+.clinician-history h2 { font-size: 1.25rem; }
+.clinician-history-list { margin: .65rem 0 0; padding: 0; list-style: none; }
+.clinician-history-list:empty { display: none; }
+.clinician-history-list li + li { border-top: 1px solid var(--line); }
+.clinician-history-item { width: 100%; padding: .7rem 0; justify-content: space-between; gap: .45rem 1rem; flex-wrap: wrap; }
+.clinician-history-item time { font-size: .83rem; color: var(--muted); }
+.clinician-history-code { font: 650 .87rem ui-monospace, monospace; overflow-wrap: anywhere; }
 .report-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1rem; }
 .report-main, .report-aside { display: grid; align-content: start; gap: 1rem; min-width: 0; }
 #report > .notice { margin-bottom: .75rem; }
@@ -103,5 +111,6 @@
   .case-bar { display: grid; grid-template-columns: 1fr 1fr; }
   .case-field { grid-column: 1 / -1; }
   .case-bar button { padding-inline: .4rem; }
+  #history-toggle { grid-column: 1 / -1; justify-self: start; padding-inline: .65rem; }
 }
 @media (max-width: 370px) { .case-bar { grid-template-columns: 1fr; } }

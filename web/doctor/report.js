@@ -6,7 +6,11 @@ import i18n, { t } from "../shared/i18n.js";
   const findingForm = $("finding-form");
   const authForm = $("auth-form");
   const codeInput = $("case-code");
+  const historyPanel = $("clinician-history");
+  const historyToggle = $("history-toggle");
   const state = { code: "", report: null, demo: false, demoFindings: [], busy: false };
+  let recentCases = [];
+  let authTarget = "case-status";
   const statusKeys = new Map();
   const evidenceLabels = fetch("./evidence-labels.json")
     .then((response) => response.ok ? response.json() : {})
@@ -18,6 +22,16 @@ import i18n, { t } from "../shared/i18n.js";
     if (text != null) element.textContent = text;
     if (className) element.className = className;
     return element;
+  }
+
+  function timestampNode(rawTimestamp) {
+    const timestamp = typeof rawTimestamp === "string" && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(rawTimestamp)
+      ? rawTimestamp.replace(" ", "T") + "Z" : rawTimestamp;
+    if (!timestamp || !Number.isFinite(Date.parse(timestamp))) return null;
+    const label = new Intl.DateTimeFormat(i18n.lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp));
+    const time = node("time", label);
+    time.dateTime = timestamp;
+    return time;
   }
 
   function status(id, key, error = false) {
@@ -275,14 +289,8 @@ import i18n, { t } from "../shared/i18n.js";
       const message = localized(item, "text") ?? localized(item, "label")
         ?? (item.evidence_id ? evidenceLabel(item) + " · " + valueLabel(item.value, item.evidence_id) : valueLabel(item.value));
       const line = node("li", message);
-      const rawTimestamp = item.at ?? item.created_at ?? item.timestamp;
-      const timestamp = typeof rawTimestamp === "string" && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(rawTimestamp)
-        ? rawTimestamp.replace(" ", "T") + "Z" : rawTimestamp;
-      if (timestamp && Number.isFinite(Date.parse(timestamp))) {
-        const time = node("time", new Intl.DateTimeFormat(i18n.lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp)));
-        time.dateTime = timestamp;
-        line.append(time);
-      }
+      const time = timestampNode(item.at ?? item.created_at ?? item.timestamp);
+      if (time) line.append(time);
       return line;
     });
     const refine = Array.isArray(result.refine_by) && result.refine_by.length ? result.refine_by : result.missing ?? [];
@@ -312,13 +320,60 @@ import i18n, { t } from "../shared/i18n.js";
 
   function setBusy(busy) {
     state.busy = busy;
-    for (const button of document.querySelectorAll(".workspace form button")) button.disabled = busy;
+    for (const button of document.querySelectorAll(".workspace form button, #history-list button")) button.disabled = busy;
   }
 
   function markError(error, target) {
     const needsLogin = error.status === 401 || error.status === 403;
     authForm.hidden = !needsLogin;
+    if (needsLogin) {
+      authTarget = target === "history-status" ? target : "case-status";
+      recentCases = [];
+      renderHistory();
+    }
     status(target, needsLogin ? "signInRequired" : error.status === 404 ? "notFound" : "failed", true);
+  }
+
+  function renderHistory() {
+    list("history-list", recentCases, ({ code, last_opened_at }) => {
+      const item = node("li");
+      const button = node("button", null, "button button-secondary clinician-history-item");
+      button.type = "button";
+      button.disabled = state.busy;
+      button.append(node("span", code, "clinician-history-code"));
+      const time = timestampNode(last_opened_at);
+      if (time) button.append(time);
+      button.append(node("span", t("openCase")));
+      button.addEventListener("click", async () => {
+        codeInput.value = code;
+        await openReport({ demo: false, code });
+        if (state.report && state.code === code) $("report-overview").focus();
+      });
+      item.append(button);
+      return item;
+    });
+  }
+
+  async function refreshHistory() {
+    status("history-status", "loading");
+    try {
+      recentCases = await request("/api/doctor/history");
+      status("history-status", recentCases.length ? "" : "noRecentCases");
+    } catch (error) {
+      recentCases = [];
+      markError(error, "history-status");
+    }
+    renderHistory();
+  }
+
+  async function openHistory() {
+    if (state.busy) return;
+    historyPanel.hidden = false;
+    historyToggle.setAttribute("aria-expanded", "true");
+    authForm.hidden = true;
+    setBusy(true);
+    try { await refreshHistory(); }
+    finally { setBusy(false); }
   }
 
   function casePath() {
@@ -349,7 +404,10 @@ import i18n, { t } from "../shared/i18n.js";
         const sample = (await response.json())[lang];
         const variant = sample.variants?.[$("demo-scenario").value];
         state.report = variant ? { ...sample, result: variant } : sample;
-      } else state.report = await request(casePath());
+      } else {
+        state.report = await request(casePath());
+        if (!historyPanel.hidden) await refreshHistory();
+      }
       status("case-status", demo ? "" : "caseOpened");
     } catch (error) { markError(error, "case-status"); }
     finally {
@@ -365,6 +423,14 @@ import i18n, { t } from "../shared/i18n.js";
     if (code) openReport({ demo: false, code });
   });
   $("demo-case").addEventListener("click", () => openReport({ demo: true, code: "" }));
+  historyToggle.addEventListener("click", () => {
+    if (historyPanel.hidden) openHistory();
+    else {
+      historyPanel.hidden = true;
+      historyToggle.setAttribute("aria-expanded", "false");
+      if (authTarget === "history-status") authForm.hidden = true;
+    }
+  });
   $("demo-scenario").addEventListener("change", () => {
     state.demoFindings = [];
     findingForm.reset();
@@ -385,9 +451,12 @@ import i18n, { t } from "../shared/i18n.js";
       else await request("/api/login", credentials);
       signedIn = true;
       authForm.reset();
-    } catch { status("case-status", "signInFailed", true); }
+    } catch { status(authTarget, "signInFailed", true); }
     finally { setBusy(false); }
-    if (signedIn) openReport({ demo: false, code: state.code });
+    if (signedIn) {
+      if (authTarget === "history-status") openHistory();
+      else openReport({ demo: false, code: state.code });
+    }
   });
 
   findingForm.addEventListener("submit", async (event) => {
@@ -406,7 +475,12 @@ import i18n, { t } from "../shared/i18n.js";
           ? { ...state.report, ...updated }
           : { ...state.report, result: updated };
         try { state.report = await request(casePath()); }
-        catch { /* Keep the result returned by the successful write. */ }
+        catch {
+          state.report.timeline = [
+            ...(state.report.timeline ?? []),
+            { kind: "finding", text, at: new Date().toISOString() },
+          ];
+        }
       }
       render();
       findingForm.reset();
@@ -420,6 +494,7 @@ import i18n, { t } from "../shared/i18n.js";
 
   document.addEventListener("languagechange", () => {
     for (const [id, key] of statusKeys) $(id).textContent = key ? t(key) : "";
+    if (!historyPanel.hidden) renderHistory();
     if (state.report && !state.busy) openReport({ demo: state.demo, code: state.code });
   });
 

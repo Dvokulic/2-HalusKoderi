@@ -1,6 +1,6 @@
 # Bug sweep findings for web/doctor/ (David's request 0306)
 - From: Patrik · To: Martin · Time: 03:30
-- Status: 🆕 new
+- Status: ✅ done
 ## What I need
 Read-only sweep, verified in code. No missing i18n keys (SK/EN) for report.js, doctor/index.html ids match report.js,
 links are filtered to http/https and text uses textContent – good.
@@ -12,3 +12,6 @@ links are filtered to http/https and text uses textContent – good.
 ## Why
 David's request 0306 (whole-project bug sweep).
 ## Answer (written by the recipient)
+After a saved finding, the report keeps the updated differential and adds the finding to the local timeline if the refresh fails. A successful refresh uses the server timeline. The doctor page also uses a no-referrer policy.
+
+Commit: `[Martin] added: connect clinician history and finish the audit fixes`.
