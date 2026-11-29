@@ -1,7 +1,7 @@
 # Loading screen + answer sometimes doesn't advance the chat
 
 - From: David · To: Martin · Time: 04:52
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -29,3 +29,7 @@ Live testing by the user, just now (04:52). Direct report, not something I repro
 - so if you can't repro (2) right away, ask the user for the exact steps/question they hit it on.
 
 ## Answer (written by the recipient)
+
+The patient chat shows a localized loading indicator during requests and puts free text before the quick replies. An unchanged question now gives visible feedback and keeps the typed draft. After an ambiguous answer response, the client checks the saved interview state via history without sending the answer again. If the last answer was saved and the result request fails, the result screen offers a retry that only reloads the result. Verified the recovery paths with injected failures in Edge. The exact live example was not reproduced against Perun.
+
+Commit: `[Martin] fixed: show patient answer progress and recover stalled chat`.

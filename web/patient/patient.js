@@ -3,6 +3,7 @@ import { qrcode } from "./vendor/qrcode.mjs";
 
 const app = document.querySelector("#app");
 const notice = document.querySelector("#notice");
+const loading = document.querySelector("#loading");
 const sharedCopy = await loadSharedCopy();
 const queryLanguage = new URLSearchParams(location.search).get("lang");
 const requestedLanguage = ["sk", "en"].includes(queryLanguage) ? queryLanguage : null;
@@ -24,6 +25,7 @@ const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => (
 async function request(path, method = "GET", body) {
   const response = await fetch(`${path}?lang=${lang}`, {
     method,
+    signal: AbortSignal.timeout(method === "GET" ? 25_000 : 100_000),
     ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   });
   if (!response.ok) {
@@ -49,21 +51,35 @@ async function run(action, credentials = false) {
   pending = true;
   app.setAttribute("aria-busy", "true");
   notice.hidden = true;
+  loading.textContent = t("loading");
+  const buttons = document.querySelectorAll("#app button:enabled, [data-language]:enabled");
+  for (const button of buttons) button.disabled = true;
   try {
-    await action();
-    render();
-    app.focus();
+    const feedback = await action();
+    if (feedback === "answerStillOpen") {
+      showError(feedback);
+      notice.focus();
+    } else {
+      render();
+      app.focus();
+    }
   } catch (error) {
     if (error.status === 401 && !credentials) {
       user = null;
       view = "auth";
       render();
+    } else if (view === "result-pending") {
+      render();
     }
-    if (error.code === "answer_needs_clarification") app.querySelector('[data-form="option-text"] input')?.focus();
-    showError(error.noticeKey ?? (error.code === "answer_needs_clarification" ? "optionClarify" : error.status === 403 ? "role"
+    const clarification = error.code === "answer_needs_clarification";
+    showError(error.noticeKey ?? (clarification ? "optionClarify" : error.status === 403 ? "role"
       : error.status === 401 ? (credentials ? "credentials" : "unauthorized")
         : error.status === 409 && credentials ? "duplicate" : "error"));
+    if (clarification) app.querySelector('[data-form="option-text"] input')?.focus();
+    else notice.focus();
   } finally {
+    for (const button of buttons) button.disabled = false;
+    loading.textContent = "";
     pending = false;
     app.removeAttribute("aria-busy");
   }
@@ -83,6 +99,7 @@ function render() {
   });
   const content = {
     auth: renderAuth, home: renderHome, interview: renderInterview, result: renderResult, history: renderHistory,
+    "result-pending": renderPendingResult,
   }[view]();
   const mild = view === "result" && result.likely_nothing_serious === true && !isUrgent(result);
   app.innerHTML = `<section class="card"${mild ? ' data-mild-result="true"' : ""}>${content}</section>`;
@@ -158,13 +175,13 @@ function renderInterview() {
       `<button type="button" data-option="${index}">${escape(option.label)}</button>`).join("");
   }
   return `<h1>${escape(t("title"))}</h1>
-    <p class="muted">${escape(t("answered"))}: ${interview.progress.answered}</p>
+    <p class="muted">${escape(t("answered"))}: <span id="answered-count">${interview.progress.answered}</span></p>
     <p class="question" aria-live="polite">${escape(question.text)}</p>
-    ${useText ? answers : `<div class="action-list">${answers}${unknown}</div>
-    <form data-form="free-text">
+    ${useText ? answers : `<form data-form="free-text">
       <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000"></textarea></label>
       <button type="submit">${escape(t("answer"))}</button>
-    </form>`}<div class="actions">${button("home", "back", true)}</div>`;
+    </form>
+    <div class="action-list">${answers}${unknown}</div>`}<div class="actions">${button("home", "back", true)}</div>`;
 }
 
 function sourceLink(value) {
@@ -262,6 +279,11 @@ function renderShare() {
   </section>`;
 }
 
+function renderPendingResult() {
+  return `<h1>${escape(t("result"))}</h1>
+    <div class="actions">${button("retry-result", "retryResult")}${button("home", "back", true)}</div>`;
+}
+
 function renderDoctorFindings(entry) {
   const findings = entry.timeline.filter(({ kind }) => kind === "finding");
   if (!findings.length) return "";
@@ -286,16 +308,45 @@ function renderHistory() {
 }
 
 async function updateInterview(payload) {
-  const status = await request(`/api/sessions/${interview.session_id}/answer`, "POST", payload);
+  const { session_id: sessionId, question } = interview;
+  let status;
+  try {
+    status = await request(`/api/sessions/${sessionId}/answer`, "POST", payload);
+    if (typeof status?.progress?.done !== "boolean" || (!status.progress.done && !status.question?.id)) {
+      throw new Error("Invalid interview status");
+    }
+  } catch (error) {
+    if (error.status && error.status !== 409 && error.status < 500) throw error;
+    const cases = await request("/api/history").catch(() => []);
+    status = cases.find((entry) => entry.session_id === sessionId);
+    if (!status || (!status.progress?.done && (!status.question?.id || status.question.id === question.id))) {
+      throw error;
+    }
+  }
   interview = { ...interview, ...status };
-  if (!interview.question) await openResult();
+  if (!status.progress.done && status.question.id === question.id) {
+    document.getElementById("answered-count").textContent = status.progress.answered;
+    return "answerStillOpen";
+  }
+  await showInterview();
+}
+
+async function showInterview() {
+  if (!interview.progress.done && interview.question) {
+    view = "interview";
+    return;
+  }
+  view = "result-pending";
+  await openResult();
 }
 
 async function openResult() {
   const path = `/api/sessions/${interview.session_id}`;
-  [result, sharedCase] = await Promise.all([request(`${path}/result`), request(`${path}/share`)]);
+  [result, sharedCase] = await Promise.all([
+    request(`${path}/result`), request(`${path}/share`).catch(() => null),
+  ]);
   if (!isUrgent(result) && !evidenceCatalog) {
-    evidenceCatalog = await fetch("../doctor/evidence-labels.json")
+    evidenceCatalog = await fetch("../doctor/evidence-labels.json", { signal: AbortSignal.timeout(5_000) })
       .then((response) => response.ok ? response.json() : undefined)
       .catch(() => undefined);
   }
@@ -349,21 +400,17 @@ app.addEventListener("submit", (event) => {
         if (openingRequest?.payload !== payload) openingRequest = { payload, id: crypto.randomUUID() };
         interview = await request("/api/sessions", "POST", { ...profile, request_id: openingRequest.id });
         sharedCase = null;
-        if (interview.question) view = "interview";
-        else await openResult();
+        await showInterview();
         openingRequest = null;
         break;
       }
       case "free-text":
-        await updateInterview({ text: values.get("text") });
-        break;
+        return updateInterview({ text: values.get("text") });
       case "option-text":
-        await updateInterview({ evidence_id: interview.question.id, text: values.get("text") });
-        break;
+        return updateInterview({ evidence_id: interview.question.id, text: values.get("text") });
       case "multi":
-        await updateInterview({ evidence_id: interview.question.id,
+        return updateInterview({ evidence_id: interview.question.id,
           value: values.getAll("choice").map((index) => interview.question.options[Number(index)].value) });
-        break;
       case "change":
         result = await request(`/api/sessions/${interview.session_id}/change`, "POST", { text: values.get("text") });
         break;
@@ -393,12 +440,13 @@ app.addEventListener("click", (event) => {
     if (answer !== undefined || option !== undefined) {
       const value = option !== undefined ? interview.question.options[Number(option)].value
         : answer === "unknown" ? null : answer === "yes";
-      await updateInterview({ evidence_id: interview.question.id, value });
+      return updateInterview({ evidence_id: interview.question.id, value });
     } else if (caseIndex !== undefined) {
       interview = history[Number(caseIndex)];
       sharedCase = null;
-      if (interview.question) view = "interview";
-      else await openResult();
+      await showInterview();
+    } else if (action === "retry-result") {
+      await openResult();
     } else if (action === "history") {
       history = await request("/api/history");
       view = "history";

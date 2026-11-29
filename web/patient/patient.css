@@ -29,6 +29,14 @@ textarea{min-height:5rem;resize:vertical}
 .card form + form,.card .actions + section,.card section + section,.card .action-list + form,.card form + .actions{margin-top:1.1rem}
 .question{padding:1rem;background:var(--wash);border-inline-start:4px solid var(--green);border-radius:5px}
 .action-list{display:grid;gap:.5rem}
+.card form[data-form=free-text] + .action-list{margin-block:1rem}
+.feedback{position:sticky;top:0;z-index:2;pointer-events:none}
+.feedback > p{pointer-events:auto}
+#loading:empty{display:none}
+#loading{display:flex;align-items:center;gap:.65rem;width:fit-content;max-width:calc(100% - 2rem);margin:0 auto;padding:.55rem .8rem;border:1px solid var(--line);border-radius:0 0 .75rem .75rem;background:var(--paper);color:var(--ink);font-weight:650}
+#loading::before{content:"";flex:none;width:1em;height:1em;border:.15em solid var(--line);border-top-color:var(--green);border-radius:50%;animation:loading-spin .75s linear infinite}
+@keyframes loading-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#loading::before{animation:none}}
 .choice{display:flex;align-items:center;gap:.5rem}
 .result-entry,.history-entry{padding:.75rem 0;border-top:1px solid var(--line)}
 .result-entry a{color:var(--green)}
