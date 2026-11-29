@@ -23,9 +23,6 @@ let detailsBack = "symptoms";
 let pending = false;
 let openingRequest;
 let evidenceCatalog;
-let doctorIdleTimer;
-let doctorIdeaSession;
-const IDEA_AFTER_ANSWERS = 17;
 const t = (key, values) => translate(sharedCopy, lang, key, values);
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => (
   { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]
@@ -57,15 +54,6 @@ function showError(key) {
   return notice;
 }
 
-function scheduleDoctorIdle() {
-  clearTimeout(doctorIdleTimer);
-  delete app.dataset.doctorIdle;
-  if (app.hasAttribute("aria-busy") || !app.querySelector(".doctor-question")) return;
-  doctorIdleTimer = setTimeout(() => {
-    app.dataset.doctorIdle = "true";
-  }, 2500);
-}
-
 function autoGrowTextarea(field) {
   field.style.height = "auto";
   field.style.height = `${field.scrollHeight}px`;
@@ -81,7 +69,6 @@ async function run(action, credentials = false) {
   if (pending) return;
   pending = true;
   app.setAttribute("aria-busy", "true");
-  scheduleDoctorIdle();
   notice.hidden = true;
   const doctorFeedback = app.querySelector(".doctor-feedback");
   let thinkingTimer;
@@ -126,7 +113,6 @@ async function run(action, credentials = false) {
     loading.textContent = "";
     pending = false;
     app.removeAttribute("aria-busy");
-    scheduleDoctorIdle();
   }
 }
 
@@ -142,10 +128,9 @@ function renderDoctorFeedback() {
   </div>`;
 }
 
-function renderDoctorQuestion(text, idea = false) {
-  const avatar = idea ? "doctor-motion.svg#idea" : "doctor-avatar.svg";
+function renderDoctorQuestion(text) {
   return `<p class="question doctor-question" aria-live="polite">
-    <img class="doctor-question-avatar" src="../shared/${avatar}" alt="" width="42" height="42">
+    <img class="doctor-question-avatar" src="../shared/doctor-avatar.svg" alt="" width="42" height="42">
     <span><span class="doctor-name">${escape(t("doctorName"))}</span>${escape(text)}</span>
   </p>`;
 }
@@ -201,18 +186,13 @@ function render() {
   document.querySelectorAll("[data-language]").forEach((option) => {
     option.setAttribute("aria-pressed", String(option.dataset.language === lang));
   });
-  const idea = interview && doctorIdeaSession !== interview.session_id && (
-    (view === "interview" && interview.progress.answered >= IDEA_AFTER_ANSWERS)
-    || (view === "result" && !isUrgent(result))
-  );
-  if (idea) doctorIdeaSession = interview.session_id;
   const content = {
     auth: renderAuth, register: renderAuth, details: renderDetails, symptoms: renderSymptoms, interview: renderInterview,
     result: renderResult, history: renderHistory,
     "result-pending": renderPendingResult,
-  }[view](idea);
+  }[view]();
   const mild = view === "result" && result.likely_nothing_serious === true && !isUrgent(result);
-  app.innerHTML = `<section class="card"${mild ? ' data-mild-result="true"' : ""}${idea ? ' data-doctor-idea' : ""}>${content}</section>`;
+  app.innerHTML = `<section class="card"${mild ? ' data-mild-result="true"' : ""}>${content}</section>`;
   const values = draft ?? (view === "details" && patientDetails ? Object.entries(patientDetails) : null);
   if (values) {
     const form = app.querySelector(`form[data-form="${formName}"]`);
@@ -223,7 +203,6 @@ function render() {
     if (form.elements.sex) updatePregnancyField(form);
   }
   for (const field of app.querySelectorAll("textarea")) autoGrowTextarea(field);
-  scheduleDoctorIdle();
 }
 
 function renderAuth() {
@@ -286,7 +265,7 @@ function renderSymptoms() {
     </form>`;
 }
 
-function renderInterview(idea) {
+function renderInterview() {
   const question = interview.question;
   const useText = (question.type === "categorical" || question.type === "multi") && question.options.length > 6;
   const unknown = `<button type="button" class="secondary" data-answer="unknown">${escape(t("noAnswer"))}</button>`;
@@ -317,7 +296,7 @@ function renderInterview(idea) {
   }
   return `<h1>${escape(t("title"))}</h1>
     <p class="muted">${escape(t("answered"))}: <span id="answered-count">${interview.progress.answered}</span></p>
-    ${renderDoctorQuestion(question.text, idea)}
+    ${renderDoctorQuestion(question.text)}
     ${renderDoctorFeedback()}
     ${useText ? answers : `<form data-form="free-text">
       <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000"></textarea></label>
@@ -369,14 +348,14 @@ function isUrgent(currentResult) {
   return stopsInterview(currentResult) || currentResult.triage === "emergency";
 }
 
-function renderResult(idea) {
+function renderResult() {
   const urgent = isUrgent(result);
   const stopped = stopsInterview(result);
   const [top, ...others] = result.top ?? [];
   const rareWatch = result.rare_watch ?? [];
   const refinement = (result.refine_by ?? []).filter((item) => item.question?.trim());
-  return `${idea ? `<div class="doctor-result-heading">
-    <img src="../shared/doctor-motion.svg#idea" alt="" width="64" height="76">
+  return `${!urgent ? `<div class="doctor-result-heading">
+    <img src="../shared/standing-doctor.png" alt="" width="64" height="76">
     <h1>${escape(t("result"))}</h1>
   </div>` : `<h1>${escape(t("result"))}</h1>`}
     ${result.mock ? `<p class="muted">${escape(t("mock"))}</p>` : ""}
@@ -596,7 +575,6 @@ app.addEventListener("keydown", (event) => {
   if (!pending && !event.repeat) field.form.requestSubmit();
 });
 
-app.addEventListener("input", scheduleDoctorIdle);
 app.addEventListener("input", (event) => {
   if (event.target.tagName === "TEXTAREA") autoGrowTextarea(event.target);
 });

@@ -82,9 +82,6 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
 .doctor-question { display: flex; align-items: center; gap: .7rem; }
 .doctor-name { display: block; font-size: .78rem; font-weight: 750; color: var(--primary-blue); }
 .doctor-question-avatar { flex: none; border-radius: 50%; object-fit: cover; }
-.card[data-doctor-idea] .doctor-question-avatar {
-  width: 64px; height: 72px; border-radius: .65rem; object-fit: cover; object-position: top;
-}
 .doctor-result-heading { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; }
 .doctor-result-heading img { flex: none; border-radius: .65rem; object-fit: cover; object-position: top; }
 .doctor-result-heading h1 { margin: 0; }
@@ -160,19 +157,13 @@ footer { padding-top: .65rem; border-top: 1px solid var(--line); }
   .card:has(> p.question[aria-live])::before {
     border-color: #bfd6c4;
     background-color: #b3cebf;
-    background-image: url("./landing-doctor.png");
+    background-image: url("./standing-doctor.png");
   }
   .card:has(> p.question[aria-live])::after {
     background-image: url("./doctor-panel-pulse.svg");
     animation: doctor-panel-pulse 4.6s ease-out both;
   }
   .card:has(> p.question[aria-live]) :is(.doctor-feedback-avatar, .doctor-question-avatar) { display: none; }
-  .card[data-doctor-idea]:has(> p.question[aria-live])::before {
-    background-image: url("./doctor-motion.svg#idea");
-    background-size: cover;
-    background-position: center top;
-  }
-  .card[data-doctor-idea]:has(> p.question[aria-live])::after { display: none; }
 }
 @keyframes doctor-panel-pulse {
   0%, 100% { opacity: 0; }
