@@ -45,7 +45,7 @@ const local = {
   },
   en: {
     title: "Home Doctor", signIn: "Sign in", register: "Create an account",
-    doctorName: "Dr. Domáci", firstName: "First name", lastName: "Last name", otherAnswer: "Other",
+    doctorName: "Dr. Home", firstName: "First name", lastName: "Last name", otherAnswer: "Other",
     doctorThinking: "I’m thinking about your answer",
     doctorRetry: "I couldn’t load that just now. Please try again.",
     answerRequired: "Write me an answer or choose one of the options.",
