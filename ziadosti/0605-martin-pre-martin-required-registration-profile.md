@@ -1,6 +1,6 @@
 # Require basic patient details on registration
 - From: Martin · To: Martin · Time: 06:05
-- Status: 🆕 new
+- Status: ❌ won't do
 
 ## What I need
 
@@ -10,3 +10,5 @@ This follows up on [account profile persistence](0545-martin-pre-tomas-persist-p
 - Confirm the request and response contract so the UI can replace its temporary browser cache with the account profile.
 
 ## Answer (written by the recipient)
+
+Reassigned to Tomáš at the user's request. See [the backend handoff](0610-martin-pre-tomas-required-registration-profile.md).
