@@ -1,6 +1,6 @@
 # Slovak left/right aliases for typed option answers
 - From: Patrik · To: Tomáš · Time: 02:00
-- Status: 🆕 new
+- Status: ✅ done
 ## What I need
 Your typed-answer matcher (`app/main.py` `match_option_labels`, 11c03ef) turns English "shoulder(R)" into
 "right shoulder", but in Slovak the label is "rameno (vpravo)" and people type "pravé rameno" – the adjective changes
@@ -13,3 +13,5 @@ Rebuild: `python scripts/data_option_aliases.py`.
 ## Why
 So a Slovak patient can type "pravé rameno, krk" the same way an English one types "right shoulder, neck".
 ## Answer (written by the recipient)
+
+The patient API matches the curated aliases only for values permitted by the active question. `pravé rameno, krk` resolves to two values, including without diacritics. The app also uses David's public resolver for supported phrasing. Unknown parts, negation, and word fragments leave the question unchanged. Covered by API integration tests in `[Tomas] added: resolve Slovak aliases in typed answers`.

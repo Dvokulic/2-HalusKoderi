@@ -9,6 +9,7 @@ import secrets
 import sqlite3
 import time
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 from unicodedata import combining, normalize
@@ -87,26 +88,57 @@ def option_key(text: str) -> str:
     return " ".join(re.findall(r"[^\W_]+", without_accents))
 
 
-def match_option_labels(question, alternate, text):
+@lru_cache(maxsize=1)
+def slovak_option_aliases():
+    path = ROOT / "data" / "curated" / "option_aliases_sk.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+
+
+def match_option_labels(engine, state, question, alternate, text):
     labels = {}
+    aliases = slovak_option_aliases()
     for option in question["options"] + alternate:
         key = option_key(option["label"])
+        if not key:
+            continue
         labels.setdefault(key, set()).add(option["value"])
+        for alias in aliases.get(option["value"], []):
+            labels.setdefault(option_key(alias), set()).add(option["value"])
         label, _, side = key.rpartition(" ")
         if side in ("l", "r") and label:
             direction = "left" if side == "l" else "right"
             labels.setdefault(f"{direction} {label}", set()).add(option["value"])
 
     def match(part):
-        candidates = labels.get(option_key(part), set())
-        return next(iter(candidates)) if len(candidates) == 1 else None
+        key = option_key(part)
+        if key in labels:
+            return next(iter(labels[key])) if len(labels[key]) == 1 else None
+        resolver = getattr(engine, "answer_active_question_text", None)
+        uncertain = {"no", "not", "without", "neither", "nor", "or", "maybe", "unsure",
+                     "nie", "nemam", "bez", "ani", "alebo", "mozno", "neviem"}
+        if resolver is None or uncertain.intersection(key.split()):
+            return None
+        # The engine fallback matches substrings. Require whole labels and resolve each part independently.
+        candidates = {value for label, values in labels.items() if f" {label} " in f" {key} " for value in values}
+        if not candidates:
+            return None
+        resolution = resolver(state, part)
+        if not resolution["resolved"]:
+            return None
+        value = resolution["state"]["answers"].get(question["id"])
+        mapped = value if isinstance(value, list) else [value]
+        return mapped[0] if len(mapped) == 1 and mapped[0] in candidates else None
 
-    exact = match(text)
+    parts = re.split(r"[,;]|\s+(?:and|a)\s+", text, flags=re.IGNORECASE)
+    if option_key(text) in labels or len(parts) == 1:
+        exact = match(text)
+        return [exact] if exact is not None and question["type"] == "multi" else exact
     if question["type"] == "categorical":
-        return exact
-    if exact is not None:
-        return [exact]
-    values = [match(part) for part in re.split(r"[,;]|\s+(?:and|a)\s+", text, flags=re.IGNORECASE)]
+        return None
+    values = [match(part) for part in parts]
     return list(dict.fromkeys(values)) if None not in values else None
 
 
@@ -305,7 +337,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
                         raise HTTPException(422, "answer_needs_clarification")
                     alternate = engine.next_question({**state, "lang": "sk" if state["lang"] == "en" else "en"})
                     labels = alternate["options"] if alternate and alternate["id"] == question["id"] else []
-                    value = match_option_labels(question, labels, payload["text"])
+                    value = match_option_labels(engine, state, question, labels, payload["text"])
                     if value is None:
                         raise HTTPException(422, "answer_needs_clarification")
                     payload["value"] = value
