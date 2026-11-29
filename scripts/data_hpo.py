@@ -5,7 +5,7 @@ Inputs (git-ignored, data/ddxplus/raw/hpo/):
   hp.json, phenotype.hpoa   https://github.com/obophenotype/human-phenotype-ontology/releases (v2026-09-01)
   en_product9_prev.xml      https://www.orphadata.com/data/xml/en_product9_prev.xml (Orphanet prevalence, CC BY 4.0)
 Outputs (data/hpo/):
-  diseases.json      [{id, name_en, prevalence_class, prevalence_estimate, source_url}]
+  diseases.json      [{id, name_en, name_sk, sk_reviewed, prevalence_class, prevalence_estimate, source_url}]
   phenotypes.json    [{id, label_en, synonyms_en, parent}]   (terms used by the annotations + their ancestors)
   associations.json  {disease_id: {hp_id: frequency_weight}}
   ddxplus_to_hpo.json {ddxplus_evidence_id: hp_id}            (shared symptoms only)
@@ -154,10 +154,13 @@ def main() -> None:
             table = assoc.setdefault(did, {})
             table[hid] = max(w, table.get(hid, 0.0))  # several references: keep the highest stated frequency
 
+    sk_path = ROOT / "data" / "curated" / "hpo_names_sk.json"  # Slovak names, AI-drafted (sk_reviewed False)
+    names_sk = json.loads(sk_path.read_text(encoding="utf-8")) if sk_path.exists() else {}
     diseases = []
     for did in sorted(assoc, key=lambda x: int(x.split(":")[1])):
         cls = prevalence.get(did, "Unknown")
-        diseases.append({"id": did, "name_en": names[did], "prevalence_class": cls,
+        diseases.append({"id": did, "name_en": names[did], "name_sk": names_sk.get(did, names[did]),
+                         "sk_reviewed": False, "prevalence_class": cls,
                          "prevalence_estimate": PREVALENCE_ESTIMATE.get(cls),
                          "source_url": f"https://www.orpha.net/en/disease/detail/{did.split(':')[1]}"})
 

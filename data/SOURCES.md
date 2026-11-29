@@ -51,7 +51,8 @@ What we derived (changes made, as required by CC BY):
 ## Slovak translation
 - Slovak names, questions, options and advice are drafts written with an AI assistant and checked for medical terms by the team.
   Every item carries `"sk_reviewed": false` until a human has reviewed it.
-- Sources: `data/curated/translations_sk.json`, `data/curated/diseases_curated.json`.
+- Sources: `data/curated/translations_sk.json`, `data/curated/diseases_curated.json`, `data/curated/hpo_names_sk.json`
+  (Slovak names of the 4 355 Orphanet/HPO diseases; Latin names, eponyms and gene symbols kept as is).
 
 ## Rebuild
 ```
