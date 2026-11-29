@@ -136,6 +136,9 @@ GET  /api/sessions/{id}/share           -> {code, expires_at} | null   # the act
 DELETE /api/sessions/{id}/share         -> 204                  # revokes the code (and clears clinician visits)
   # expires_at = Unix seconds, UTC. Codes from older local DBs have no expiry (migrated to 0 = expired): reissue them.
 GET  /api/doctor/case/{code}            # doctor report: session_id, profile, timeline, answers, + engine result
+GET  /api/doctor/history                -> [{session_id, code, last_opened_at}]   # clinician-only: this clinician's
+  # recently opened cases with a still-active share, most recently opened first; last_opened_at = ISO 8601 UTC.
+  # Reopen via GET /api/doctor/case/{code} (updates last_opened_at, same share-code checks); Cache-Control: no-store
 POST /api/doctor/case/{code}/findings {evidence_id|text, value} -> new result
   # structured findings are validated (unknown evidence ID or a value not matching the evidence options -> 422)
 ```
