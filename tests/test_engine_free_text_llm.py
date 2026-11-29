@@ -141,6 +141,17 @@ def test_answer_active_question_text_llm_yes_on_a_binary_question(monkeypatch, m
     assert r["resolved"] is True and r["state"]["answers"]["E_53"] is True
 
 
+def test_active_question_prompt_tells_the_llm_to_pick_the_closest_option(monkeypatch, model):
+    # Live report: a categorical question's fixed options ("tmavá/žltá/bledá/ružová/červená" for a rash
+    # color) rarely contain the patient's exact word ("biela"/"sivá"/"svetlá") - the prompt must steer
+    # the LLM toward the closest listed option instead of giving up with not_answered.
+    llm = _CannedLLM({"status": "answered", "value": "V_138"})
+    monkeypatch.setattr(engine, "_get_llm", lambda: llm)
+    engine.answer_active_question_text(_session_at("E_130"), "biela")
+    system = llm.calls[0][1]
+    assert "closest" in system and "not_answered when" in system
+
+
 def test_binary_yes_with_extra_detail_is_never_bounced_to_clarify_even_if_the_llm_is_unsure(monkeypatch, model):
     """ziadosti/0655: "ano, mam cervene bodky okolo ucha" must resolve to yes, never "please clarify" -
     even an LLM that (wrongly) can't decide must not override a plain "ano" at the start of the reply."""

@@ -106,6 +106,8 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
   border: 1px solid var(--line); border-radius: 14px; background: #f6f9fe;
 }
 .card form[data-form="free-text"] button { justify-self: start; }
+.free-text-toggle { margin-top: 1rem; }
+.free-text-toggle summary { cursor: pointer; color: var(--primary-blue); font-weight: 700; width: fit-content; }
 .card .profile-fields { background: var(--background); }
 button:not(.secondary):hover { background: var(--primary-dark); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--focus-color); }

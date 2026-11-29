@@ -563,7 +563,12 @@ def _active_block(active: dict) -> str:
         f"{active.get('question_en', '')!r} (Slovak: {active.get('question_sk', '')!r}), allowed answers: "
         f"{_options_text(active)}.\n"
         "Decide whether the message answers it, including implicitly ('mám bolí ľavé vajco' answers 'do you have "
-        "pain?' with yes; 'trochu' = yes; 'vôbec' = no; 'neviem'/'no idea' = don't know; 'asi 7' = 7).\n"
+        "pain?' with yes; 'trochu' = yes; 'vôbec' = no; 'neviem'/'no idea' = don't know; 'asi 7' = 7). For a "
+        "categorical/multi question, the allowed answers are a fixed, limited list and the patient's own words "
+        "will often not match any of them exactly - pick whichever listed option is the closest real-world "
+        "match (e.g. 'biela'/'sivá'/'svetlá' describing a color -> the listed 'bledá' if that is the closest "
+        "one offered; never pick an option that contradicts what the patient said). Only use not_answered when "
+        "truly nothing listed is a reasonable match, or the message does not address this question at all.\n"
     )
 
 
@@ -819,14 +824,39 @@ _SCALE_WORDS = {"nula": 0, "zero": 0, "jeden": 1, "jedna": 1, "jednotka": 1, "on
                 "two": 2, "tri": 3, "three": 3, "styri": 4, "four": 4, "pat": 5, "five": 5, "sest": 6, "six": 6,
                 "sedem": 7, "seven": 7, "osem": 8, "eight": 8, "devat": 9, "nine": 9, "desat": 10, "ten": 10}
 
+# Approximate numbers for a qualitative intensity reply ("very strong", "mierna bolest") when no digit or
+# number-word is given at all - longest phrase wins so "velmi silna" outranks the "silna" it contains.
+_INTENSITY_WORDS = sorted([
+    ("zanedbatelna", 1), ("sotva citit", 1), ("barely noticeable", 1),
+    ("mierna", 3), ("slaba", 2), ("trochu", 2), ("mala", 2), ("lahka", 2),
+    ("mild", 2), ("slight", 2), ("minor", 2), ("light", 2),
+    ("stredna", 5), ("znesitelna", 5), ("docela silna", 5),
+    ("moderate", 5), ("medium", 5),
+    ("velmi silna", 9), ("velmi velka", 9), ("neznesitelna", 10), ("extremna", 9), ("hrozna", 9),
+    ("strasna", 9), ("obrovska", 8),
+    ("very strong", 9), ("very severe", 9), ("very intense", 9), ("unbearable", 10), ("excruciating", 10),
+    ("extreme", 9), ("terrible", 9), ("awful", 9),
+    ("silna", 7), ("velka", 7), ("vyrazna", 7),
+    ("strong", 7), ("severe", 8), ("intense", 8), ("significant", 7), ("bad", 7),
+], key=lambda pair: -len(pair[0]))
+
+
+def _parse_intensity_word(low: str) -> int | None:
+    return next((value for phrase, value in _INTENSITY_WORDS if phrase in low), None)
+
 
 def _parse_scale(text: str, question: dict) -> list:
-    """A 0-10 scale answer ("7", "asi 7/10", "sedem", "7 out of 10") -> ["7"]; [] if none or several."""
+    """A 0-10 scale answer ("7", "asi 7/10", "sedem", "7 out of 10") -> ["7"]; [] if none or several.
+    With no digit or number-word at all, a plain intensity adjective ("velmi silna", "very strong")
+    also resolves, to an approximate number (ziadosti: "ake je silna bolest" + "velmi silna")."""
     low = _strip_accents(text.lower())
     low = re.sub(r"\s*(?:/|\bz\b|\bzo\b|\bout of\b|\bof\b)\s*10\b", " ", low)
     found = {int(n) for n in re.findall(r"(?<![\d.,])(\d{1,2})(?![\d.,]\d)", low)}
     found |= {_SCALE_WORDS[t] for t in re.findall(r"[a-z]+", low) if t in _SCALE_WORDS}
     valid = {o["value"] for o in question.get("options", [])}
+    if not found:
+        intensity = _parse_intensity_word(low)
+        return [str(intensity)] if intensity is not None and str(intensity) in valid else []
     values = {str(n) for n in found} & valid
     return list(values) if len(values) == 1 and len(found) == 1 else []
 

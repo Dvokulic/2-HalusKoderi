@@ -298,11 +298,14 @@ function renderInterview() {
     <p class="muted">${escape(t("answered"))}: <span id="answered-count">${interview.progress.answered}</span></p>
     ${renderDoctorQuestion(question.text)}
     ${renderDoctorFeedback()}
-    ${useText ? answers : `<form data-form="free-text">
-      <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000" rows="1"></textarea></label>
-      <button type="submit">${escape(t("answer"))}</button>
-    </form>
-    <div class="action-list">${answers}${unknown}</div>`}<div class="actions">${button("home", "back", true)}</div>`;
+    ${useText ? answers : `<div class="action-list">${answers}${unknown}</div>
+    <details class="free-text-toggle">
+      <summary>${escape(t("otherAnswer"))}</summary>
+      <form data-form="free-text">
+        <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000" rows="1"></textarea></label>
+        <button type="submit">${escape(t("answer"))}</button>
+      </form>
+    </details>`}<div class="actions">${button("home", "back", true)}</div>`;
 }
 
 function sourceLink(value) {
