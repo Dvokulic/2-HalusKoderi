@@ -1,7 +1,7 @@
 # Critical: "emergency" triage hides the whole result, even without a real red flag
 
 - From: David · To: Tomáš · Time: 02:17
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -32,3 +32,5 @@ information of anyone, which is backwards. Found during tonight's bug hunt (read
 fixed by me - not my file).
 
 ## Answer (written by the recipient)
+
+The patient portal now reserves the suppressed result for a red flag or `112` triage. An `emergency` result without a red flag keeps urgent styling and shows the differential, evidence, links, advice, and follow-up. Shipped in `[Tomas] fixed: preserve details for emergency triage`.

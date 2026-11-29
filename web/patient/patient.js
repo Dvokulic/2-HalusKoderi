@@ -172,12 +172,17 @@ function renderUncertainty() {
   </section>`;
 }
 
+function stopsInterview(currentResult) {
+  return Boolean(currentResult.red_flag) || currentResult.triage === "112";
+}
+
 function isUrgent(currentResult) {
-  return currentResult.red_flag || currentResult.triage === "112" || currentResult.triage === "emergency";
+  return stopsInterview(currentResult) || currentResult.triage === "emergency";
 }
 
 function renderResult() {
   const urgent = isUrgent(result);
+  const stopped = stopsInterview(result);
   const [top, ...others] = result.top ?? [];
   const rareWatch = result.rare_watch ?? [];
   const refinement = (result.refine_by ?? []).filter((item) => item.question?.trim());
@@ -187,17 +192,20 @@ function renderResult() {
       <h2>${escape(t("nextStep"))}</h2><strong>${escape(t(`triage_${result.triage}`))}</strong>
       <p>${escape(result.red_flag ?? result.summary)}</p>${sourceLink(result.source_url ?? top?.source_url)}
     </section>
-    ${urgent ? "" : renderUncertainty()}
-    ${!urgent && top ? `<section><h2>${escape(t("likely"))}</h2>${disease(top)}</section>` : ""}
-    ${!urgent && others.length ? `<section><h2>${escape(t("more"))}</h2>${others.map(disease).join("")}</section>` : ""}
-    ${!urgent && rareWatch.length ? `<section><h2>${escape(t("ruleOut"))}</h2>${rareWatch.map(disease).join("")}</section>` : ""}
-    ${!urgent && refinement.length ? `<section><h2>${escape(t("refineResult"))}</h2><ul>${refinement.map((item) => (
+    ${stopped ? "" : renderUncertainty()}
+    ${!stopped && top ? `<section><h2>${escape(t("likely"))}</h2>${disease(top)}</section>` : ""}
+    ${!stopped && others.length ? `<section><h2>${escape(t("more"))}</h2>${others.map(disease).join("")}</section>` : ""}
+    ${!stopped && rareWatch.length ? `<section><h2>${escape(t("ruleOut"))}</h2>${rareWatch.map(disease).join("")}</section>` : ""}
+    ${!stopped && refinement.length ? `<section><h2>${escape(t("refineResult"))}</h2><ul>${refinement.map((item) => (
       `<li>${escape(item.question)}</li>`
     )).join("")}</ul></section>` : ""}
-    ${!urgent && result.checkback_days ? `<p>${escape(t("checkBack", { days: result.checkback_days }))}</p>` : ""}
+    ${!stopped && result.advice?.length ? `<section><h2>${escape(t("advice"))}</h2><ul>${result.advice.map((item) => (
+      `<li>${escape(item)}</li>`
+    )).join("")}</ul>${sourceLink(top?.source_url)}</section>` : ""}
+    ${!stopped && result.checkback_days ? `<p>${escape(t("checkBack", { days: result.checkback_days }))}</p>` : ""}
     <div class="actions">${button("share", "share")}${button("home", "back", true)}</div>
     ${shareCode ? renderShare() : ""}
-    ${!urgent ? `<details><summary>${escape(t("changed"))}</summary><form data-form="change">
+    ${!stopped ? `<details><summary>${escape(t("changed"))}</summary><form data-form="change">
       <label>${escape(t("describeChange"))}<textarea name="text" required maxlength="2000"></textarea></label>
       <button type="submit">${escape(t("save"))}</button>
     </form></details>` : ""}`;
