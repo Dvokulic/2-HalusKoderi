@@ -54,18 +54,18 @@
       "top": [
         {
           "id": "influenza",
-          "probability": 0.9762,
-          "match": 0.9779
+          "probability": 0.931,
+          "match": 0.917
         },
         {
-          "id": "urti",
-          "probability": 0.0077,
-          "match": 0.0032
+          "id": "hiv_initial_infection",
+          "probability": 0.0133,
+          "match": 0.0121
         },
         {
-          "id": "unstable_angina",
-          "probability": 0.0035,
-          "match": 0.0045
+          "id": "anaphylaxis",
+          "probability": 0.0127,
+          "match": 0.0121
         }
       ],
       "rare_watch": [],
@@ -91,30 +91,36 @@
         "answer_sk": "nikde"
       },
       {
-        "evidence_id": "E_55",
-        "question_en": "Do you feel pain somewhere?",
-        "question_sk": "Cítite niekde bolesť?",
-        "value": [
-          "V_25",
-          "V_26",
-          "V_62",
-          "V_89",
-          "V_166"
-        ],
-        "answer_en": "back of head, back of the neck, top of the head, forehead, temple(R)",
-        "answer_sk": "zadná časť hlavy, zadná strana krku (šija), temeno hlavy, čelo, spánok (vpravo)"
+        "evidence_id": "E_129",
+        "question_en": "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for?",
+        "question_sk": "Máte na koži nejaké zmeny, začervenanie alebo iné problémy, ktoré podľa vás súvisia s ťažkosťami, pre ktoré vyhľadávate pomoc?",
+        "value": true,
+        "answer_en": "yes",
+        "answer_sk": "áno"
       },
       {
-        "evidence_id": "E_54",
-        "question_en": "Characterize your pain:",
-        "question_sk": "Popíšte, aká je vaša bolesť:",
-        "value": [
-          "V_161",
-          "V_183",
-          "V_198"
-        ],
-        "answer_en": "sensitive, heavy, exhausting",
-        "answer_sk": "citlivá, ťažká (tlaková), vyčerpávajúca"
+        "evidence_id": "E_130",
+        "question_en": "What color is the rash?",
+        "question_sk": "Akej farby je vyrážka?",
+        "value": "V_156",
+        "answer_en": "pink",
+        "answer_sk": "ružová"
+      },
+      {
+        "evidence_id": "E_151",
+        "question_en": "Do you have swelling in one or more areas of your body?",
+        "question_sk": "Máte opuch na jednom alebo viacerých miestach tela?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
+      },
+      {
+        "evidence_id": "E_131",
+        "question_en": "Do your lesions peel off?",
+        "question_sk": "Olupujú sa kožné zmeny?",
+        "value": "V_10",
+        "answer_en": "N",
+        "answer_sk": "nie"
       }
     ]
   },
@@ -125,48 +131,49 @@
     "opening_en": "I've had a cough for a few days and now I have a fever and it hurts when I breathe in.",
     "opening_sk": "Už pár dní kašlem, teraz mám aj horúčku a bolí ma pri nádychu.",
     "profile": {
-      "age": 31,
-      "sex": "M"
+      "age": 11,
+      "sex": "F"
     },
     "true_pathology": "pneumonia",
     "evidences": [
       "E_53",
-      "E_54=V_192",
-      "E_55=V_159",
-      "E_55=V_160",
-      "E_56=5",
+      "E_54=V_179",
+      "E_55=V_29",
+      "E_55=V_56",
+      "E_55=V_171",
+      "E_56=6",
       "E_57=V_123",
-      "E_58=3",
-      "E_59=3",
+      "E_58=8",
+      "E_59=6",
       "E_66",
       "E_77",
+      "E_78",
+      "E_79",
+      "E_91",
       "E_94",
-      "E_95",
       "E_106",
+      "E_107",
       "E_118",
-      "E_123",
-      "E_124",
       "E_129",
       "E_130=V_156",
       "E_131=V_12",
-      "E_132=5",
-      "E_133=V_26",
+      "E_132=4",
+      "E_133=V_38",
+      "E_133=V_40",
       "E_133=V_41",
-      "E_133=V_53",
-      "E_133=V_83",
-      "E_133=V_85",
-      "E_134=1",
+      "E_133=V_42",
+      "E_133=V_194",
+      "E_134=2",
       "E_135=V_10",
-      "E_136=5",
+      "E_136=2",
       "E_144",
       "E_161",
       "E_175",
-      "E_196",
       "E_201",
       "E_204=V_10",
-      "E_208"
+      "E_219"
     ],
-    "initial_evidence": "E_175",
+    "initial_evidence": "E_91",
     "source": "DDXPlus test set (synthetic), verified against engine/core.py",
     "sk_reviewed": false,
     "result": {
@@ -175,18 +182,18 @@
       "top": [
         {
           "id": "pneumonia",
-          "probability": 0.9818,
-          "match": 0.9705
+          "probability": 0.9915,
+          "match": 0.9917
         },
         {
-          "id": "sle",
-          "probability": 0.0103,
-          "match": 0.0221
+          "id": "influenza",
+          "probability": 0.008,
+          "match": 0.0077
         },
         {
-          "id": "anaphylaxis",
-          "probability": 0.0071,
-          "match": 0.0065
+          "id": "hiv_initial_infection",
+          "probability": 0.0001,
+          "match": 0.0001
         }
       ],
       "rare_watch": [],
@@ -212,27 +219,6 @@
         "answer_sk": "nikde"
       },
       {
-        "evidence_id": "E_55",
-        "question_en": "Do you feel pain somewhere?",
-        "question_sk": "Cítite niekde bolesť?",
-        "value": [
-          "V_159",
-          "V_160"
-        ],
-        "answer_en": "breast(R), breast(L)",
-        "answer_sk": "prs (vpravo), prs (vľavo)"
-      },
-      {
-        "evidence_id": "E_54",
-        "question_en": "Characterize your pain:",
-        "question_sk": "Popíšte, aká je vaša bolesť:",
-        "value": [
-          "V_192"
-        ],
-        "answer_en": "sharp",
-        "answer_sk": "ostrá"
-      },
-      {
         "evidence_id": "E_129",
         "question_en": "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for?",
         "question_sk": "Máte na koži nejaké zmeny, začervenanie alebo iné problémy, ktoré podľa vás súvisia s ťažkosťami, pre ktoré vyhľadávate pomoc?",
@@ -241,18 +227,20 @@
         "answer_sk": "áno"
       },
       {
-        "evidence_id": "E_133",
-        "question_en": "Where is the affected region located?",
-        "question_sk": "Kde sa nachádza postihnuté miesto?",
-        "value": [
-          "V_26",
-          "V_41",
-          "V_53",
-          "V_83",
-          "V_85"
-        ],
-        "answer_en": "back of the neck, commissure(R), side of the neck(R), buttock(L), flank(L)",
-        "answer_sk": "zadná strana krku (šija), kútik úst (vpravo), bočná strana krku (vpravo), zadok (vľavo), bok (vľavo)"
+        "evidence_id": "E_130",
+        "question_en": "What color is the rash?",
+        "question_sk": "Akej farby je vyrážka?",
+        "value": "V_156",
+        "answer_en": "pink",
+        "answer_sk": "ružová"
+      },
+      {
+        "evidence_id": "E_151",
+        "question_en": "Do you have swelling in one or more areas of your body?",
+        "question_sk": "Máte opuch na jednom alebo viacerých miestach tela?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
       },
       {
         "evidence_id": "E_131",
@@ -594,18 +582,12 @@
         "answer_sk": "nikde"
       },
       {
-        "evidence_id": "E_55",
-        "question_en": "Do you feel pain somewhere?",
-        "question_sk": "Cítite niekde bolesť?",
-        "value": [
-          "V_26",
-          "V_34",
-          "V_35",
-          "V_80",
-          "V_195"
-        ],
-        "answer_en": "back of the neck, ankle(R), ankle(L), palmar face of the wrist(R), shoulder(L)",
-        "answer_sk": "zadná strana krku (šija), členok (vpravo), členok (vľavo), dlaňová strana zápästia (vpravo), rameno (vľavo)"
+        "evidence_id": "E_129",
+        "question_en": "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for?",
+        "question_sk": "Máte na koži nejaké zmeny, začervenanie alebo iné problémy, ktoré podľa vás súvisia s ťažkosťami, pre ktoré vyhľadávate pomoc?",
+        "value": false,
+        "answer_en": "no",
+        "answer_sk": "nie"
       },
       {
         "evidence_id": "E_54",
@@ -617,14 +599,6 @@
         ],
         "answer_en": "sensitive, sharp",
         "answer_sk": "citlivá, ostrá"
-      },
-      {
-        "evidence_id": "E_129",
-        "question_en": "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for?",
-        "question_sk": "Máte na koži nejaké zmeny, začervenanie alebo iné problémy, ktoré podľa vás súvisia s ťažkosťami, pre ktoré vyhľadávate pomoc?",
-        "value": false,
-        "answer_en": "no",
-        "answer_sk": "nie"
       },
       {
         "evidence_id": "E_151",
@@ -684,29 +658,27 @@
     "source": "DDXPlus test set (synthetic), verified against engine/core.py",
     "sk_reviewed": false,
     "result": {
-      "triage": "112",
-      "red_flag_ids": [
-        "chest_v_101_breathless"
-      ],
+      "triage": "emergency",
+      "red_flag_ids": [],
       "top": [
         {
-          "id": "anemia",
-          "probability": 0.129,
-          "match": 0.0506
-        },
-        {
           "id": "pulmonary_embolism",
-          "probability": 0.0834,
-          "match": 0.0603
+          "probability": 0.996,
+          "match": 0.996
         },
         {
-          "id": "pneumonia",
-          "probability": 0.074,
-          "match": 0.0571
+          "id": "localized_edema",
+          "probability": 0.003,
+          "match": 0.003
+        },
+        {
+          "id": "acute_otitis_media",
+          "probability": 0.0008,
+          "match": 0.0008
         }
       ],
       "rare_watch": [],
-      "checkback_days": 7
+      "checkback_days": 1
     },
     "script": [
       {
@@ -730,31 +702,36 @@
         "answer_sk": "bočná strana hrudníka (vpravo), horná časť hrudníka, prs (vľavo)"
       },
       {
-        "evidence_id": "E_55",
-        "question_en": "Do you feel pain somewhere?",
-        "question_sk": "Cítite niekde bolesť?",
-        "value": [
-          "V_55",
-          "V_56",
-          "V_101",
-          "V_159",
-          "V_160"
-        ],
-        "answer_en": "side of the chest(R), side of the chest(L), upper chest, breast(R), breast(L)",
-        "answer_sk": "bočná strana hrudníka (vpravo), bočná strana hrudníka (vľavo), horná časť hrudníka, prs (vpravo), prs (vľavo)"
-      },
-      {
-        "evidence_id": "E_50",
-        "question_en": "Have you had significantly increased sweating?",
-        "question_sk": "Potíte sa výrazne viac ako zvyčajne?",
+        "evidence_id": "E_129",
+        "question_en": "Do you have any lesions, redness or problems on your skin that you believe are related to the condition you are consulting for?",
+        "question_sk": "Máte na koži nejaké zmeny, začervenanie alebo iné problémy, ktoré podľa vás súvisia s ťažkosťami, pre ktoré vyhľadávate pomoc?",
         "value": false,
         "answer_en": "no",
         "answer_sk": "nie"
       },
       {
-        "evidence_id": "E_66",
-        "question_en": "Are you experiencing shortness of breath or difficulty breathing in a significant way?",
-        "question_sk": "Máte výraznú dýchavicu (ťažko sa vám dýcha)?",
+        "evidence_id": "E_54",
+        "question_en": "Characterize your pain:",
+        "question_sk": "Popíšte, aká je vaša bolesť:",
+        "value": [
+          "V_161",
+          "V_192"
+        ],
+        "answer_en": "sensitive, sharp",
+        "answer_sk": "citlivá, ostrá"
+      },
+      {
+        "evidence_id": "E_151",
+        "question_en": "Do you have swelling in one or more areas of your body?",
+        "question_sk": "Máte opuch na jednom alebo viacerých miestach tela?",
+        "value": true,
+        "answer_en": "yes",
+        "answer_sk": "áno"
+      },
+      {
+        "evidence_id": "E_196",
+        "question_en": "Have you had surgery within the last month?",
+        "question_sk": "Mali ste za posledný mesiac operáciu?",
         "value": true,
         "answer_en": "yes",
         "answer_sk": "áno"
