@@ -220,7 +220,7 @@ function renderAuth() {
     <form data-form="${registering ? "register" : "auth"}">
       <label>${escape(t("email"))}<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
       <label>${escape(t("password"))}<input type="password" name="password" autocomplete="${registering ? "new-password" : "current-password"}" required maxlength="128"></label>
-      ${registering ? renderProfileFields() : ""}
+      ${registering ? renderProfileFields(true) : ""}
       <div class="actions">
         <button type="submit">${escape(t(registering ? "register" : "signIn"))}</button>
         ${registering ? button("cancel-register", "back", true) : button("show-register", "register", true)}
@@ -228,16 +228,17 @@ function renderAuth() {
     </form>`;
 }
 
-function renderProfileFields() {
+function renderProfileFields(required = false) {
+  const requiredAttribute = required ? " required" : "";
   return `<fieldset class="profile-fields">
-        <legend>${escape(t("profileOptional"))}</legend>
-        <label>${escape(t("age"))}<input name="age" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
-        <label>${escape(t("sex"))}<select name="sex">
-          <option value="">${escape(t("sexUnspecified"))}</option>
+        <legend>${escape(t(required ? "patientDetailsTitle" : "profileOptional"))}</legend>
+        <label>${escape(t("age"))}<input name="age" type="number" min="0" max="120" step="1" inputmode="numeric"${requiredAttribute}></label>
+        <label>${escape(t("sex"))}<select name="sex"${requiredAttribute}>
+          <option value="">${escape(t(required ? "selectSex" : "sexUnspecified"))}</option>
           <option value="F">${escape(t("sexFemale"))}</option>
           <option value="M">${escape(t("sexMale"))}</option>
         </select></label>
-        <label>${escape(t("weightKg"))}<input name="weight_kg" type="number" step="any" inputmode="decimal"></label>
+        <label>${escape(t("weightKg"))}<input name="weight_kg" type="number" step="any" inputmode="decimal"${requiredAttribute}></label>
         <div data-pregnancy-field hidden>
           <label>${escape(t("pregnancyStatus"))}<select name="pregnancy_status" disabled>
             <option value="">${escape(t("skipProfileField"))}</option>

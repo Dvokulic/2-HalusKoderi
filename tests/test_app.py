@@ -12,9 +12,12 @@ from engine import core, mock, model_data
 
 
 def register(client, email="patient@example.test", role="patient", lang="sk"):
-    response = client.post("/api/register", json={
+    body = {
         "email": email, "password": "fictional-demo-password", "role": role, "lang": lang,
-    })
+    }
+    if role == "patient":
+        body["patient_profile"] = {"age": 30, "sex": "F", "weight_kg": 60}
+    response = client.post("/api/register", json=body)
     assert response.status_code == 201
     return response
 
@@ -78,6 +81,7 @@ def test_optional_weight_and_pregnancy_are_session_data_visible_to_authorized_cl
                                         headers={"Content-Type": "application/json"})
                 assert response.status_code == 422
         assert patient.post("/api/sessions", json={"pregnancy_status": "maybe"}).status_code == 422
+        assert patient.patch("/api/me", json={"patient_profile": {}}).status_code == 200
 
         for profile in ({}, {"age": 30, "sex": "F"},
                         {"sex": "F", "weight_kg": 63.5, "pregnancy_status": "unknown"},
@@ -92,9 +96,12 @@ def test_optional_weight_and_pregnancy_are_session_data_visible_to_authorized_cl
 
 
 def test_account_onboarding_persists_across_logins_and_preserves_case_snapshots(tmp_path):
-    app = create_app(tmp_path / "demo.db", engine=mock)
+    db_path = tmp_path / "demo.db"
+    app = create_app(db_path, engine=mock)
     with TestClient(app) as patient, TestClient(app) as second_device, TestClient(app) as doctor:
-        assert register(patient).json()["patient_profile"] is None
+        register(patient)
+        with sqlite3.connect(db_path) as db:
+            db.execute("UPDATE users SET patient_profile = NULL WHERE email = 'patient@example.test'")
         assert register(doctor, "doctor@example.test", role="doctor").json().get("patient_profile") is None
         assert second_device.get("/api/me").status_code == 401
         assert doctor.patch("/api/me", json={"patient_profile": {}}).status_code == 403
@@ -118,10 +125,23 @@ def test_account_onboarding_persists_across_logins_and_preserves_case_snapshots(
         assert patient.patch("/api/me", json={"patient_profile": replacement}).json()["lang"] == "en"
         assert second_device.get("/api/me").json()["patient_profile"] == replacement
         assert doctor.get(report_path).json()["profile"] == profile
-        registered = patient.post("/api/register", json={
-            **credentials, "email": "new-patient@example.test", "patient_profile": {},
-        })
-        assert registered.status_code == 201 and registered.json()["patient_profile"] == {}
+
+
+def test_patient_signup_requires_profile_fields_and_restricts_pregnancy(tmp_path):
+    with TestClient(create_app(tmp_path / "demo.db", engine=mock)) as client:
+        body = {"email": "new-patient@example.test", "password": "fictional-demo-password"}
+        complete = {"age": 32, "sex": "F", "weight_kg": 61.5}
+        assert client.post("/api/register", json=body).status_code == 422
+        for field in complete:
+            profile = {key: value for key, value in complete.items() if key != field}
+            assert client.post("/api/register", json={**body, "patient_profile": profile}).status_code == 422
+        for profile in ({**complete, "weight_kg": 0}, {**complete, "sex": "M", "pregnancy_status": "unknown"},
+                        {**complete, "age": True}):
+            assert client.post("/api/register", json={**body, "patient_profile": profile}).status_code == 422
+        registered = client.post("/api/register", json={**body, "patient_profile": complete})
+        assert registered.status_code == 201 and registered.json()["patient_profile"] == complete
+        assert client.patch("/api/me", json={"patient_profile": {"sex": "M", "pregnancy_status": "no"}}).status_code == 422
+        assert client.get("/api/me").json()["patient_profile"] == complete
 
 
 def test_patient_history_orders_in_same_second_and_upgrades_old_schema(tmp_path):

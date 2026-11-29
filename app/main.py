@@ -59,11 +59,17 @@ class PatientProfile(BaseModel):
         return value
 
 
+class RegistrationPatientProfile(PatientProfile):
+    age: int = Field(ge=0, le=120, strict=True)
+    sex: Literal["F", "M"]
+    weight_kg: float = Field(gt=0, allow_inf_nan=False, strict=True)
+
+
 class Registration(Credentials):
     password: str = Field(min_length=8, max_length=128)
     role: Role = "patient"
     lang: Language = "sk"
-    patient_profile: PatientProfile | None = None
+    patient_profile: RegistrationPatientProfile | None = None
 
 
 class AccountUpdate(BaseModel):
@@ -196,6 +202,12 @@ def public_user(user):
         stored = user["patient_profile"]
         profile["patient_profile"] = json.loads(stored) if stored is not None else None
     return profile
+
+
+def serialize_account_profile(profile: PatientProfile) -> str:
+    if profile.pregnancy_status is not None and profile.sex != "F":
+        raise HTTPException(422, "Pregnancy status requires female sex in the account profile")
+    return profile.model_dump_json(exclude_none=True)
 
 
 def localized_state(row, language: Language | None):
@@ -368,11 +380,13 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         if not local or not separator or not domain or "@" in domain or any(c.isspace() for c in email):
             raise HTTPException(422, "Enter a valid email")
         language = lang or body.lang
+        if body.role == "patient" and body.patient_profile is None:
+            raise HTTPException(422, "A patient profile is required for registration")
         profile = None
         if body.patient_profile is not None:
             if body.role != "patient":
                 raise HTTPException(403, "Only patient accounts have a patient profile")
-            profile = body.patient_profile.model_dump_json(exclude_none=True)
+            profile = serialize_account_profile(body.patient_profile)
         password = hash_password(body.password)
         with storage.connection() as db:
             try:
@@ -417,7 +431,7 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             require_role(user, "patient")
             if body.patient_profile is None:
                 raise HTTPException(422, "Provide a patient profile object")
-            profile = body.patient_profile.model_dump_json(exclude_none=True)
+            profile = serialize_account_profile(body.patient_profile)
         language = (lang or body.lang) if body.lang is not None else None
         with storage.connection() as db:
             db.execute("UPDATE users SET lang = COALESCE(?, lang), patient_profile = COALESCE(?, patient_profile) WHERE id = ?",

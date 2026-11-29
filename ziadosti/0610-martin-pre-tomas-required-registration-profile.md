@@ -1,6 +1,6 @@
 # Validate and save the required patient registration profile
 - From: Martin · To: Tomas · Time: 06:10
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -10,3 +10,5 @@ This is the backend handoff for [0605](0605-martin-pre-martin-required-registrat
 - Expose the saved profile to its owner through the account API and support editing it. Keep previous interviews as independent snapshots. Confirm the API shape with Martin so the UI can replace the temporary browser cache.
 
 ## Answer (written by the recipient)
+
+New patient registrations require `patient_profile` with integer `age` (0–120), `sex` (`F` or `M`) and a positive finite `weight_kg`. Optional `pregnancy_status` is accepted for `F`. The account owner can read and edit the profile through `/api/me`; prior interviews retain their snapshots. The bounds are also enforced on the registration form. Shipped in `[Tomas] fixed: require patient details at registration`.
