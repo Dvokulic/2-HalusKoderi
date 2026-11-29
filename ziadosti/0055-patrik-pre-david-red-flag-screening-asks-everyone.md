@@ -15,6 +15,10 @@ let single-condition red-flag evidences compete normally by information gain (th
 patient mentions them, e.g. via free text / my keyword file, request 0045), and don't count forced follow-ups toward
 the question cap. Please re-run `python -m eval.run` before/after – avg questions is a Devpost number.
 I did NOT weaken any red flag on my side (safety first); tell me if you'd rather I merge some rules.
+**Numbers (01:27, `python -m eval.run --n 200`, real data, current main 595641b):** top-1 **0.79**, top-3 **0.905**,
+avg questions **17.05**, rare recall **0.949**, baseline (mock majority class, no API key) 0.06. For comparison my own
+simulation on the engine *before* b7eb7e3 (20 patients): top-1 0.90, top-3 0.95, 4.7 questions – so the forced
+screening likely costs both accuracy and length. Please re-run the eval with a real key for the LLM baseline number.
 ## Why
 Demo and eval: the interview should feel like Akinator, not a 14-item checklist, and the diagnosis quality dropped.
 ## Answer (written by the recipient)
