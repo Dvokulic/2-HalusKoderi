@@ -8,6 +8,10 @@ import i18n, { t } from "../shared/i18n.js";
   const codeInput = $("case-code");
   const state = { code: "", report: null, demo: false, demoFindings: [], busy: false };
   const statusKeys = new Map();
+  const evidenceLabels = fetch("./evidence-labels.json")
+    .then((response) => response.ok ? response.json() : {})
+    .catch(() => ({}));
+  let evidenceCatalog = {};
 
   function node(tag, text, className) {
     const element = document.createElement(tag);
@@ -31,22 +35,30 @@ import i18n, { t } from "../shared/i18n.js";
     return record?.[field + "_" + i18n.lang] ?? record?.[field] ?? record?.[field + "_en"];
   }
 
+  function evidenceId(item) {
+    return typeof item === "string" ? item : item?.id ?? item?.evidence_id ?? item?.evidence;
+  }
+
   function evidenceLabel(item) {
-    const id = typeof item === "string" ? item : item?.id ?? item?.evidence_id ?? item?.evidence;
+    const id = evidenceId(item);
+    const terms = Object.hasOwn(evidenceCatalog, id) ? evidenceCatalog[id] : undefined;
     const label = localized(item, "label") ?? localized(item, "name") ?? localized(item, "text")
+      ?? localized(terms, "label")
       ?? translated("evidence_" + id, id);
     const englishKey = "evidence_" + id;
     const english = t(englishKey, "en");
     const englishName = item?.label_en ?? item?.name_en ?? item?.text_en ?? state.report?.evidence_en?.[id]
-      ?? (english !== englishKey ? english : undefined);
+      ?? terms?.label_en ?? (english !== englishKey ? english : undefined);
     return label && englishName && englishName !== label ? label + " (" + englishName + ")" : label ?? englishName ?? t("noData");
   }
 
-  function valueLabel(value) {
+  function valueLabel(value, evidence) {
     if (value === true) return t("yes");
     if (value === false) return t("no");
     if (value == null) return t("unknown");
-    if (Array.isArray(value)) return value.map(valueLabel).join(", ");
+    if (Array.isArray(value)) return value.map((item) => valueLabel(item, evidence)).join(", ");
+    const options = Object.hasOwn(evidenceCatalog, evidence) ? evidenceCatalog[evidence].options : null;
+    if (options && Object.hasOwn(options, value)) return localized(options[value], "label") ?? String(value);
     return translated("value_" + value, String(value));
   }
 
@@ -201,51 +213,52 @@ import i18n, { t } from "../shared/i18n.js";
     if (!report) return;
     const result = report.result ?? report;
     const triages = { "112": "triage112", emergency: "triageEmergency", doctor: "triageDoctor", home: "triageHome" };
-    const urgent = result.red_flag || result.triage === "112" || result.triage === "emergency";
+    const redFlag = Boolean(result.red_flag) || result.triage === "112";
+    const urgent = redFlag || result.triage === "emergency";
     const mild = !urgent && result.likely_nothing_serious === true;
     $("report").classList.toggle("report-mild", mild);
     $("demo-notice").hidden = !state.demo && !result.mock;
+    $("demo-scenarios").hidden = !state.demo;
     $("demo-notice").textContent = t(state.demo ? "demoNotice" : "mockNotice");
     $("urgent-report").hidden = !urgent;
     if (urgent) {
-      $("urgent-report").replaceChildren(node("strong", t("redFlag")),
-        node("span", typeof result.red_flag === "string" ? result.red_flag : t(triages[result.triage] ?? "redFlagText")));
+      const title = redFlag ? "redFlag" : "triage";
+      $("urgent-report").replaceChildren(node("strong", t(title)),
+        node("span", typeof result.red_flag === "string" && result.red_flag
+          ? result.red_flag : t(triages[result.triage] ?? "redFlagText")));
     }
     const uncertainty = $("uncertainty-report");
     const noMatch = result.no_confident_match === true;
-    uncertainty.hidden = Boolean(urgent) || (!noMatch && result.confidence_level !== "low");
+    uncertainty.hidden = redFlag || (!noMatch && result.confidence_level !== "low");
     if (!uncertainty.hidden) {
       uncertainty.replaceChildren(node("strong", t(noMatch ? "noConfidentMatch" : "lowConfidence")),
         node("span", t("provisionalMatches")));
     }
     const summary = [answerRow(t("triage"), t(triages[result.triage] ?? "noData"))];
-    if (!urgent) {
-      const levels = { high: "confidenceHigh", medium: "confidenceMedium", low: "confidenceLow" };
-      const level = Object.hasOwn(levels, result.confidence_level) ? t(levels[result.confidence_level]) : "";
-      const confidence = Number.isFinite(result.confidence) ? percent(result.confidence) : "";
+    const levels = { high: "confidenceHigh", medium: "confidenceMedium", low: "confidenceLow" };
+    const level = Object.hasOwn(levels, result.confidence_level) ? t(levels[result.confidence_level]) : "";
+    const confidence = Number.isFinite(result.confidence) ? percent(result.confidence) : "";
+    if (level || confidence || !redFlag) {
       summary.push(answerRow(t("confidence"), [level, confidence].filter(Boolean).join(" · ") || "–"));
     }
     if (!urgent && Number.isFinite(result.checkback_days)) {
       summary.push(answerRow(t("checkBack"), t("checkBackDays", { days: result.checkback_days })));
     }
     $("overview").replaceChildren(...summary);
-    $("summary").textContent = urgent ? "" : localized(result, "summary") ?? "";
+    $("summary").textContent = redFlag ? "" : localized(result, "summary") ?? "";
     $("summary").hidden = !$("summary").textContent;
-    const overviewSource = !urgent && result.top?.[0] && sourceLink(result.top[0]);
-    const advice = !urgent && Array.isArray(result.advice) ? result.advice : [];
+    const overviewSource = !redFlag && result.top?.[0] && sourceLink(result.top[0]);
+    const advice = !redFlag && Array.isArray(result.advice) ? result.advice : [];
     $("report-advice").hidden = !overviewSource || !advice.length;
     if (!$("report-advice").hidden) list("advice-list", advice, (item) => node("li", item));
     $("overview-source").hidden = !overviewSource || ($("summary").hidden && $("report-advice").hidden);
     $("overview-source").replaceChildren(...(overviewSource ? [overviewSource] : []));
     $("overview-notes").hidden = $("summary").hidden && $("overview-source").hidden;
-    $("differential").closest("section").hidden = Boolean(urgent);
-    document.querySelector('.report-navigation a[href="#differential-section"]').hidden = Boolean(urgent);
-    $("rare-watch").closest("section").hidden = Boolean(urgent);
-    $("missing").closest("section").hidden = Boolean(urgent);
-    if (!urgent) {
-      renderDifferential(result.top ?? []);
-      renderRare(result.rare_watch ?? []);
-    }
+    const top = result.top ?? [];
+    const rare = result.rare_watch ?? [];
+    renderDifferential(top);
+    renderRare(rare);
+    $("missing").closest("section").hidden = redFlag;
 
     const timeline = [...(report.timeline ?? []), ...(state.demo ? state.demoFindings : [])];
     const recordedAnswers = new Map();
@@ -254,13 +267,13 @@ import i18n, { t } from "../shared/i18n.js";
     }
     const symptoms = report.symptoms ?? report.answers ?? [...recordedAnswers.values()];
     const rows = Array.isArray(symptoms)
-      ? symptoms.map((item) => answerRow(evidenceLabel(item), valueLabel(item.value)))
-      : Object.entries(symptoms).map(([id, value]) => answerRow(evidenceLabel(id), valueLabel(value)));
+      ? symptoms.map((item) => answerRow(evidenceLabel(item), valueLabel(item.value, evidenceId(item))))
+      : Object.entries(symptoms).map(([id, value]) => answerRow(evidenceLabel(id), valueLabel(value, id)));
     $("symptoms").replaceChildren(...(rows.length ? rows : [node("div", t("noData"), "muted")]));
     list("timeline", timeline, (item) => {
       if (typeof item === "string") return node("li", item);
       const message = localized(item, "text") ?? localized(item, "label")
-        ?? (item.evidence_id ? evidenceLabel(item) + " · " + valueLabel(item.value) : valueLabel(item.value));
+        ?? (item.evidence_id ? evidenceLabel(item) + " · " + valueLabel(item.value, item.evidence_id) : valueLabel(item.value));
       const line = node("li", message);
       const rawTimestamp = item.at ?? item.created_at ?? item.timestamp;
       const timestamp = typeof rawTimestamp === "string" && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(rawTimestamp)
@@ -275,8 +288,7 @@ import i18n, { t } from "../shared/i18n.js";
     const refine = Array.isArray(result.refine_by) && result.refine_by.length ? result.refine_by : result.missing ?? [];
     list("missing", refine, (item) => node("li", localized(item, "question") ?? evidenceLabel(item)));
     const references = new Map();
-    const diagnoses = urgent ? [] : [...(result.top ?? []), ...(result.rare_watch ?? [])];
-    for (const entry of [...diagnoses, ...(result.sources ?? [])]) {
+    for (const entry of [...top, ...rare, ...(result.sources ?? [])]) {
       const link = sourceLink(entry, localized(entry, "name") ?? entry.source_url);
       if (link) references.set(link.href, link);
     }
@@ -330,10 +342,13 @@ import i18n, { t } from "../shared/i18n.js";
     status("case-status", "loading");
     const lang = i18n.lang;
     try {
+      evidenceCatalog = await evidenceLabels;
       if (demo) {
         const response = await fetch("./sample-case.json");
         if (!response.ok) throw new Error("Sample case unavailable");
-        state.report = (await response.json())[lang];
+        const sample = (await response.json())[lang];
+        const variant = sample.variants?.[$("demo-scenario").value];
+        state.report = variant ? { ...sample, result: variant } : sample;
       } else state.report = await request(casePath());
       status("case-status", demo ? "" : "caseOpened");
     } catch (error) { markError(error, "case-status"); }
@@ -350,6 +365,12 @@ import i18n, { t } from "../shared/i18n.js";
     if (code) openReport({ demo: false, code });
   });
   $("demo-case").addEventListener("click", () => openReport({ demo: true, code: "" }));
+  $("demo-scenario").addEventListener("change", () => {
+    state.demoFindings = [];
+    findingForm.reset();
+    status("finding-status", "");
+    openReport({ demo: true, code: "" });
+  });
 
   authForm.addEventListener("submit", async (event) => {
     event.preventDefault();

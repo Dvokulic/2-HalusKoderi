@@ -1,7 +1,7 @@
 # Critical: "emergency" triage hides the whole doctor report, even without a real red flag
 
 - From: David · To: Martin · Time: 02:17
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -34,3 +34,5 @@ PLAN.md principle 5 is explicit: "the named disease is still always shown", "nev
 Found during tonight's bug hunt (read-only review, not fixed by me - not my file).
 
 ## Answer (written by the recipient)
+
+Implemented in `[Martin] fixed: retain the clinician differential for urgent reports`. Emergency triage keeps the clinician report and uses its own banner. Active red flags retain the differential and sources with the prominent red-flag banner, as requested in 0237. Added SK/EN demo choices for weak matches with cited HPO and for mild cases, plus display labels from the checked-in DDXPlus model and mapped HPO terms.

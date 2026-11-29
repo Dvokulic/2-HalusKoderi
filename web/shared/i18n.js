@@ -24,6 +24,7 @@ const i18n = (function () {
       shareCode: "Zdieľací kód", codePlaceholder: "Zadajte kód", openCase: "Otvoriť prípad",
       demoCase: "Ukážkový prípad", demoNotice: "Simulácia so syntetickými dátami. Výsledky sú ukážkové.",
       mockNotice: "Výsledok z testovacieho modelu.", demoLabel: "Ukážka", overview: "Prehľad",
+      demoStandard: "Základná ukážka", demoLow: "Nízka istota a HPO", demoMild: "Mierny výsledok",
       symptoms: "Príznaky a odpovede", timeline: "Časová os", differential: "Diferenciálna diagnostika",
       differentialHelp: "Pravdepodobnosť zohľadňuje výskyt ochorenia. Zhoda vyjadruje, ako príznaky sedia na dané ochorenie.",
       diagnosis: "Možná diagnóza", probability: "Pravdepodobnosť", match: "Zhoda",
@@ -81,6 +82,7 @@ const i18n = (function () {
       shareCode: "Share code", codePlaceholder: "Enter share code", openCase: "Open case",
       demoCase: "Sample case", demoNotice: "Simulation using synthetic data. The results are for demonstration.",
       mockNotice: "Result from the test model.", demoLabel: "Demo", overview: "Overview",
+      demoStandard: "Standard example", demoLow: "Low confidence and HPO", demoMild: "Mild result",
       symptoms: "Symptoms and answers", timeline: "Timeline", differential: "Differential diagnosis",
       differentialHelp: "Probability accounts for how common a condition is. Match measures how closely the symptoms fit.",
       diagnosis: "Possible diagnosis", probability: "Probability", match: "Match",
@@ -119,6 +121,7 @@ const i18n = (function () {
   const patientCopy = {
     sk: {
       title: "Virtuálny doktor", signIn: "Prihlásiť sa", register: "Vytvoriť účet",
+      advice: "Odporúčania",
       email: "E-mail", password: "Heslo", demoAccount: "Použi iba fiktívny účet a vymyslené údaje.",
       profileOptional: "Údaje o prípade (nepovinné)", age: "Vek", sex: "Pohlavie",
       sexUnspecified: "Neuvádzať", sexFemale: "Ženské", sexMale: "Mužské",
@@ -147,6 +150,7 @@ const i18n = (function () {
     },
     en: {
       title: "Virtual doctor", signIn: "Sign in", register: "Create an account",
+      advice: "Advice",
       email: "Email", password: "Password", demoAccount: "Use a fictional account and made-up information only.",
       profileOptional: "Case details (optional)", age: "Age", sex: "Sex",
       sexUnspecified: "Prefer not to say", sexFemale: "Female", sexMale: "Male",

@@ -53,6 +53,14 @@
     </form>
     <article id="report" hidden>
       <p class="notice" id="demo-notice" hidden></p>
+      <div class="demo-scenarios" id="demo-scenarios" hidden>
+        <label for="demo-scenario" data-i18n="demoCase">Ukážkový prípad</label>
+        <select id="demo-scenario">
+          <option value="default" data-i18n="demoStandard">Základná ukážka</option>
+          <option value="low" data-i18n="demoLow">Nízka istota a HPO</option>
+          <option value="mild" data-i18n="demoMild">Mierny výsledok</option>
+        </select>
+      </div>
       <aside class="notice urgent" id="urgent-report" hidden></aside>
       <aside class="notice" id="uncertainty-report" hidden></aside>
       <section class="card case-summary" id="report-overview">

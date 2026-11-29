@@ -75,7 +75,10 @@
         "onset"
       ],
       "refine_by": [
-        { "id": "onset", "question": "Začalo to náhle alebo postupne?" }
+        {
+          "id": "onset",
+          "question": "Začalo to náhle alebo postupne?"
+        }
       ],
       "checkback_days": 3,
       "advice": [
@@ -111,7 +114,122 @@
         "value": false,
         "at": "2026-11-28T09:02:00+01:00"
       }
-    ]
+    ],
+    "variants": {
+      "low": {
+        "mock": true,
+        "triage": "doctor",
+        "red_flag": null,
+        "top": [
+          {
+            "id": "influenza",
+            "name": "Chrípka",
+            "probability": 0.36,
+            "match": 0.47,
+            "why": [
+              {
+                "evidence": "fever",
+                "effect": 0.25
+              },
+              {
+                "evidence": "cough",
+                "effect": 0.12
+              }
+            ],
+            "source_url": "https://medlineplus.gov/flu.html",
+            "name_en": "Influenza"
+          },
+          {
+            "id": "urti",
+            "name": "Infekcia horných dýchacích ciest",
+            "probability": 0.31,
+            "match": 0.43,
+            "why": [
+              {
+                "evidence": "cough",
+                "effect": 0.08
+              }
+            ],
+            "source_url": "https://medlineplus.gov/commoncold.html",
+            "name_en": "Upper respiratory tract infection"
+          },
+          {
+            "id": "pneumonia",
+            "name": "Zápal pľúc",
+            "probability": 0.22,
+            "match": 0.38,
+            "why": [
+              {
+                "evidence": "fever",
+                "effect": 0.25
+              }
+            ],
+            "source_url": "https://medlineplus.gov/pneumonia.html",
+            "name_en": "Pneumonia"
+          }
+        ],
+        "rare_watch": [
+          {
+            "id": "ORPHA:797",
+            "name": "Sarkoidóza",
+            "name_en": "Sarcoidosis",
+            "probability": 0.01,
+            "match": 0.32,
+            "why": [
+              {
+                "evidence": "cough",
+                "effect": 0.12
+              }
+            ],
+            "source": "hpo",
+            "source_url": "https://www.orpha.net/en/disease/detail/797",
+            "ai_summary": {
+              "text": "Sarkoidóza je zriedkavé ochorenie, pri ktorom môžu v rôznych orgánoch vznikať granulómy.",
+              "source_url": "https://www.orpha.net/en/disease/detail/797"
+            }
+          }
+        ],
+        "confidence": 0.36,
+        "confidence_level": "low",
+        "no_confident_match": true,
+        "missing": [
+          "onset"
+        ],
+        "refine_by": [
+          {
+            "id": "onset",
+            "question": "Začalo to náhle alebo postupne?"
+          }
+        ],
+        "summary": "Ukážkové odpovede nestačia na presvedčivú zhodu. Chrípka je jedna z posudzovaných možností."
+      },
+      "mild": {
+        "mock": true,
+        "triage": "home",
+        "red_flag": null,
+        "top": [
+          {
+            "id": "urti",
+            "name": "Infekcia horných dýchacích ciest",
+            "probability": 0.72,
+            "match": 0.81,
+            "why": [
+              {
+                "evidence": "cough",
+                "effect": 0.08
+              }
+            ],
+            "source_url": "https://medlineplus.gov/commoncold.html",
+            "name_en": "Upper respiratory tract infection"
+          }
+        ],
+        "rare_watch": [],
+        "confidence": 0.72,
+        "confidence_level": "medium",
+        "likely_nothing_serious": true,
+        "summary": "V tomto ukážkovom prípade je najbližšou možnosťou infekcia horných dýchacích ciest."
+      }
+    }
   },
   "en": {
     "result": {
@@ -189,7 +307,10 @@
         "onset"
       ],
       "refine_by": [
-        { "id": "onset", "question": "Did it start suddenly or gradually?" }
+        {
+          "id": "onset",
+          "question": "Did it start suddenly or gradually?"
+        }
       ],
       "checkback_days": 3,
       "advice": [
@@ -225,6 +346,121 @@
         "value": false,
         "at": "2026-11-28T09:02:00+01:00"
       }
-    ]
+    ],
+    "variants": {
+      "low": {
+        "mock": true,
+        "triage": "doctor",
+        "red_flag": null,
+        "top": [
+          {
+            "id": "influenza",
+            "name": "Influenza",
+            "probability": 0.36,
+            "match": 0.47,
+            "why": [
+              {
+                "evidence": "fever",
+                "effect": 0.25
+              },
+              {
+                "evidence": "cough",
+                "effect": 0.12
+              }
+            ],
+            "source_url": "https://medlineplus.gov/flu.html",
+            "name_en": "Influenza"
+          },
+          {
+            "id": "urti",
+            "name": "Upper respiratory tract infection",
+            "probability": 0.31,
+            "match": 0.43,
+            "why": [
+              {
+                "evidence": "cough",
+                "effect": 0.08
+              }
+            ],
+            "source_url": "https://medlineplus.gov/commoncold.html",
+            "name_en": "Upper respiratory tract infection"
+          },
+          {
+            "id": "pneumonia",
+            "name": "Pneumonia",
+            "probability": 0.22,
+            "match": 0.38,
+            "why": [
+              {
+                "evidence": "fever",
+                "effect": 0.25
+              }
+            ],
+            "source_url": "https://medlineplus.gov/pneumonia.html",
+            "name_en": "Pneumonia"
+          }
+        ],
+        "rare_watch": [
+          {
+            "id": "ORPHA:797",
+            "name": "Sarcoidosis",
+            "name_en": "Sarcoidosis",
+            "probability": 0.01,
+            "match": 0.32,
+            "why": [
+              {
+                "evidence": "cough",
+                "effect": 0.12
+              }
+            ],
+            "source": "hpo",
+            "source_url": "https://www.orpha.net/en/disease/detail/797",
+            "ai_summary": {
+              "text": "Sarcoidosis is a rare condition in which granulomas can form in different organs.",
+              "source_url": "https://www.orpha.net/en/disease/detail/797"
+            }
+          }
+        ],
+        "confidence": 0.36,
+        "confidence_level": "low",
+        "no_confident_match": true,
+        "missing": [
+          "onset"
+        ],
+        "refine_by": [
+          {
+            "id": "onset",
+            "question": "Did it start suddenly or gradually?"
+          }
+        ],
+        "summary": "The sample answers do not point to a strong match. Influenza is one of the possibilities."
+      },
+      "mild": {
+        "mock": true,
+        "triage": "home",
+        "red_flag": null,
+        "top": [
+          {
+            "id": "urti",
+            "name": "Upper respiratory tract infection",
+            "probability": 0.72,
+            "match": 0.81,
+            "why": [
+              {
+                "evidence": "cough",
+                "effect": 0.08
+              }
+            ],
+            "source_url": "https://medlineplus.gov/commoncold.html",
+            "name_en": "Upper respiratory tract infection"
+          }
+        ],
+        "rare_watch": [],
+        "confidence": 0.72,
+        "confidence_level": "medium",
+        "likely_nothing_serious": true,
+        "summary": "In this sample case, the closest match is an upper respiratory tract infection."
+      }
+    }
   }
 }

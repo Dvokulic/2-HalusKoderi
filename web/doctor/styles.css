@@ -23,6 +23,8 @@
 .report-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1rem; }
 .report-main, .report-aside { display: grid; align-content: start; gap: 1rem; min-width: 0; }
 #report > .notice { margin-bottom: .75rem; }
+.demo-scenarios { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; margin: 0 0 .8rem; }
+.demo-scenarios select { border: 1px solid var(--field-border); border-radius: 7px; padding: .35rem; background: var(--paper); color: var(--ink); font: inherit; }
 .urgent { border-color: #d69375; background: #fae7db; color: #782b1d; }
 #uncertainty-report { flex-wrap: wrap; column-gap: .7rem; row-gap: .1rem; }
 .report-grid h2 { font-size: 1.22rem; }
