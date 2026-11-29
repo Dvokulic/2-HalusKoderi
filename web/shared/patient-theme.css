@@ -73,7 +73,7 @@ main { margin-block-start: clamp(1rem, 4vw, 2.4rem); }
   border: 1px solid var(--line); border-radius: 14px; background: #f6f9fe;
 }
 .card form[data-form="free-text"] button { justify-self: start; }
-.card form[data-form="new-case"] .profile-fields { background: var(--background); }
+.card form[data-form="patient-details"] .profile-fields { background: var(--background); }
 .card form[data-form="new-case"] textarea { min-height: 7rem; }
 button:not(.secondary):hover { background: var(--primary-dark); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--focus-color); }
