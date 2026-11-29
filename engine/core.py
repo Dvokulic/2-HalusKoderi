@@ -782,12 +782,13 @@ _REPLY_YES = {"ano", "jj", "hej", "jasne", "jasnacka", "mam", "mal", "mala", "tr
               "have", "has", "had", "am", "is", "was"}
 _REPLY_NO = {"nie", "vobec", "nemam", "nemal", "nemala", "nikdy", "nic", "ziadne", "ziadny", "ziadna",
              "ziadnu", "nijak", "neni", "nebolo", "nebol", "nebola", "no", "nope", "nah", "never", "not",
-             "none", "nothing", "dont", "doesnt", "didnt", "havent", "hasnt", "isnt", "wasnt"}
+             "none", "nothing", "dont", "doesnt", "didnt", "havent", "hasnt", "isnt", "wasnt",
+             "nemyslim", "nemyslela", "nemyslel"}  # "nemyslim si, ze..." - a hedged denial, not a yes
 _REPLY_FILLER = {"a", "i", "ja", "je", "to", "it", "its", "really", "so", "well", "hm", "hmm", "uh", "um", "eh",
                  "myslim", "think", "guess", "asi", "skor", "rather", "uz", "este", "of", "course", "kind",
                  "sort", "at", "all", "just", "tak", "that", "this", "mi", "ma", "sa", "si", "som", "teda",
                  "proste", "pravdepodobne", "probably", "actually", "vlastne", "celkom", "quite", "fairly",
-                 "pretty", "ani", "aj"}
+                 "pretty", "ani", "aj", "ze", "any", "nejake", "nejaky", "nejaka", "nejaku"}
 _REPLY_CLAUSES = re.compile(r"[,.;!?]|\b(?:but|ale|len|iba)\b|\s-\s")
 _MAX_REPLY_WORDS = 6
 

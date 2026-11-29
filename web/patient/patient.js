@@ -260,7 +260,7 @@ function renderSymptoms() {
     ${renderDoctorQuestion(t("symptomsTitle"))}
     ${renderDoctorFeedback()}
     <form data-form="new-case">
-      <label>${escape(t("openingDescription"))}<textarea name="description" aria-required="true" maxlength="2000"></textarea></label>
+      <label>${escape(t("openingDescription"))}<textarea name="description" aria-required="true" maxlength="2000" rows="1"></textarea></label>
       <div class="actions"><button type="submit">${escape(t("newCase"))}</button></div>
     </form>`;
 }
@@ -299,7 +299,7 @@ function renderInterview() {
     ${renderDoctorQuestion(question.text)}
     ${renderDoctorFeedback()}
     ${useText ? answers : `<form data-form="free-text">
-      <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000"></textarea></label>
+      <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000" rows="1"></textarea></label>
       <button type="submit">${escape(t("answer"))}</button>
     </form>
     <div class="action-list">${answers}${unknown}</div>`}<div class="actions">${button("home", "back", true)}</div>`;
@@ -378,7 +378,7 @@ function renderResult() {
     <div class="actions">${sharedCase ? "" : button("share", "share")}${button("home", "back", true)}</div>
     ${sharedCase ? renderShare() : ""}
     ${!stopped ? `<details><summary>${escape(t("changed"))}</summary><form data-form="change">
-      <label>${escape(t("describeChange"))}<textarea name="text" required maxlength="2000"></textarea></label>
+      <label>${escape(t("describeChange"))}<textarea name="text" required maxlength="2000" rows="1"></textarea></label>
       <button type="submit">${escape(t("save"))}</button>
     </form></details>` : ""}`;
 }
