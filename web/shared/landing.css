@@ -15,7 +15,7 @@ body { background: radial-gradient(ellipse at 88% 7%, #d4ebe3, transparent 56%),
 .hero-pulse path {
   fill: none; stroke: #efffe7; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 22 78; filter: drop-shadow(0 0 5px #f0ffdf);
-  opacity: 0; animation: doctor-pulse 3.6s ease-out both;
+  opacity: 0; animation: doctor-pulse 3.6s ease-out infinite;
 }
 @keyframes doctor-breathe { 0%, 100% { transform: scale(1.04); } 43% { transform: scale(1.07) translateY(-.2%); } }
 @keyframes doctor-pulse {
@@ -23,16 +23,19 @@ body { background: radial-gradient(ellipse at 88% 7%, #d4ebe3, transparent 56%),
   33%, 66% { opacity: .85; }
   90%, 100% { stroke-dashoffset: -100; opacity: 0; }
 }
-.doctor-replay {
-  position: absolute; inset: auto .65rem .65rem auto; width: 42px; height: 42px; display: grid; place-items: center;
+.doctor-controls { position: absolute; inset: auto .65rem .65rem auto; display: flex; gap: .35rem; }
+.doctor-controls button {
+  width: 42px; height: 42px; display: grid; place-items: center;
   border: 1px solid #a6c4b8; border-radius: 10px; color: #173f3b; background: #f2f8f0;
 }
-.doctor-replay:hover { background: #dfeee6; }
-.doctor-replay svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.doctor-controls button:hover { background: #dfeee6; }
+.doctor-controls svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pulse-play-icon, #pause-pulse[aria-pressed="true"] .pulse-pause-icon { display: none; }
+#pause-pulse[aria-pressed="true"] .pulse-play-icon { display: initial; }
 @media (prefers-reduced-motion: reduce) {
   .hero-illustration, .hero-pulse path { animation: none; }
   .hero-illustration { transform: scale(1.04); }
-  .doctor-replay { display: none; }
+  .doctor-controls { display: none; }
 }
 .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: clamp(1rem, 3vw, 2rem); }
 .portal-card {
