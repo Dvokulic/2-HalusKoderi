@@ -153,8 +153,10 @@ def main() -> None:
                 table[eid] = clip((c[eid] + 1) / (n + 2))
             elif e["type"] == "categorical":
                 k = len(e["options"])
-                for o in e["options"]:
-                    table[f"{eid}={o['value']}"] = clip((c[f"{eid}={o['value']}"] + 1) / (n + k))
+                row = {o["value"]: clip((c[f"{eid}={o['value']}"] + 1) / (n + k)) for o in e["options"]}
+                total_row = sum(row.values())  # clipping breaks sum = 1; renormalize so P(value | disease) is a distribution
+                for v, p in row.items():
+                    table[f"{eid}={v}"] = round(p / total_row, 5)
             else:
                 for o in e["options"]:
                     table[f"{eid}={o['value']}"] = clip((c[f"{eid}={o['value']}"] + 1) / (n + 2))
@@ -164,7 +166,10 @@ def main() -> None:
     # default for a missing key is the same for all diseases, so they cancel out of the posterior anyway.
     # Halves the table and the engine's work, no change to any probability.
     first = next(iter(likelihoods.values()))
-    constant = [k for k in first if len({t[k] for t in likelihoods.values()}) == 1]
+    categorical = {e["id"] for e in evidences if e["type"] == "categorical"}
+    # categorical rows are kept whole: the engine's default for a missing categorical key (1/k) would break sum = 1
+    constant = [k for k in first if len({t[k] for t in likelihoods.values()}) == 1
+                and k.split("=")[0] not in categorical]
     for t in likelihoods.values():
         for k in constant:
             del t[k]

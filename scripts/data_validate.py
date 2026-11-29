@@ -91,6 +91,15 @@ def validate() -> list[str]:
             if not 0 < p < 1:
                 bad(f"likelihoods {did}.{k} = {p}, must be in (0, 1)")
 
+    for e in evidences:
+        if e["type"] != "categorical":
+            continue
+        for did, table in likelihoods.items():
+            row = [table.get(f"{e['id']}={o['value']}") for o in e["options"]]
+            if None in row or abs(sum(row) - 1) > 0.001:
+                bad(f"likelihoods {did}.{e['id']}: categorical row must be complete and sum to 1")
+                break
+
     rf_ids = set()
     for r in red_flags:
         rf_ids.add(r.get("id"))
