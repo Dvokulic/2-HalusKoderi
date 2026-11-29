@@ -50,25 +50,40 @@ record the actual video/rehearse the pitch.
 ## Judging criteria → what we show
 | Criterion | What we point at |
 |---|---|
-| Accuracy (35%) | ✅ `python -m eval.run` on all 2 000 unseen DDXPlus test patients: top-1 94.5%, top-3 99.1% (see Numbers below). |
+| Accuracy (35%) | ✅ 2 000 held-out DDXPlus test patients: top-1 96.6%, top-3 99.0%, rare (<1 %) 96.2%, plain LLM 70.5%; noisy patients 74% / 91% (see Numbers). |
 | Bias & hypotheses (25%) | ✅ live differential recomputes on every answer; rare diseases are always in the posterior, never added as an afterthought; the patient's own guess never anchors the model (it isn't even an input). |
 | Explainability (20%) | ✅ "Why?" per evidence (log-likelihood contribution vs. the population average) on every disease shown, plus `source_url`; doctor report shows the same breakdown. |
 | Prototype (20%) | ✅ accounts, history, check-back, share-by-code, doctor findings loop all implemented (`app/`, `web/patient/`, `web/doctor/`). |
 
 ## Numbers
-`python -m eval.run --n 2000` on **all 2 000 unseen DDXPlus test patients** (real data, `main` at 03:00):
-- Top-1 / top-3 accuracy: **94.5% / 99.1%**
-- Average questions to a confident triage: **6.5**
-- Rare-disease recall (true rare diagnosis still surfaced): **99.6%**
-- vs. plain-LLM baseline (same disease list, no math, no red flags), measured on the first 200 patients:
-  **70.5%** top-1 - our algorithm on the same 200 patients: **93.0%** (+22.5 points), while also catching
-  red flags the baseline never checks
+**Methodology.** We evaluate on patients drawn from DDXPlus's official held-out **test** split (synthetic patients);
+our model is built only from the training split. Only 1.5 % of test profiles coincide with a training profile by
+chance – the same rate at which training profiles repeat among themselves – and our model is a set of marginal
+P(symptom | disease) tables, so it cannot memorise patients. A simulated patient answers the engine's questions from its
+recorded DDXPlus symptoms; the true diagnosis is only used for the final comparison. Details: `ziadosti/0311-*`.
+
+`python -m eval.run --n 2000` on **2 000 test patients** (`main` at 06:10, `eval/results/0611.json`):
+- Top-1 / top-3 accuracy: **96.6% / 99.0%** (on 1 000 further unseen test patients: 95.4% / 99.2%)
+- Rare diseases (prior < 1 %, n=53): **96.2%** top-1 · the 10 rarest diseases present (n=172): **90.1%** top-1 / **97.1%** top-3
+- Calibration: expected calibration error **0.05**; when the engine says >= 90 % it is right **99.9 %** of the time (n=1 497)
+- Average questions: **10.7** (includes a safety sweep that asks plausible red-flag questions before stopping)
+- Red flags: of test patients whose symptoms satisfy a red-flag rule, the interview fires it for **93 %** (was 29 %
+  before the safety sweep, `eval/NOISY_RARE.md`)
+- vs. plain-LLM baseline (same disease list, no math, no red flags), first 200 patients: **70.5%** top-1 vs. our **96.5%**
+- In line with the DDXPlus paper's own pathology-trained agents (AARLC 99.2 % / BASD 97.2 % top-1, Table 3); the
+  stricter differential metric DDF1 is ~33 % for us vs. 31.3 % for AARLC trained the same way.
+
+**Honest limits (noisy patients, `eval/NOISY_RARE.md`).** These numbers assume perfectly answered questions on clean
+synthetic data. On 100 rare-disease patients who answer imprecisely (15 % "don't know", 10 % wrong yes/no, shifted
+scales, a partial opening message): top-1 **74 %**, top-3 **91 %**, red flag still fired for **82 %** – and without the
+opening "what brings you here?" message top-1 drops to 51 %, which is why the app starts with free text.
 
 Found-and-fixed story (good pitch material), always on the same first 200 patients:
 - a red-flag follow-up rule was mis-triggering on every patient (ziadosti/0055): **17 questions**, top-1 **79%**
 - after that fix: **6.7 questions**, top-1 **82.5%**
-- after fixing question choice for 100-option questions ("where is the pain?") and normalising the
-  categorical probability tables: **6.6 questions**, top-1 **93.0%** (all 2 000: 94.5%)
+- after fixing question choice for 100-option questions ("where is the pain?"), normalising the categorical tables and
+  a softer 5 % probability floor (one answer can no longer decide alone): top-1 **96 %**
+- a noisy-patient test then showed red flags were rarely asked → safety sweep: red flags fired 29 % → 93 %, accuracy kept
 
 ## Tech stack
 Python 3.11, FastAPI, SQLite (stdlib `sqlite3`), plain HTML/CSS/JS (no build step), LLM via an
