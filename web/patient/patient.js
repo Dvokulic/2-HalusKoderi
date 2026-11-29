@@ -145,8 +145,8 @@ function renderDoctorQuestion(text, idea = false) {
   </p>`;
 }
 
-function enterPatientFlow() {
-  patientDetails = user.patient_profile ?? null;
+function enterPatientFlow(details = user.patient_profile ?? null) {
+  patientDetails = details;
   profileSetupPending = patientDetails === null;
   detailsBack = "symptoms";
   view = profileSetupPending ? "details" : "symptoms";
@@ -528,7 +528,11 @@ app.addEventListener("submit", (event) => {
           user = null;
           throw Object.assign(new Error("Patient account required"), { status: 403 });
         }
-        enterPatientFlow();
+        if (registering && user.patient_profile == null) {
+          // Older registration responses may omit details the patient already submitted.
+          await savePatientDetails(details).catch(() => {});
+        }
+        enterPatientFlow(user.patient_profile ?? details);
         break;
       }
       case "patient-details": {
@@ -537,9 +541,10 @@ app.addEventListener("submit", (event) => {
         break;
       }
       case "new-case": {
-        const payload = JSON.stringify({ description });
+        const opening = user.patient_profile == null ? { ...patientDetails, description } : { description };
+        const payload = JSON.stringify(opening);
         if (openingRequest?.payload !== payload) openingRequest = { payload, id: crypto.randomUUID() };
-        interview = await request("/api/sessions", "POST", { description, request_id: openingRequest.id });
+        interview = await request("/api/sessions", "POST", { ...opening, request_id: openingRequest.id });
         sharedCase = null;
         await showInterview();
         openingRequest = null;
