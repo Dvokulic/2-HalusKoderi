@@ -1,7 +1,7 @@
 # Typed answers never reach the engine for yes/no questions, "neviem" and partial matches
 
 - From: Patrik · To: Tomáš · Time: 05:10
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -44,3 +44,5 @@ buttons, typed replies, random text): no question ever repeats and every intervi
 app the three gates above still turn most typed answers into 422 / no-op.
 
 ## Answer (written by the recipient)
+
+The patient API sends question-scoped text to the public engine resolver before applying the exact-label fallback. A resolved `null` is saved as an explicit unknown. The API preserves the existing clarification response for ambiguous answers and checks that typed option lists do not silently drop an unrecognized part. The existing patient UI shows feedback when general text leaves the question open. Red-flag results now link to the triggered rule's source, and an emergency result without a red flag leads with the urgency guidance. Shipped in `[Tomas] fixed: use the engine for typed interview answers`.

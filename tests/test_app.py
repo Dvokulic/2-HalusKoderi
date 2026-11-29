@@ -287,6 +287,7 @@ def test_opening_description_seeds_questions_once_and_bypasses_them_when_urgent(
         assert case["question"] is None and case["progress"]["done"]
         result = patient.get(f"/api/sessions/{case['session_id']}/result?lang=en").json()
         assert result["triage"] == "112" and result["red_flag"]
+        assert result["red_flag_source_url"] == model_data.load_model().red_flags[0]["source_url"]
 
 
 def test_core_interview_skips_full_results_and_stops_on_any_triggered_rule(tmp_path, monkeypatch):
@@ -402,6 +403,56 @@ def test_typed_options_use_slovak_aliases_and_the_core_resolver(tmp_path, monkey
         assert patient.get("/api/history").json()[0]["timeline"][0]["value"] == ["neck"]
 
 
+def test_engine_resolves_typed_binary_scales_and_inflected_locations(tmp_path, monkeypatch):
+    model = model_data.load_model()
+    questions = {30: "E_91", 31: "E_56", 32: "E_57"}
+    monkeypatch.setattr(core, "_get_llm", lambda: SimpleNamespace(mock=True))
+
+    def next_question(state):
+        evidence_id = questions[state["profile"]["age"]]
+        if evidence_id in state["answers"]:
+            return None
+        evidence = model.evidences_by_id[evidence_id]
+        lang = state["lang"]
+        return {"id": evidence_id, "type": evidence["type"], "text": evidence[f"question_{lang}"],
+                "options": [{"value": option["value"], "label": option[f"label_{lang}"]}
+                            for option in evidence["options"]]}
+
+    monkeypatch.setattr(core, "next_question", next_question)
+    with TestClient(create_app(tmp_path / "demo.db")) as patient, TestClient(create_app(tmp_path / "demo.db")) as doctor:
+        register(patient)
+        register(doctor, "doctor@example.test", role="doctor")
+        knee = next(option["value"] for option in model.evidences_by_id["E_57"]["options"]
+                    if option["label_en"] == "knee(R)")
+        examples = [
+            (30, "sk", "áno", True, True), (30, "en", "not really", False, True),
+            (30, "sk", "neviem", None, True), (30, "en", "I don't know", None, False),
+            (31, "sk", "asi 7", "7", True), (31, "en", "seven out of 10", "7", True),
+            (32, "sk", "v pravom kolene", [knee], True), (32, "sk", "nie", ["V_123"], True),
+        ]
+        for age, lang, text, value, scoped in examples:
+            created = patient.post(f"/api/sessions?lang={lang}", json={"age": age, "description": "Synthetic opening"})
+            assert created.status_code == 201, created.text
+            case = created.json()
+            evidence_id = case["question"]["id"]
+            path = f"/api/sessions/{case['session_id']}"
+            payload = {"text": text, "evidence_id": evidence_id} if scoped else {"text": text}
+            response = patient.post(path + f"/answer?lang={lang}", json=payload)
+            assert response.status_code == 200, (text, response.text)
+            assert response.json()["progress"]["done"]
+            code = patient.post(path + "/share").json()["code"]
+            report = doctor.get(f"/api/doctor/case/{code}").json()
+            assert report["answers"][evidence_id] == value
+            if scoped:
+                assert report["timeline"][-1]["value"] == value
+
+        case = patient.post("/api/sessions", json={"age": 31}).json()
+        path = f"/api/sessions/{case['session_id']}/answer"
+        response = patient.post(path, json={"evidence_id": "E_56", "text": "6 alebo 7"})
+        assert response.status_code == 422 and response.json()["detail"] == "answer_needs_clarification"
+        assert patient.get("/api/history").json()[0]["question"]["id"] == "E_56"
+
+
 def test_urgent_result_metadata_is_visible_only_in_clinician_response(tmp_path, monkeypatch):
     original_result = mock.result
 
@@ -466,6 +517,8 @@ def test_patient_responses_only_expose_sourced_non_drug_self_care(tmp_path, monk
 
     def result_with_treatment(state):
         result = original(state)
+        if state["profile"].get("age") == 42:
+            result["triage"] = "emergency"
         result["top"][0]["treatment_references"] = [drug]
         return {**result, "advice": [drug], "summary": drug, "treatment_summary": drug,
                 "treatment_references": [{"medicine": drug}],
@@ -489,6 +542,12 @@ def test_patient_responses_only_expose_sourced_non_drug_self_care(tmp_path, monk
         assert drug not in patient.get("/api/history").text
         assert patient.get(report_path).status_code == 403
         assert doctor.get(report_path).json()["treatment_references"] == [{"medicine": drug}]
+
+        emergency_case = patient.post("/api/sessions", json={"age": 42}).json()
+        emergency = patient.get(f"/api/sessions/{emergency_case['session_id']}/result").json()
+        assert emergency["summary"].startswith("Go to the emergency department now.")
+        assert emergency["top"] and emergency["checkback_days"] is None
+        assert emergency["self_care"] == [] and drug not in emergency["summary"]
 
         for evidence, value in (("fever", False), ("cough", False), ("chest_pain", True), ("onset", "sudden")):
             assert patient.post(path + "/answer", json={"evidence_id": evidence, "value": value}).status_code == 200

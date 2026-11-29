@@ -33,7 +33,7 @@ Role = Literal["patient", "doctor"]
 LanguageOverride = Annotated[Language | None, Query()]
 SHARE_SECONDS = 24 * 60 * 60
 PATIENT_RESULT_FIELDS = (
-    "triage", "red_flag", "mock", "confidence", "confidence_level", "no_confident_match",
+    "triage", "red_flag", "red_flag_source_url", "mock", "confidence", "confidence_level", "no_confident_match",
     "likely_nothing_serious", "missing", "checkback_days", "source_url",
 )
 PATIENT_DIAGNOSIS_FIELDS = ("id", "name", "probability", "match", "source_url", "source", "rule_out_by")
@@ -117,7 +117,10 @@ def slovak_option_aliases():
         return {}
 
 
-def match_option_labels(engine, state, question, alternate, text):
+OPTION_SEPARATOR = re.compile(r"[,;]|\s+(?:and|a)\s+", flags=re.IGNORECASE)
+
+
+def match_option_labels(question, alternate, text):
     labels = {}
     aliases = slovak_option_aliases()
     for option in question["options"] + alternate:
@@ -133,26 +136,10 @@ def match_option_labels(engine, state, question, alternate, text):
             labels.setdefault(f"{direction} {label}", set()).add(option["value"])
 
     def match(part):
-        key = option_key(part)
-        if key in labels:
-            return next(iter(labels[key])) if len(labels[key]) == 1 else None
-        resolver = getattr(engine, "answer_active_question_text", None)
-        uncertain = {"no", "not", "without", "neither", "nor", "or", "maybe", "unsure",
-                     "nie", "nemam", "bez", "ani", "alebo", "mozno", "neviem"}
-        if resolver is None or uncertain.intersection(key.split()):
-            return None
-        # The engine fallback matches substrings. Require whole labels and resolve each part independently.
-        candidates = {value for label, values in labels.items() if f" {label} " in f" {key} " for value in values}
-        if not candidates:
-            return None
-        resolution = resolver(state, part)
-        if not resolution["resolved"]:
-            return None
-        value = resolution["state"]["answers"].get(question["id"])
-        mapped = value if isinstance(value, list) else [value]
-        return mapped[0] if len(mapped) == 1 and mapped[0] in candidates else None
+        candidates = labels.get(option_key(part), set())
+        return next(iter(candidates)) if len(candidates) == 1 else None
 
-    parts = re.split(r"[,;]|\s+(?:and|a)\s+", text, flags=re.IGNORECASE)
+    parts = OPTION_SEPARATOR.split(text)
     if option_key(text) in labels or len(parts) == 1:
         exact = match(text)
         return [exact] if exact is not None and question["type"] == "multi" else exact
@@ -160,6 +147,44 @@ def match_option_labels(engine, state, question, alternate, text):
         return None
     values = [match(part) for part in parts]
     return list(dict.fromkeys(values)) if None not in values else None
+
+
+def alternate_question_options(engine, state, question_id):
+    other_language = "sk" if state["lang"] == "en" else "en"
+    alternate = engine.next_question({**state, "lang": other_language})
+    return alternate["options"] if alternate and alternate["id"] == question_id else []
+
+
+def typed_answer_state(engine, state, question, text):
+    resolve = getattr(engine, "answer_active_question_text", None)
+    if resolve is not None:
+        resolution = resolve(state, text)
+        if resolution["resolved"]:
+            resolved = resolution["state"]
+            value = resolved["answers"][question["id"]]
+            validate_evidence_value(question, value)
+            if isinstance(value, list):
+                # Reject a partial list and literal labels matched only inside a larger word.
+                alternate = alternate_question_options(engine, state, question["id"])
+                key = option_key(text)
+                parts = OPTION_SEPARATOR.split(text)
+                exact_label = any(option_key(option["label"]) == key for option in question["options"] + alternate)
+                if len(parts) > 1 and not exact_label and not all(resolve(state, part)["resolved"] for part in parts):
+                    raise HTTPException(422, "answer_needs_clarification")
+                english = question["options"] if state["lang"] == "en" else alternate
+                for option in english:
+                    label = option_key(option["label"])
+                    if option["value"] in value and label and label in key and f" {label} " not in f" {key} ":
+                        raise HTTPException(422, "answer_needs_clarification")
+            return resolved, value
+
+    if question["type"] in ("categorical", "multi"):
+        labels = alternate_question_options(engine, state, question["id"])
+        value = match_option_labels(question, labels, text)
+        if value is not None:
+            validate_evidence_value(question, value)
+            return engine.answer(state, question["id"], value), value
+    raise HTTPException(422, "answer_needs_clarification")
 
 
 def public_user(user):
@@ -227,12 +252,17 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             return {**result, "top": [], "rare_watch": [], "missing": [], "refine_by": [],
                     "confidence": None, "confidence_level": None, "no_confident_match": None,
                     "likely_nothing_serious": False, "checkback_days": None, "advice": [], "self_care": [],
-                    "summary": result["red_flag"]}
+                    "summary": result["red_flag"] or ("Volajte 112." if state["lang"] == "sk" else "Call 112.")}
         top = [patient_diagnosis(entry) for entry in calculated.get("top", [])]
         name = top[0]["name"] if top else ""
         lead = "Najpravdepodobnejšia možnosť" if state["lang"] == "sk" else "Most likely possibility"
+        summary = f"{lead}: {name}." if name else ""
+        if result["triage"] == "emergency":
+            guidance = "Choďte hneď na pohotovosť." if state["lang"] == "sk" else "Go to the emergency department now."
+            summary = f"{guidance} {summary}".strip()
+            result["checkback_days"] = None
         self_care = sourced_self_care(calculated.get("self_care") or []) if result["triage"] in ("home", "doctor") else []
-        return {**result, "top": top, "summary": f"{lead}: {name}." if name else "", "advice": [],
+        return {**result, "top": top, "summary": summary, "advice": [],
                 "rare_watch": [patient_diagnosis(entry) for entry in calculated.get("rare_watch", [])],
                 "refine_by": [selected_fields(item, ("id", "question", "expected_gain"))
                               for item in calculated.get("refine_by", [])],
@@ -415,17 +445,11 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
                 if payload["evidence_id"] != question["id"]:
                     raise HTTPException(409, "This question is no longer active")
                 if "text" in payload:
-                    if question["type"] not in ("categorical", "multi"):
-                        raise HTTPException(422, "answer_needs_clarification")
-                    alternate = engine.next_question({**state, "lang": "sk" if state["lang"] == "en" else "en"})
-                    labels = alternate["options"] if alternate and alternate["id"] == question["id"] else []
-                    value = match_option_labels(engine, state, question, labels, payload["text"])
-                    if value is None:
-                        raise HTTPException(422, "answer_needs_clarification")
-                    payload["value"] = value
-                value = payload["value"]
-                validate_evidence_value(question, value)
-                state = engine.answer(state, question["id"], value)
+                    state, payload["value"] = typed_answer_state(engine, state, question, payload["text"])
+                else:
+                    value = payload["value"]
+                    validate_evidence_value(question, value)
+                    state = engine.answer(state, question["id"], value)
             save_update(db, row, state, "answer", {**payload, "question": question})
         return interview_status(state)
 

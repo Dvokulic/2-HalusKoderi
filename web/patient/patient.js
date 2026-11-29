@@ -347,7 +347,8 @@ function renderResult() {
     ${result.mock ? `<p class="muted">${escape(t("mock"))}</p>` : ""}
     <section class="question ${urgent ? "urgent" : ""}" ${urgent ? 'role="status"' : ""}>
       <h2>${escape(t("nextStep"))}</h2><strong>${escape(t(`triage_${result.triage}`))}</strong>
-      ${result.red_flag || result.summary ? `<p>${escape(result.red_flag ?? result.summary)}</p>` : ""}${sourceLink(result.source_url ?? top?.source_url)}
+      ${result.red_flag || result.summary ? `<p>${escape(result.red_flag ?? result.summary)}</p>` : ""}
+      ${sourceLink(result.red_flag_source_url ?? result.source_url ?? top?.source_url)}
     </section>
     ${stopped ? "" : renderUncertainty()}
     ${!stopped && top ? `<section><h2>${escape(t("likely"))}</h2>${disease(top)}</section>` : ""}
