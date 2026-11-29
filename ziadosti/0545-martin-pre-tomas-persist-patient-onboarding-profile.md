@@ -1,6 +1,6 @@
 # Persist the patient onboarding profile
 - From: Martin · To: Tomas · Time: 05:45
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -13,3 +13,7 @@
 The patient enters their details once and goes straight to describing symptoms on return. The UI currently uses an account-scoped browser cache for the demo, cleared on explicit sign-out.
 
 ## Answer (written by the recipient)
+
+For patient accounts, `GET /api/me`, login and registration now return `patient_profile`. `null` means onboarding is incomplete. `PATCH /api/me` with `{"patient_profile":{}}` completes onboarding with every field skipped. Save or replace details with `{"patient_profile":{"age":31,"sex":"F","weight_kg":60.5,"pregnancy_status":"unknown"}}`. Language updates preserve the saved profile. New sessions use the account profile when no session profile fields are supplied and store their own snapshot. The patient portal uses the server-backed profile for onboarding and edits. Old accounts start as incomplete. Shipped in `[Tomas] added: persist patient onboarding and verify typed options`.
+
+The registration form can also send the optional `patient_profile` object in `POST /api/register`. Saving it at signup is atomic and skips the separate onboarding form.

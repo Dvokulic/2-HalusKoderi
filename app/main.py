@@ -44,16 +44,6 @@ class Credentials(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
-class Registration(Credentials):
-    password: str = Field(min_length=8, max_length=128)
-    role: Role = "patient"
-    lang: Language = "sk"
-
-
-class ProfileLanguage(BaseModel):
-    lang: Language
-
-
 class PatientProfile(BaseModel):
     age: int | None = Field(default=None, ge=0, le=120)
     sex: Literal["F", "M"] | None = None
@@ -67,6 +57,18 @@ class PatientProfile(BaseModel):
             detail = "Age must be a finite number" if info.field_name == "age" else "Weight must be a positive finite number"
             raise HTTPException(422, detail)
         return value
+
+
+class Registration(Credentials):
+    password: str = Field(min_length=8, max_length=128)
+    role: Role = "patient"
+    lang: Language = "sk"
+    patient_profile: PatientProfile | None = None
+
+
+class AccountUpdate(BaseModel):
+    lang: Language | None = None
+    patient_profile: PatientProfile | None = None
 
 
 class SessionStart(PatientProfile):
@@ -169,7 +171,8 @@ def typed_answer_state(engine, state, question, text):
                 key = option_key(text)
                 parts = OPTION_SEPARATOR.split(text)
                 exact_label = any(option_key(option["label"]) == key for option in question["options"] + alternate)
-                if len(parts) > 1 and not exact_label and not all(resolve(state, part)["resolved"] for part in parts):
+                incomplete_list = len(parts) > len(set(value)) and not exact_label
+                if incomplete_list and not all(resolve(state, part)["resolved"] for part in parts):
                     raise HTTPException(422, "answer_needs_clarification")
                 english = question["options"] if state["lang"] == "en" else alternate
                 for option in english:
@@ -188,7 +191,11 @@ def typed_answer_state(engine, state, question, text):
 
 
 def public_user(user):
-    return {key: user[key] for key in ("email", "role", "lang")}
+    profile = {key: user[key] for key in ("email", "role", "lang")}
+    if user["role"] == "patient":
+        stored = user["patient_profile"]
+        profile["patient_profile"] = json.loads(stored) if stored is not None else None
+    return profile
 
 
 def localized_state(row, language: Language | None):
@@ -361,15 +368,21 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         if not local or not separator or not domain or "@" in domain or any(c.isspace() for c in email):
             raise HTTPException(422, "Enter a valid email")
         language = lang or body.lang
+        profile = None
+        if body.patient_profile is not None:
+            if body.role != "patient":
+                raise HTTPException(403, "Only patient accounts have a patient profile")
+            profile = body.patient_profile.model_dump_json(exclude_none=True)
         password = hash_password(body.password)
         with storage.connection() as db:
             try:
-                cursor = db.execute("INSERT INTO users (email, password_hash, role, lang) VALUES (?, ?, ?, ?)",
-                                    (email, password, body.role, language))
+                cursor = db.execute("INSERT INTO users (email, password_hash, role, lang, patient_profile) VALUES (?, ?, ?, ?, ?)",
+                                    (email, password, body.role, language, profile))
             except sqlite3.IntegrityError as exc:
                 raise HTTPException(409, "Email is already registered") from exc
             start_login(db, request, response, cursor.lastrowid)
-        return {"email": email, "role": body.role, "lang": language}
+            user = db.execute("SELECT * FROM users WHERE id = ?", (cursor.lastrowid,)).fetchone()
+        return public_user(user)
 
     @app.post("/api/login")
     def login(body: Credentials, request: Request, response: Response, lang: LanguageOverride = None):
@@ -394,11 +407,23 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
         return {**public_user(user), "lang": lang or user["lang"]}
 
     @app.patch("/api/me")
-    def change_language(body: ProfileLanguage, user=Depends(current_user), lang: LanguageOverride = None):
-        language = lang or body.lang
+    def update_account(body: AccountUpdate, user=Depends(current_user), lang: LanguageOverride = None):
+        if not body.model_fields_set:
+            raise HTTPException(422, "Provide a language or patient profile")
+        if "lang" in body.model_fields_set and body.lang is None:
+            raise HTTPException(422, "Provide a language")
+        profile = None
+        if "patient_profile" in body.model_fields_set:
+            require_role(user, "patient")
+            if body.patient_profile is None:
+                raise HTTPException(422, "Provide a patient profile object")
+            profile = body.patient_profile.model_dump_json(exclude_none=True)
+        language = (lang or body.lang) if body.lang is not None else None
         with storage.connection() as db:
-            db.execute("UPDATE users SET lang = ? WHERE id = ?", (language, user["id"]))
-        return {**public_user(user), "lang": language}
+            db.execute("UPDATE users SET lang = COALESCE(?, lang), patient_profile = COALESCE(?, patient_profile) WHERE id = ?",
+                       (language, profile, user["id"]))
+            updated = db.execute("SELECT * FROM users WHERE id = ?", (user["id"],)).fetchone()
+        return {**public_user(updated), "lang": lang or updated["lang"]}
 
     @app.post("/api/sessions", status_code=201)
     def start_session(body: SessionStart | None = None, user=Depends(current_user), lang: LanguageOverride = None):
@@ -412,7 +437,11 @@ def create_app(db_path: Path | str | None = None, *, engine=core_engine) -> Fast
             if existing:
                 return {"session_id": case_id, **interview_status(localized_state(existing, lang))}
 
-        profile = body.model_dump(include=set(PatientProfile.model_fields), exclude_none=True)
+        profile_fields = set(PatientProfile.model_fields)
+        if body.model_fields_set & profile_fields:
+            profile = body.model_dump(include=profile_fields, exclude_none=True)
+        else:
+            profile = public_user(user)["patient_profile"] or {}
         state = engine.new_session(profile, lang or user["lang"])
         if body.description:
             state = engine.free_text(state, body.description)

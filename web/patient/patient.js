@@ -130,20 +130,10 @@ function renderDoctorQuestion(text) {
   </p>`;
 }
 
-function patientDetailsKey() {
-  return `haluskoderi-patient-details:${user.email}`;
-}
-
 function enterPatientFlow() {
-  patientDetails = null;
-  profileSetupPending = false;
+  patientDetails = user.patient_profile ?? null;
+  profileSetupPending = patientDetails === null;
   detailsBack = "symptoms";
-  try {
-    const key = patientDetailsKey();
-    const savedDetails = localStorage.getItem(key);
-    patientDetails = JSON.parse(savedDetails);
-    profileSetupPending = savedDetails === "null";
-  } catch { /* The form still works with browser storage disabled. */ }
   view = profileSetupPending ? "details" : "symptoms";
 }
 
@@ -160,12 +150,10 @@ function readPatientDetails(values) {
   return details;
 }
 
-function savePatientDetails(details) {
-  patientDetails = details;
+async function savePatientDetails(details) {
+  user = await request("/api/me", "PATCH", { patient_profile: details });
+  patientDetails = user.patient_profile;
   profileSetupPending = false;
-  try {
-    localStorage.setItem(patientDetailsKey(), JSON.stringify(details));
-  } catch { /* Keep the completed profile for the current page. */ }
 }
 
 function render() {
@@ -211,7 +199,7 @@ function renderAuth() {
     <form data-form="${registering ? "register" : "auth"}">
       <label>${escape(t("email"))}<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
       <label>${escape(t("password"))}<input type="password" name="password" autocomplete="${registering ? "new-password" : "current-password"}" required maxlength="128"></label>
-      ${registering ? renderProfileFields(true) : ""}
+      ${registering ? renderProfileFields() : ""}
       <div class="actions">
         <button type="submit">${escape(t(registering ? "register" : "signIn"))}</button>
         ${registering ? button("cancel-register", "back", true) : button("show-register", "register", true)}
@@ -219,17 +207,16 @@ function renderAuth() {
     </form>`;
 }
 
-function renderProfileFields(required = false) {
-  const requirement = required ? " required" : "";
+function renderProfileFields() {
   return `<fieldset class="profile-fields">
-        <legend>${escape(t(required ? "patientDetailsTitle" : "profileOptional"))}</legend>
-        <label>${escape(t("age"))}<input name="age" type="number" min="0" max="120" step="1" inputmode="numeric"${requirement}></label>
-        <label>${escape(t("sex"))}<select name="sex"${requirement}>
-          <option value="">${escape(t(required ? "selectSex" : "sexUnspecified"))}</option>
+        <legend>${escape(t("profileOptional"))}</legend>
+        <label>${escape(t("age"))}<input name="age" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
+        <label>${escape(t("sex"))}<select name="sex">
+          <option value="">${escape(t("sexUnspecified"))}</option>
           <option value="F">${escape(t("sexFemale"))}</option>
           <option value="M">${escape(t("sexMale"))}</option>
         </select></label>
-        <label>${escape(t("weightKg"))}<input name="weight_kg" type="number" step="any" inputmode="decimal"${requirement}></label>
+        <label>${escape(t("weightKg"))}<input name="weight_kg" type="number" step="any" inputmode="decimal"></label>
         <div data-pregnancy-field hidden>
           <label>${escape(t("pregnancyStatus"))}<select name="pregnancy_status" disabled>
             <option value="">${escape(t("skipProfileField"))}</option>
@@ -515,25 +502,18 @@ app.addEventListener("submit", (event) => {
           user = null;
           throw Object.assign(new Error("Patient account required"), { status: 403 });
         }
-        if (registering) {
-          savePatientDetails(details);
-          detailsBack = "symptoms";
-          view = "symptoms";
-        } else {
-          enterPatientFlow();
-        }
+        enterPatientFlow();
         break;
       }
       case "patient-details": {
-        savePatientDetails(readPatientDetails(values));
+        await savePatientDetails(readPatientDetails(values));
         view = detailsBack;
         break;
       }
       case "new-case": {
-        const profile = { ...patientDetails, description };
-        const payload = JSON.stringify(profile);
+        const payload = JSON.stringify({ description });
         if (openingRequest?.payload !== payload) openingRequest = { payload, id: crypto.randomUUID() };
-        interview = await request("/api/sessions", "POST", { ...profile, request_id: openingRequest.id });
+        interview = await request("/api/sessions", "POST", { description, request_id: openingRequest.id });
         sharedCase = null;
         await showInterview();
         openingRequest = null;
@@ -633,7 +613,6 @@ function handleAction(event) {
       view = detailsBack;
     } else if (action === "logout") {
       await request("/api/logout", "POST");
-      try { localStorage.removeItem(patientDetailsKey()); } catch { /* Storage may be unavailable. */ }
       user = interview = result = history = sharedCase = null;
       patientDetails = null;
       openingRequest = null;

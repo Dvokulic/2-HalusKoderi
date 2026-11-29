@@ -2,7 +2,7 @@
 
 - From: Patrik · To: Tomas · Time: 06:00
 
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -33,3 +33,5 @@ The user's main complaint tonight ("polovicu vstupov nezoberie") - the free-text
 engine, but the per-question text box still rejects anything that isn't a literal label.
 
 ## Answer (written by the recipient)
+
+The API calls the engine on the whole response first and validates the final values. It skips per-part fallback checks when the engine already resolved all listed values. Regression coverage exercises the reported Slovak phrases, with simulated Perun output for the right-side-of-head case. The first three examples also pass with the local parser. The local parser maps the fourth phrase differently, which is tracked separately. Shipped in `[Tomas] added: persist patient onboarding and verify typed options`.

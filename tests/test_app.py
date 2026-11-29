@@ -91,6 +91,39 @@ def test_optional_weight_and_pregnancy_are_session_data_visible_to_authorized_cl
             assert doctor.get(report_path).json()["profile"] == profile
 
 
+def test_account_onboarding_persists_across_logins_and_preserves_case_snapshots(tmp_path):
+    app = create_app(tmp_path / "demo.db", engine=mock)
+    with TestClient(app) as patient, TestClient(app) as second_device, TestClient(app) as doctor:
+        assert register(patient).json()["patient_profile"] is None
+        assert register(doctor, "doctor@example.test", role="doctor").json().get("patient_profile") is None
+        assert second_device.get("/api/me").status_code == 401
+        assert doctor.patch("/api/me", json={"patient_profile": {}}).status_code == 403
+        assert patient.patch("/api/me", json={"patient_profile": {"weight_kg": -1}}).status_code == 422
+        assert patient.patch("/api/me", json={}).status_code == 422
+        assert patient.patch("/api/me", json={"lang": None}).status_code == 422
+        assert patient.get("/api/me").json()["patient_profile"] is None
+        assert patient.patch("/api/me", json={"patient_profile": {}}).json()["patient_profile"] == {}
+
+        credentials = {"email": "patient@example.test", "password": "fictional-demo-password"}
+        assert second_device.post("/api/login", json=credentials).json()["patient_profile"] == {}
+        profile = {"age": 31, "sex": "F", "weight_kg": 60.5, "pregnancy_status": "unknown"}
+        assert second_device.patch("/api/me", json={"patient_profile": profile}).json()["patient_profile"] == profile
+        assert patient.patch("/api/me?lang=en", json={"lang": "en"}).json()["patient_profile"] == profile
+
+        created = patient.post("/api/sessions", json={"description": "Synthetic opening"}).json()
+        shared = patient.post(f"/api/sessions/{created['session_id']}/share").json()
+        report_path = f"/api/doctor/case/{shared['code']}"
+        assert doctor.get(report_path).json()["profile"] == profile
+        replacement = {"age": 32}
+        assert patient.patch("/api/me", json={"patient_profile": replacement}).json()["lang"] == "en"
+        assert second_device.get("/api/me").json()["patient_profile"] == replacement
+        assert doctor.get(report_path).json()["profile"] == profile
+        registered = patient.post("/api/register", json={
+            **credentials, "email": "new-patient@example.test", "patient_profile": {},
+        })
+        assert registered.status_code == 201 and registered.json()["patient_profile"] == {}
+
+
 def test_patient_history_orders_in_same_second_and_upgrades_old_schema(tmp_path):
     db_path = tmp_path / "demo.db"
     with sqlite3.connect(db_path) as db:
@@ -405,7 +438,7 @@ def test_typed_options_use_slovak_aliases_and_the_core_resolver(tmp_path, monkey
 
 def test_engine_resolves_typed_binary_scales_and_inflected_locations(tmp_path, monkeypatch):
     model = model_data.load_model()
-    questions = {30: "E_91", 31: "E_56", 32: "E_57"}
+    questions = {30: "E_91", 31: "E_56", 32: "E_57", 33: "E_55"}
     monkeypatch.setattr(core, "_get_llm", lambda: SimpleNamespace(mock=True))
 
     def next_question(state):
@@ -430,6 +463,11 @@ def test_engine_resolves_typed_binary_scales_and_inflected_locations(tmp_path, m
             (31, "sk", "asi 7", "7", True), (31, "en", "seven out of 10", "7", True),
             (32, "sk", "v pravom kolene", [knee], True), (32, "sk", "nie", ["V_123"], True),
         ]
+        locations = {option["label_en"]: option["value"] for option in model.evidences_by_id["E_55"]["options"]}
+        examples.extend((33, "sk", text, [locations[label]], True) for text, label in (
+            ("ľavé vajco", "testicle(L)"), ("dole na bruchu", "belly"),
+            ("v krížoch", "lumbar spine"), ("na pravej strane hlavy", "temple(R)"),
+        ))
         for age, lang, text, value, scoped in examples:
             created = patient.post(f"/api/sessions?lang={lang}", json={"age": age, "description": "Synthetic opening"})
             assert created.status_code == 201, created.text
@@ -437,7 +475,14 @@ def test_engine_resolves_typed_binary_scales_and_inflected_locations(tmp_path, m
             evidence_id = case["question"]["id"]
             path = f"/api/sessions/{case['session_id']}"
             payload = {"text": text, "evidence_id": evidence_id} if scoped else {"text": text}
-            response = patient.post(path + f"/answer?lang={lang}", json=payload)
+            with monkeypatch.context() as parser:
+                if text == "na pravej strane hlavy":
+                    def answer_from_perun(_role, _prompt, reply, **_kwargs):
+                        assert reply == text
+                        return {"status": "answered", "value": value}
+
+                    parser.setattr(core, "_get_llm", lambda: SimpleNamespace(mock=False, json=answer_from_perun))
+                response = patient.post(path + f"/answer?lang={lang}", json=payload)
             assert response.status_code == 200, (text, response.text)
             assert response.json()["progress"]["done"]
             code = patient.post(path + "/share").json()["code"]
