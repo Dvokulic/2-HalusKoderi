@@ -21,6 +21,18 @@ class _MockLLM:
     mock = True
 
 
+class _StubLLM:
+    """Not mock - returns a fixed, possibly malformed reply, to test that engine/core.py never
+    trusts raw LLM JSON blindly (it's untrusted input, same principle as any external API)."""
+    mock = False
+
+    def __init__(self, reply):
+        self._reply = reply
+
+    def json(self, *_args, **_kwargs):
+        return self._reply
+
+
 @pytest.fixture(autouse=True)
 def _pin_fallback_model(monkeypatch):
     monkeypatch.setattr(engine, "load_model", lambda: model_data.FALLBACK)
@@ -130,11 +142,50 @@ def test_summary_never_claims_100_percent(monkeypatch):
         ("categorical", [{"value": "sudden"}, {"value": "gradual"}], "unknown", None),
         ("multi", [{"value": "a"}, {"value": "b"}], ["a", "z"], ["a"]),
         ("multi", [{"value": "a"}, {"value": "b"}], "a", ["a"]),
+        ("multi", [{"value": "a"}, {"value": "b"}], 5, None),  # int, not str/list - must not crash
+        ("multi", [{"value": "a"}, {"value": "b"}], {"a": 1}, None),  # dict - must not crash either
     ],
 )
 def test_coerce_value_rejects_untrustworthy_llm_output(etype, options, raw, expected):
     evidence = {"id": "ev", "type": etype, "options": options}
     assert engine._coerce_value(evidence, raw) == expected
+
+
+@pytest.mark.parametrize("malformed_reply", [
+    {"updates": {"fever": True}},       # dict instead of list
+    {"updates": ["fever"]},             # list of strings instead of dicts
+    {"updates": "fever"},               # string instead of list
+    {},                                  # missing key entirely
+])
+def test_free_text_llm_never_crashes_on_a_malformed_reply(monkeypatch, malformed_reply):
+    monkeypatch.setattr(engine, "_get_llm", lambda: _StubLLM(malformed_reply))
+    s = engine.free_text(engine.new_session({}, "en"), "I have a fever")
+    assert s["answers"] == {}  # nothing trustworthy in the reply - safely ignored, no crash
+
+
+@pytest.mark.parametrize("malformed_reply", [
+    {"values": {"jaw": True}},
+    {"values": [1, 2, 3]},
+    {"values": "jaw"},
+    {},
+])
+def test_resolve_question_text_llm_never_crashes_on_a_malformed_reply(monkeypatch, malformed_reply):
+    monkeypatch.setattr(engine, "load_model", _pain_radiation_model)
+    monkeypatch.setattr(engine, "_get_llm", lambda: _StubLLM(malformed_reply))
+    s = engine.new_session({}, "en")
+    r = engine.answer_active_question_text(s, "it hurts in my jaw")
+    assert r["resolved"] is False and r["state"] == s
+
+
+def test_resolve_question_text_fallback_respects_negation(monkeypatch):
+    # negation only looks 3 words back within the same clause (documented in _is_negated,
+    # shared with _match_keywords/Patrik's reference matcher) - "no" must be within that window.
+    monkeypatch.setattr(engine, "load_model", _pain_radiation_model)
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
+    s = engine.new_session({}, "en")
+    r = engine.answer_active_question_text(s, "no back pain, but jaw pain")
+    assert r["resolved"] is True
+    assert r["state"]["answers"]["pain_radiates"] == ["jaw"]  # "back" was negated, must not be ticked
 
 
 def test_child_evidence_is_not_askable_before_its_parent_is_yes(monkeypatch):

@@ -188,12 +188,22 @@ _FREE_TEXT_FALLBACK = {
 }
 
 _CLAUSE_BREAK = re.compile(r"[,.;!?]|\b(?:but|ale|len|iba|only)\b")
+_DEFAULT_NEGATIONS = ["no ", "not ", "don't ", "do not ", "never ", "without ",
+                      "nemám ", "nemam ", "nie ", "bez ", "nikdy ", "ani "]
+
+
+def _is_negated(low_text: str, match_index: int, negs: list) -> bool:
+    """True when a negation word appears among the 3 words before this match, within the same
+    clause (stops at , . ; ! ? or "but"/"ale"/"len"/"iba"/"only") - e.g. "Nemám horúčku, len
+    kašlem" -> cough yes, fever not set."""
+    clause = _CLAUSE_BREAK.split(low_text[:match_index])[-1]
+    before = " ".join(clause.split()[-3:]) + " "
+    return any(before.startswith(n) or f" {n}" in f" {before}" for n in negs)
 
 
 def _match_keywords(text: str, data: dict, evidences_by_id: dict) -> dict:
     """Ported by hand from scripts/data_free_text_keywords.py's match() (Patrik keeps that script
-    and this copy in sync - engine/ doesn't import scripts/). Skips a match preceded by a negation
-    word within the same clause ("Nemám horúčku, len kašlem" -> cough yes, fever not set)."""
+    and this copy in sync - engine/ doesn't import scripts/)."""
     low = text.lower()
     negs = data["_meta"]["negations"]["en"] + data["_meta"]["negations"]["sk"]
     found = {}
@@ -205,11 +215,7 @@ def _match_keywords(text: str, data: dict, evidences_by_id: dict) -> dict:
             continue
         for kw in item["keywords_en"] + item["keywords_sk"]:
             i = low.find(kw)
-            if i < 0:
-                continue
-            clause = _CLAUSE_BREAK.split(low[:i])[-1]
-            before = " ".join(clause.split()[-3:]) + " "
-            if any(before.startswith(n) or f" {n}" in f" {before}" for n in negs):
+            if i < 0 or _is_negated(low, i, negs):
                 continue
             found[eid] = item["value"]
             break
@@ -253,7 +259,7 @@ def _coerce_value(evidence: dict, value):
     if etype == "categorical":
         return value if value in options else None
     # multi
-    values = [value] if isinstance(value, str) else list(value or [])
+    values = [value] if isinstance(value, str) else (value if isinstance(value, list) else [])
     valid = [v for v in values if v in options]
     return valid or None
 
@@ -271,8 +277,11 @@ def _free_text_llm(text: str, model) -> dict:
         reply = _get_llm().json("parser", system, text)
     except RuntimeError:
         return {}
+    updates = reply.get("updates")
     out = {}
-    for item in reply.get("updates", []):
+    for item in updates if isinstance(updates, list) else []:
+        if not isinstance(item, dict):
+            continue
         eid = item.get("evidence_id")
         evidence = model.evidences_by_id.get(eid)
         if evidence is None:
@@ -310,7 +319,8 @@ def _resolve_question_text_fallback(text: str, question: dict) -> list:
             label = option.get(field)
             if label:
                 normalized = _strip_accents(label.lower())
-                if normalized in low:
+                i = low.find(normalized)
+                if i >= 0 and not _is_negated(low, i, _DEFAULT_NEGATIONS):
                     hits.append((option["value"], normalized))
                     break
     labels = [label for _, label in hits]
@@ -329,8 +339,9 @@ def _resolve_question_text_llm(text: str, question: dict) -> list:
         reply = _get_llm().json("parser", system, text)
     except RuntimeError:
         return []
+    values = reply.get("values")
     valid = set(options)
-    return [v for v in reply.get("values", []) if v in valid]
+    return [v for v in values if isinstance(v, str) and v in valid] if isinstance(values, list) else []
 
 
 def answer_active_question_text(state: dict, text: str) -> dict:

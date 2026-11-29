@@ -97,8 +97,21 @@ def expected_info_gain(base_posterior: dict, base_log_scores: dict, diseases: li
     elif etype == "categorical":
         values = [o["value"] for o in evidence.get("options", [])] or [None]
     else:
+        # "all options selected" / "none selected" as the only two branches breaks down once an
+        # evidence has more than a handful of options: P(all simultaneously) and P(none at all)
+        # both underflow to ~0 for every disease (real DDXPlus evidences like "where is the pain",
+        # E_55/E_57/E_133/E_152, have 100+ location options), silently returning base_entropy
+        # itself - "this one question tells us everything", backwards. Approximate instead via
+        # each option's own independent binary info gain (evidence_prob's multi branch already
+        # treats options as independent) and take the best - a lower bound, not combinatorial.
         all_opts = [o["value"] for o in evidence.get("options", [])]
-        values = [all_opts, []]
+        if not all_opts:
+            return 0.0
+        return max(
+            expected_info_gain(base_posterior, base_log_scores, diseases, likelihoods,
+                                {"id": f"{evidence['id']}={opt}", "type": "binary"})
+            for opt in all_opts
+        )
 
     expected_entropy = 0.0
     for value in values:

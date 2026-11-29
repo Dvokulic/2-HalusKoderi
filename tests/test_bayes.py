@@ -95,3 +95,22 @@ def test_why_contribution_sign_matches_direction_of_evidence():
     why_b = bayes.why_contributions("b", {"e": True}, DISEASES, EVIDENCES_BY_ID, LIKELIHOODS)
     assert why_a[0]["evidence"] == "e" and why_a[0]["effect"] > 0  # e=True points towards "a"
     assert why_b[0]["effect"] < 0  # and away from "b"
+
+
+def test_multi_evidence_with_many_options_does_not_get_a_nonsensical_perfect_gain():
+    # "all options selected" / "none selected" (the only 2 branches before this fix) both
+    # underflow to ~0 probability once there are enough options, silently returning base_entropy
+    # itself - "this single question resolves everything". Reproduces the real DDXPlus shape
+    # (E_57 "where does the pain radiate", 165 location options).
+    many_opts = [{"value": f"loc{i}"} for i in range(165)]
+    wide = {"id": "where", "type": "multi", "options": many_opts}
+    likelihoods = {
+        "a": {**LIKELIHOODS["a"], **{f"where=loc{i}": 0.3 for i in range(165)}},
+        "b": {**LIKELIHOODS["b"], **{f"where=loc{i}": 0.3 for i in range(165)}},
+    }
+    evidences = dict(EVIDENCES_BY_ID, where=wide)
+    base_post = bayes.posterior({}, DISEASES, evidences, likelihoods)
+    base_scores = bayes.log_scores({}, DISEASES, evidences, likelihoods)
+    base_entropy = bayes.entropy(base_post)
+    gain = bayes.expected_info_gain(base_post, base_scores, DISEASES, likelihoods, wide)
+    assert 0 <= gain < base_entropy - 0.01  # must NOT equal base_entropy (the old bug)
