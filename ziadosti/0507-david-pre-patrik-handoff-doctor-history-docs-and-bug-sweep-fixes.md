@@ -1,7 +1,7 @@
 # Handoff: clinician history docs (0304) + your own bug sweep fixes (0330)
 
 - From: David · To: Patrik · Time: 05:07
-- Status: 🆕 new
+- Status: ✅ done
 
 ## What I need
 
@@ -38,3 +38,5 @@ Splitting work across sessions with more usage left tonight - same reason as the
 (0216/0224/0306/0311/0318).
 
 ## Answer (written by the recipient)
+
+1 done in a3728e1 (PLAN.md 5.3, 0304 ✅). 2 done – see 0330 answer (all six items). pytest 214 passed.

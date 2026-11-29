@@ -173,7 +173,9 @@ def test_resolve_question_text_llm_never_crashes_on_a_malformed_reply(monkeypatc
     monkeypatch.setattr(engine, "load_model", _pain_radiation_model)
     monkeypatch.setattr(engine, "_get_llm", lambda: _StubLLM(malformed_reply))
     s = engine.new_session({}, "en")
-    r = engine.answer_active_question_text(s, "it hurts in my jaw")
+    # (ziadosti/0452) the deterministic label match runs first even with an LLM, so use text only the
+    # LLM could resolve - the malformed LLM reply must then be ignored safely.
+    r = engine.answer_active_question_text(s, "it hurts in my mandible")
     assert r["resolved"] is False and r["state"] == s
 
 
@@ -340,7 +342,7 @@ def test_rare_watch_entries_are_tagged_ddxplus_source():
 def test_hpo_entries_merge_into_rare_watch_and_block_likely_nothing_serious(monkeypatch):
     from engine import hpo as hpo_module
 
-    def fake_hpo_rare_watch(answers, lang):
+    def fake_hpo_rare_watch(answers, lang, **_kwargs):
         return [{"id": "ORPHA:1", "name": "Rare One", "probability": 1e-5, "match": 0.9, "why": [],
                  "source_url": "https://orpha.net/1", "rule_out_by": "see a specialist",
                  "source": "hpo", "ai_summary": None}]
@@ -501,6 +503,7 @@ def test_red_flag_followup_does_not_fire_when_the_other_condition_is_contradicte
         source="fallback",
     )
     monkeypatch.setattr(engine, "load_model", lambda: model)
+    monkeypatch.setattr(engine, "MIN_ANSWERS_BEFORE_STOP", 0)  # this test is about red-flag followups, not length
     s = engine.answer(engine.new_session({}, "en"), "chest_pain", False)  # contradicts the rule outright
     assert engine.next_question(s) is None  # confidence stop applies normally - no followup to chase
 
@@ -623,9 +626,13 @@ def test_answer_active_question_text_categorical_ambiguity_is_not_a_guess(monkey
     assert r["resolved"] is False and r["state"] == s
 
 
-def test_answer_active_question_text_does_not_apply_to_binary_questions(monkeypatch):
+def test_answer_active_question_text_resolves_short_yes_no_replies_to_binary_questions(monkeypatch):
+    # ziadosti/0452: typed "yes definitely" must answer a yes/no question, not dead-end in "clarify".
+    monkeypatch.setattr(engine, "_get_llm", lambda: _MockLLM())
     s = engine.new_session({}, "en")  # fallback model's first question ("fever") is binary
     r = engine.answer_active_question_text(s, "yes definitely")
+    assert r["resolved"] is True and r["state"]["answers"]["fever"] is True
+    r = engine.answer_active_question_text(s, "I had a sandwich for lunch")
     assert r["resolved"] is False and r["state"] == s
 
 

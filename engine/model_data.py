@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "model"
@@ -119,11 +119,11 @@ class ModelData:
     red_flags: list
     source: str  # "data" (Patrik's files) or "fallback" (tiny hand-made model)
 
-    @property
+    @cached_property
     def evidences_by_id(self) -> dict:
         return {e["id"]: e for e in self.evidences}
 
-    @property
+    @cached_property
     def diseases_by_id(self) -> dict:
         return {d["id"]: d for d in self.diseases}
 

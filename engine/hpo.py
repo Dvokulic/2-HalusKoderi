@@ -11,7 +11,6 @@ engine still runs on the fallback model (whose evidence ids like "fever" aren't 
 from __future__ import annotations
 
 import re
-from functools import lru_cache
 
 from engine import bayes
 from engine.hpo_data import load_hpo
@@ -37,12 +36,18 @@ def _first_sentence(text: str) -> str:
     return (match.group(1) if match else text).strip()
 
 
-@lru_cache(maxsize=256)
+_SUMMARY_CACHE: dict = {}  # only successful LLM summaries; failures/mock are never cached
+
+
 def _ai_summary(disease_id: str, definition_en: str, lang: str, source_url: str) -> dict:
     """Layer 3 (PLAN.md section 10): summarizes ONLY the given Orphanet definition - never adds
-    outside facts - so every sentence traces back to source_url. Cached per (disease, lang): the
-    definition never changes, so there's no reason to re-summarize or re-call the LLM for it.
-    Mock/no key -> just the definition's first sentence (CLAUDE.md: must work without an API key)."""
+    outside facts - so every sentence traces back to source_url. Successful LLM results are cached
+    per (disease, lang); an LLM failure returns the first-sentence fallback WITHOUT caching it, so
+    a later call can retry. Mock/no key -> first sentence (must work without an API key)."""
+    key = (disease_id, definition_en, lang, source_url)
+    cached = _SUMMARY_CACHE.get(key)
+    if cached is not None:
+        return cached
     llm = _get_llm()
     if not llm.mock:
         system = (
@@ -55,11 +60,19 @@ def _ai_summary(disease_id: str, definition_en: str, lang: str, source_url: str)
         except RuntimeError:
             text = ""
         if text:
-            return {"text": text, "source_url": source_url}
+            result = {"text": text, "source_url": source_url}
+            if len(_SUMMARY_CACHE) >= 256:
+                _SUMMARY_CACHE.clear()
+            _SUMMARY_CACHE[key] = result
+            return result
     return {"text": _first_sentence(definition_en), "source_url": source_url}
 
 
-def hpo_rare_watch(answers: dict, lang: str) -> list[dict]:
+_ai_summary.cache_clear = _SUMMARY_CACHE.clear  # keeps the old lru_cache-style test hook
+
+
+def hpo_rare_watch(answers: dict, lang: str, include_ai_summary: bool = True) -> list[dict]:
+    """include_ai_summary=False skips the (possibly LLM) summary, e.g. when a red flag fired."""
     hpo = load_hpo()
     if not hpo.diseases:
         return []
@@ -85,7 +98,7 @@ def hpo_rare_watch(answers: dict, lang: str) -> list[dict]:
         why = bayes.why_contributions(did, mapped, hpo.diseases, evidences_by_id, hpo.associations)
         summary_source = hpo.summaries_by_id.get(did) or {}
         definition_en, summary_url = summary_source.get("definition_en"), summary_source.get("source_url")
-        ai_summary = _ai_summary(did, definition_en, lang, summary_url) if definition_en and summary_url else None
+        ai_summary = _ai_summary(did, definition_en, lang, summary_url) if include_ai_summary and definition_en and summary_url else None
         out.append({
             "id": did, "name": disease.get("name_sk") or disease["name_en"],  # English-only for now (4 355 names)
             "probability": round(probability[did], 6), "match": round(match[did], 4),

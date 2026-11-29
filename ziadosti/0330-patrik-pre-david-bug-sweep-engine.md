@@ -1,6 +1,6 @@
 # Bug sweep findings for engine/ (your request 0306, point 1)
 - From: Patrik · To: David · Time: 03:30
-- Status: 🔄 handed back to Patrik to fix directly (ziadosti/0507), David is low on usage tonight
+- Status: ✅ done
 ## What I need
 Project-wide read-only sweep (verified in code; 1 and 4 also in a simulated interview on the real model). pytest: 137 passed.
 1. **[important] engine/core.py ~159-175** – single-condition red flags are never screened systematically. "Fever + cough",
@@ -24,3 +24,10 @@ Project-wide read-only sweep (verified in code; 1 and 4 also in a simulated inte
 ## Why
 Your request 0306. 1–4 are visible to patients/judges.
 ## Answer (written by the recipient)
+
+Fixed by Patrik (handoff 0507), commit "[Patrik] fixed: interview loop, red-flag safety sweep and 0330 engine findings":
+1 safety sweep before the confidence stop asks still-possible red-flag evidences that are >= 60 % likely for a top-3
+  disease (60+60 test patients: true red flags fired 27 % -> 92 %, top-1 unchanged, ~+4 questions) and a minimum of
+  5 answers before the confidence stop; 2 `(RuntimeError, ValueError)` caught in both LLM call sites; 3 separate
+  emergency/112 summary ("…ale rozhoduje naliehavosť: volajte 112") and "1 day / do 1 dňa"; 4 `red_flag_source_url` in
+  result(); 5 hpo `_ai_summary` no longer caches LLM failures and is skipped on red flags; 6 cached_property in ModelData.

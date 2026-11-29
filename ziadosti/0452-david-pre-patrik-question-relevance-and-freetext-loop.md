@@ -1,7 +1,7 @@
 # Questions not making sense + free-text loop that never advances
 
 - From: David · To: Patrik · Time: 04:52
-- Status: 🆕 new
+- Status: ✅ done (engine side; app side filed as ziadosti/0510-patrik-pre-tomas-typed-answers-reach-engine.md)
 
 ## What I need
 
@@ -42,3 +42,17 @@ Live user testing, 04:52 - this is the core interaction loop, so a patient getti
 2) is worse than almost any other bug tonight.
 
 ## Answer (written by the recipient)
+Fixed in `engine/core.py` (Patrik, with David's OK), tests in `tests/test_engine_interview_flow.py`:
+- Root cause 1: the LLM parser prompt listed only bare ids/option values (E_55, V_14...), no question texts or
+  meanings, so "bolí ma penis" mapped to nothing and E_53 was asked. Now `_evidence_catalog` gives the LLM
+  questions + option meanings; any informative child answer implies its parent (`_imply_parents`, e.g. a pain
+  location -> E_53 yes); pain text also sets the E_55 location from body-part words (`_add_pain_location`,
+  word-boundary only, a side-less "knee" is not guessed). E_57 (radiation) is asked only after E_55 (location).
+- Root cause 2: the app's free-text box under a yes/no question goes to `free_text`, which never answered the
+  question on screen, so "áno"/"neviem" changed nothing. Now short SK/EN replies ("áno", "jasné", "trochu",
+  "nie", "vôbec", "yes a bit", "not really", "neviem") answer the active question; typed "don't know" always
+  resolves to None (moves forward); an unanswered on-screen question stays next instead of coming back later.
+- `answer_active_question_text` now handles binary questions, 0-10 scales ("asi 7", "sedem"), Slovak endings /
+  word order ("v pravom kolene"), and the LLM path gets option meanings instead of bare V_ codes.
+- Fuzz: 200 random interviews (buttons, typed replies, random text): 200/200 finished, no answered question
+  asked again, no exceptions.

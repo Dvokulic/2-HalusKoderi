@@ -24,6 +24,8 @@ from engine.model_data import load_model
 LANGS = ("sk", "en")
 MAX_QUESTIONS = 20
 CONFIDENCE_STOP = 0.8
+MIN_ANSWERS_BEFORE_STOP = 5   # Patrik, eval/NOISY_RARE.md: one wrong early answer must not end the interview
+SAFETY_SWEEP_MIN_P = 0.6      # red-flag evidences this plausible for a top-3 disease are asked before stopping (60 pts: 27 % -> 92 % of true red flags fired, top-1 unchanged, +4 questions)
 DEFAULT_CHECKBACK_DAYS = 3
 NO_MATCH_THRESHOLD = 0.3  # best disease's match (symptom fit alone) below this -> "nothing fits well" (principle 5)
 RARE_WATCH_MATCH_THRESHOLD = 0.2  # match bar to enter rare_watch - keep in sync with engine/hpo.py's MATCH_THRESHOLD
@@ -129,13 +131,52 @@ def _is_non_serious(disease: dict) -> bool:
     return disease.get("triage_default") == "home" and disease.get("severity", 5) <= MILD_SEVERITY_THRESHOLD
 
 
+# Sibling order the info-gain ranking alone gets wrong (Patrik, ziadosti/0452): "does the pain radiate
+# elsewhere?" (E_57) before "where is the pain?" (E_55) reads as nonsense to a patient. Any answer to the
+# prerequisite - including "don't know" (None) - unlocks it, so this can never block the interview.
+_ASK_AFTER = {"E_57": "E_55"}
+
+
 def _askable(model, answers: dict) -> list:
     """Unanswered evidences whose DDXPlus parent (if any) is already answered "yes" -
-    a child is only worth asking once its parent establishes it's relevant."""
+    a child is only worth asking once its parent establishes it's relevant. An evidence answered
+    "don't know" (None) is in `answers`, so it is never asked again."""
     return [
         e for e in model.evidences
         if e["id"] not in answers and (not e.get("parent") or answers.get(e["parent"]) is True)
+        and (_ASK_AFTER.get(e["id"]) not in model.evidences_by_id or _ASK_AFTER[e["id"]] in answers)
     ]
+
+
+def _is_informative(evidence: dict, value) -> bool:
+    """True when an answer positively says the symptom is there: True, a categorical value other than
+    DDXPlus's default ("0" / "NA" / "N"), or a multi selection with at least one non-default option."""
+    if value is None or value is False:
+        return False
+    if value is True:
+        return True
+    default = evidence.get("default_value")
+    if isinstance(value, list):
+        return any(v != default for v in value)
+    return value != default
+
+
+def _imply_parents(answers: dict, model) -> dict:
+    """A child answer that says the symptom is there implies its parent is "yes" - e.g. a pain location
+    (E_55) means "you have pain" (E_53) is already answered, so it is never asked (Patrik, ziadosti/0452:
+    "bolí ma penis" was followed by "do you have pain anywhere?"). Fills a missing or "don't know" parent
+    only - never overrides an explicit answer."""
+    changed = True
+    while changed:  # a parent can itself have a parent
+        changed = False
+        for eid, value in list(answers.items()):
+            evidence = model.evidences_by_id.get(eid)
+            parent = evidence.get("parent") if evidence else None
+            if parent and parent in model.evidences_by_id and answers.get(parent) is None \
+                    and _is_informative(evidence, value):
+                answers[parent] = True
+                changed = True
+    return answers
 
 
 def next_question(state: dict) -> dict | None:
@@ -163,10 +204,20 @@ def next_question(state: dict) -> dict | None:
 
     if not unanswered:
         return None
+    # A question that was on screen when the patient typed something that did not answer it stays the
+    # next one (free_text sets "pending"), instead of vanishing and coming back later (ziadosti/0452).
+    pending = next((e for e in unanswered if e["id"] == state.get("pending")), None)
+    if pending is not None:
+        return ask(pending)
     base_scores = bayes.log_scores(answers, model.diseases, model.evidences_by_id, model.likelihoods)
     base_post = bayes.normalize(base_scores)
-    if (max(base_post.values(), default=0.0) >= CONFIDENCE_STOP) or (len(answers) >= MAX_QUESTIONS):
-        return None
+    confident = max(base_post.values(), default=0.0) >= CONFIDENCE_STOP and len(answers) >= MIN_ANSWERS_BEFORE_STOP
+    if confident or len(answers) >= MAX_QUESTIONS:
+        # Safety sweep before ending (Patrik, eval/NOISY_RARE.md): a clean interview used to stop before asking
+        # most red-flag evidences (29 % of true red flags fired). Ask the few that are plausible for the
+        # current top-3 diseases first - typically 0-3 extra questions, never the old 14-item checklist.
+        sweep = _safety_sweep(base_post, model, unanswered, answers)
+        return ask(sweep) if sweep else None
     best = max(
         unanswered,
         key=lambda e: (bayes.expected_info_gain(base_post, base_scores, model.diseases, model.likelihoods, e),
@@ -175,9 +226,34 @@ def next_question(state: dict) -> dict | None:
     return ask(best)
 
 
+def _safety_sweep(posterior: dict, model, unanswered: list, answers: dict):
+    """The unanswered binary red-flag evidence that is most plausible for the current top-3 diseases
+    (P(evidence | disease) >= SAFETY_SWEEP_MIN_P for at least one of them), or None."""
+    def still_possible(rule):  # no condition of the rule is already answered against it
+        for cond in rule["if_all"]:
+            eid, _, val = cond.partition("=")
+            if eid not in answers or answers[eid] is None:
+                continue
+            got = answers[eid]
+            if (not val and got is not True) or (val and (val not in got if isinstance(got, list) else str(got) != val)):
+                return False
+        return True
+    flag_ids = {cond for rule in model.red_flags if still_possible(rule) for cond in rule["if_all"] if "=" not in cond}
+    top3 = sorted(posterior, key=posterior.get, reverse=True)[:3]
+    best, best_p = None, 0.0
+    for e in unanswered:
+        if e["id"] not in flag_ids or e.get("type", "binary") != "binary":
+            continue
+        p = max(model.likelihoods.get(d, {}).get(e["id"], 0.0) for d in top3)
+        if p >= SAFETY_SWEEP_MIN_P and (p > best_p or (p == best_p and best and e["id"] < best["id"])):
+            best, best_p = e, p
+    return best
+
+
 def answer(state: dict, evidence_id: str, value) -> dict:
     s = copy.deepcopy(state)
     s["answers"][evidence_id] = value
+    _imply_parents(s["answers"], load_model())
     return s
 
 
@@ -267,18 +343,55 @@ def _coerce_value(evidence: dict, value):
     return valid or None
 
 
-def _free_text_llm(text: str, model) -> dict:
-    known = [{"id": e["id"], "type": e.get("type", "binary"),
-              "options": [o["value"] for o in e.get("options", [])]} for e in model.evidences]
+_catalog_cache: dict = {}
+
+
+def _evidence_catalog(model) -> str:
+    """Human-readable list of every evidence for the LLM parser: id, type, parent, the English question
+    and option meanings. Before this the prompt carried only ids and bare option values (E_55, V_14...), so
+    the model could not know what any of them meant (ziadosti/0452: "bolí ma penis" mapped to nothing and
+    the generic "do you have pain?" was asked next). Identical option lists are written once."""
+    key = id(model)
+    if key not in _catalog_cache:
+        lines, seen = [], {}
+        for e in model.evidences:
+            etype = e.get("type", "binary")
+            head = f"{e['id']} [{etype}{', child of ' + e['parent'] if e.get('parent') else ''}] {e.get('question_en', '')}"
+            options = e.get("options", [])
+            if options:
+                values = tuple(o["value"] for o in options)
+                if values in seen:
+                    head += f" | options: same as {seen[values]}"
+                elif all(v.isdigit() for v in values):
+                    head += f" | options: {values[0]}..{values[-1]} (scale)"
+                    seen[values] = e["id"]
+                else:
+                    head += " | options: " + "; ".join(f"{o['value']}={o.get('label_en', '')}" for o in options)
+                    seen[values] = e["id"]
+            lines.append(head)
+        _catalog_cache.clear()
+        _catalog_cache[key] = "\n".join(lines)
+    return _catalog_cache[key]
+
+
+def _free_text_llm(text: str, model, active: dict | None = None) -> dict:
     system = (
-        "You map a patient's free-text message to known medical evidence ids. "
-        "Known evidences (id, type, allowed option values for categorical/multi): "
-        f"{known}. Reply with JSON {{\"updates\": [{{\"evidence_id\": str, \"value\": bool|str|[str]}}]}}. "
-        "Only use evidence ids from the list above. If nothing matches, return an empty list."
+        "You map a patient's free-text message (Slovak or English) to known medical evidence ids.\n"
+        "Known evidences, one per line (id [type, parent] question | option value=meaning):\n"
+        f"{_evidence_catalog(model)}\n"
+        "Reply with JSON {\"updates\": [{\"evidence_id\": str, \"value\": bool|str|[str]}]}. "
+        "Binary evidences take true/false, categorical one option value, multi a list of option values. "
+        "Only use evidence ids and option values from the list above. Set false only when the patient "
+        "explicitly denies something. When you set a child evidence, also set its parent to true (e.g. any "
+        "pain mentioned -> the pain evidence true, plus its location when the body part is clear). "
+        "If nothing matches, return an empty list."
     )
+    if active is not None:
+        system += (f"\nThe patient is currently answering this question: {active['id']} "
+                   f"({active.get('question_en', '')}). If the message answers it, include that evidence too.")
     try:
         reply = _get_llm().json("parser", system, text)
-    except RuntimeError:
+    except (RuntimeError, ValueError):  # ValueError: invalid JSON twice from the LLM (0330 #2)
         return {}
     updates = reply.get("updates")
     out = {}
@@ -295,13 +408,47 @@ def _free_text_llm(text: str, model) -> dict:
     return out
 
 
-def free_text(state: dict, text: str) -> dict:
-    s = copy.deepcopy(state)
-    s["free_text"].append(text)
+_PAIN, _PAIN_LOCATION = "E_53", "E_55"  # DDXPlus: "do you have pain?" and its child "where?"
+
+
+def _add_pain_location(text: str, found: dict, answers: dict, model) -> dict:
+    """When the text says it hurts, also pick up WHERE from body-part words matching E_55's own option
+    labels/aliases ("bolí ma penis" -> penis), word-boundary only, so the next question is not "where is
+    the pain?" when it was just said. A side-less "knee" stays unset (left or right is not guessed)."""
+    location = model.evidences_by_id.get(_PAIN_LOCATION)
+    if location is None or _PAIN_LOCATION in found or _PAIN_LOCATION in answers:
+        return found
+    if found.get(_PAIN) is not True and answers.get(_PAIN) is not True:
+        return found
+    values = [v for v in _resolve_question_text_fallback(text, location, strict=True)
+              if v != location.get("default_value")]
+    if values:
+        found[_PAIN_LOCATION] = values
+    return found
+
+
+def free_text(state: dict, text: str, *, answer_active: bool = True) -> dict:
+    """Maps free text to evidences. Past the opening description it is usually a reply to the question on
+    screen (the app's free-text box), so a plain "áno" / "nie" / "neviem" / option name also answers that
+    active question - before this, such a reply changed nothing and the same question came back forever
+    (ziadosti/0452). `answer_active=False` for check-back text, which answers no question."""
     model = load_model()
     llm = _get_llm()
-    found = _free_text_fallback(text, model) if llm.mock else _free_text_llm(text, model)
+    active = None
+    if answer_active and (state["answers"] or state["free_text"]):
+        question = next_question(state)
+        active = model.evidences_by_id.get(question["id"]) if question else None
+    s = copy.deepcopy(state)
+    s["free_text"].append(text)
+    found = _free_text_fallback(text, model) if llm.mock else _free_text_llm(text, model, active)
+    found = _add_pain_location(text, found, s["answers"], model)
+    if active is not None:
+        resolved, value = _resolve_active(text, active, use_llm=False)
+        if resolved:
+            found[active["id"]] = value
+    s["pending"] = active["id"] if active is not None and active["id"] not in found else None
     s["answers"].update(found)
+    _imply_parents(s["answers"], model)
     return s
 
 
@@ -312,6 +459,7 @@ def _strip_accents(text: str) -> str:
 _MIN_LABEL_LENGTH = 3  # a label shorter than this (e.g. "N" for "no travel") false-matches almost
                        # any text as a substring - too short to trust for free-text resolution
 _LATERALITY = re.compile(r"^(.*?)\s*\((L|R)\)$", re.IGNORECASE)
+_SK_LATERALITY = re.compile(r"^(.*?)\s*\((vpravo|vlavo)\)$")
 
 _SK_ALIASES_PATH = Path(__file__).resolve().parent.parent / "data" / "curated" / "option_aliases_sk.json"
 
@@ -345,77 +493,275 @@ def _label_variants(label: str) -> list:
     return variants
 
 
-def _resolve_question_text_fallback(text: str, question: dict) -> list:
+# --- short replies: "áno", "jasné", "trochu", "nie", "vôbec", "neviem", "yes a bit", "not really" ---
+_REPLY_UNKNOWN = re.compile(
+    r"\b(?:dont know|do not know|not sure|no idea|unsure|idk|maybe|perhaps|possibly|hard to say|cant say|"
+    r"cannot say|not certain|dont remember|neviem|nevim|netusim|nie som si ist\w*|nie som ist\w*|"
+    r"tazko (?:sa )?povedat|mozno|neist\w*|nepamatam|neviem povedat)\b")
+_REPLY_YES = {"ano", "jj", "hej", "jasne", "jasnacka", "mam", "mal", "mala", "trochu", "troska", "trosku",
+              "mierne", "obcas", "niekedy", "urcite", "samozrejme", "presne", "isto", "iste", "velmi", "dost",
+              "silno", "casto", "vzdy", "stale", "yes", "yeah", "yea", "yep", "yup", "ya", "sure", "sometimes",
+              "slightly", "somewhat", "definitely", "absolutely", "ok", "okay", "correct", "true", "indeed",
+              "little", "bit", "mild", "mildly", "often", "very", "much", "lot", "always", "do", "does", "did",
+              "have", "has", "had", "am", "is", "was"}
+_REPLY_NO = {"nie", "vobec", "nemam", "nemal", "nemala", "nikdy", "nic", "ziadne", "ziadny", "ziadna",
+             "ziadnu", "nijak", "neni", "nebolo", "nebol", "nebola", "no", "nope", "nah", "never", "not",
+             "none", "nothing", "dont", "doesnt", "didnt", "havent", "hasnt", "isnt", "wasnt"}
+_REPLY_FILLER = {"a", "i", "ja", "je", "to", "it", "its", "really", "so", "well", "hm", "hmm", "uh", "um", "eh",
+                 "myslim", "think", "guess", "asi", "skor", "rather", "uz", "este", "of", "course", "kind",
+                 "sort", "at", "all", "just", "tak", "that", "this", "mi", "ma", "sa", "si", "som", "teda",
+                 "proste", "pravdepodobne", "probably", "actually", "vlastne", "celkom", "quite", "fairly",
+                 "pretty", "ani", "aj"}
+_REPLY_CLAUSES = re.compile(r"[,.;!?]|\b(?:but|ale|len|iba)\b|\s-\s")
+_MAX_REPLY_WORDS = 6
+
+
+def _parse_reply(text: str) -> str | None:
+    """"yes" / "no" / "unknown" for a short SK/EN reply, None when the text is not one (e.g. a symptom
+    description) - only the first clause that isn't pure filler counts ("nie, ale bolí ma hlava" -> no)."""
+    low = _strip_accents(text.lower()).replace("'", "").replace("’", "")
+    for clause in _REPLY_CLAUSES.split(low):
+        tokens = re.findall(r"[a-z0-9]+", clause)
+        if not tokens:
+            continue
+        if _REPLY_UNKNOWN.search(clause):
+            return "unknown"
+        if len(tokens) > _MAX_REPLY_WORDS or any(t not in _REPLY_YES | _REPLY_NO | _REPLY_FILLER for t in tokens):
+            return None
+        yes, no = set(tokens) & _REPLY_YES, set(tokens) & _REPLY_NO
+        if no - {"no"}:
+            return "no"
+        if no:
+            return "yes" if yes else "no"  # Slovak "no jasné" / "no áno" means yes
+        if yes:
+            return "yes"
+    return None
+
+
+_SCALE_WORDS = {"nula": 0, "zero": 0, "jeden": 1, "jedna": 1, "jednotka": 1, "one": 1, "dva": 2, "dve": 2,
+                "two": 2, "tri": 3, "three": 3, "styri": 4, "four": 4, "pat": 5, "five": 5, "sest": 6, "six": 6,
+                "sedem": 7, "seven": 7, "osem": 8, "eight": 8, "devat": 9, "nine": 9, "desat": 10, "ten": 10}
+
+
+def _parse_scale(text: str, question: dict) -> list:
+    """A 0-10 scale answer ("7", "asi 7/10", "sedem", "7 out of 10") -> ["7"]; [] if none or several."""
+    low = _strip_accents(text.lower())
+    low = re.sub(r"\s*(?:/|\bz\b|\bzo\b|\bout of\b|\bof\b)\s*10\b", " ", low)
+    found = {int(n) for n in re.findall(r"(?<![\d.,])(\d{1,2})(?![\d.,]\d)", low)}
+    found |= {_SCALE_WORDS[t] for t in re.findall(r"[a-z]+", low) if t in _SCALE_WORDS}
+    valid = {o["value"] for o in question.get("options", [])}
+    values = {str(n) for n in found} & valid
+    return list(values) if len(values) == 1 and len(found) == 1 else []
+
+
+# --- option labels: stem/word-order tolerant matching ("pravom kolene" -> knee(R)) ---
+_SIDE_WORDS = {
+    "r": {"right", "r", "prava", "pravy", "prave", "pravom", "pravej", "pravu", "pravou", "pravych", "pravym",
+          "praveho", "pravemu", "vpravo", "napravo"},
+    "l": {"left", "l", "lava", "lavy", "lave", "lavom", "lavej", "lavu", "lavou", "lavych", "lavym",
+          "laveho", "lavemu", "vlavo", "nalavo"},
+}
+_LABEL_STOPWORDS = {"the", "of", "a", "an", "ako"}
+
+
+def _tokens(text: str) -> list:
+    return [(m.group(0), m.start()) for m in re.finditer(r"[a-z0-9]+", text)]
+
+
+def _canon(tokens) -> frozenset:
+    """Token set used to compare how specific two matched labels are; side words collapse to <r>/<l>."""
+    out = set()
+    for t in tokens:
+        if t in _LABEL_STOPWORDS:
+            continue
+        side = next((s for s, words in _SIDE_WORDS.items() if t in words), None)
+        out.add(f"<{side}>" if side else t)
+    return frozenset(out)
+
+
+def _option_alternatives(option: dict) -> list:
+    """[(required label tokens, side or None)] - the label without its side marker, plus a synonym in
+    parentheses ("ritný otvor (konečník)") or after a dash ("sedacia oblasť – zadok") as its own
+    alternative. A numeric parenthesis ("prst na nohe (1.)") stays required, never dropped."""
+    alternatives = []
+    for field in ("label_en", "label_sk"):
+        label = _strip_accents((option.get(field) or "").lower()).strip()
+        if not label:
+            continue
+        side = None
+        for pattern in (_LATERALITY, _SK_LATERALITY):
+            m = pattern.match(label)
+            if m:
+                label, marker = m.group(1).strip(), m.group(2).lower()
+                side = "r" if marker in ("r", "vpravo") else "l"
+                break
+        parens = re.findall(r"\(([^)]*)\)", label)
+        main = re.sub(r"\([^)]*\)", " ", label)
+        pieces = [f"{main} {' '.join(parens)}"]
+        main_words = [t for t, _ in _tokens(main) if t not in _LABEL_STOPWORDS]
+        for paren in parens:
+            if not re.fullmatch(r"[\s\d.]*", paren):
+                pieces.append(paren)
+                if len(main_words) >= 2:
+                    pieces.append(main)
+        segments = re.split(r"\s[–-]\s", main)
+        if len(segments) > 1:
+            pieces.extend(segments)
+        for piece in pieces:
+            required = tuple(t for t, _ in _tokens(piece) if t not in _LABEL_STOPWORDS)
+            if sum(len(t) for t in required) >= _MIN_LABEL_LENGTH and (required, side) not in alternatives:
+                alternatives.append((required, side))
+    return alternatives
+
+
+def _find_token(label_token: str, text_tokens: list) -> int:
+    """Index of the first text token matching this label token: exact for short tokens, otherwise the same
+    stem with a Slovak/English ending ("koleno" ~ "kolene", "čeľusť" ~ "čeľuste"), -1 if none."""
+    if len(label_token) < 5:
+        return next((i for i, (t, _) in enumerate(text_tokens) if t == label_token), -1)
+    prefix = label_token[:4] if len(label_token) == 5 else label_token[:-2]
+    for i, (t, _) in enumerate(text_tokens):
+        if t == label_token or (t.startswith(prefix) and len(prefix) < len(t) <= len(label_token) + 4):
+            return i
+    return -1
+
+
+def _token_hit(alternative, text_tokens: list, low: str):
+    """Matched canonical token set for one label alternative, or None (missing word, wrong/missing side,
+    or negated)."""
+    required, side = alternative
+    positions = [_find_token(t, text_tokens) for t in required]
+    if not positions or min(positions) < 0:
+        return None
+    if side is not None:
+        lo, hi = min(positions), max(positions)
+        nearby = {t for t, _ in text_tokens[max(0, lo - 2):hi + 3]}
+        if not nearby & _SIDE_WORDS[side] or nearby & _SIDE_WORDS["l" if side == "r" else "r"]:
+            return None
+    if _is_negated(low, text_tokens[min(positions)][1], _DEFAULT_NEGATIONS):
+        return None
+    return _canon(required) | ({f"<{side}>"} if side else frozenset())
+
+
+def _resolve_question_text_fallback(text: str, question: dict, strict: bool = False) -> list:
     """Deterministic (works without an LLM): which of THIS question's own options are mentioned
     in the text, matched by label (accent/case-insensitive substring, plus left/right word-order
-    variants and Patrik's Slovak aliases) - never the full free-text vocabulary (Martin,
-    ziadosti/0135). Drops a hit whose matched label is itself a substring of another hit's matched
-    label (e.g. the real DDXPlus "ankle(R)" vs. "posterior aspect of the ankle(R)") - keeps only
-    the most specific match instead of silently accepting both."""
+    variants and Patrik's Slovak aliases, plus stem/word-order tolerant token matching for Slovak
+    endings like "v pravom kolene") - never the full free-text vocabulary (Martin, ziadosti/0135).
+    Drops a hit whose matched words are a subset of another hit's (e.g. the real DDXPlus "ankle(R)"
+    vs. "posterior aspect of the ankle(R)") - keeps only the most specific match instead of silently
+    accepting both. `strict` (used on the opening description) only accepts whole-word label hits.
+    A 0-10 scale question is answered by one number ("asi 7", "sedem")."""
+    options = question.get("options", [])
+    if options and all(o["value"].isdigit() for o in options):
+        return _parse_scale(text, question)
     low = _strip_accents(text.lower())
-    hits = []  # (value, matched_label)
-    for option in question.get("options", []):
+    text_tokens = _tokens(low)
+    hits = {}  # value -> most specific matched token set
+    for option in options:
         candidates = []
         for field in ("label_en", "label_sk"):
             label = option.get(field)
             if label:
                 candidates.extend(_label_variants(label))
         candidates.extend(_sk_aliases(option["value"]))
+        matched = []
         for candidate in candidates:
             normalized = _strip_accents(candidate.lower())
             if len(normalized) < _MIN_LABEL_LENGTH:
                 continue
-            i = low.find(normalized)
-            if i >= 0 and not _is_negated(low, i, _DEFAULT_NEGATIONS):
-                hits.append((option["value"], normalized))
+            m = (re.search(rf"(?<![a-z0-9]){re.escape(normalized)}(?![a-z0-9])", low) if strict
+                 else re.search(re.escape(normalized), low))
+            if m and not _is_negated(low, m.start(), _DEFAULT_NEGATIONS):
+                matched.append(_canon(t for t, _ in _tokens(normalized)))
                 break
-    labels = [label for _, label in hits]
-    return [value for value, label in hits if not any(label != other and label in other for other in labels)]
+        for alternative in _option_alternatives(option):
+            hit = _token_hit(alternative, text_tokens, low)
+            if hit is not None:
+                matched.append(hit)
+        if matched:
+            hits[option["value"]] = max(matched, key=len)
+    return [value for value, words in hits.items()
+            if not any(words < other for v, other in hits.items() if v != value)]
+
+
+def _yes_no_options(question: dict) -> dict:
+    """DDXPlus categorical "N"/"Y" questions (e.g. "Do your lesions peel off?") -> {"no": V_x, "yes": V_y}."""
+    by_label = {(o.get("label_en") or "").strip().upper(): o["value"] for o in question.get("options", [])}
+    return {"no": by_label["N"], "yes": by_label["Y"]} if set(by_label) == {"N", "Y"} else {}
 
 
 def _resolve_question_text_llm(text: str, question: dict) -> list:
     options = [o["value"] for o in question.get("options", [])]
+    meanings = "; ".join(f"{o['value']} = {o.get('label_en', o['value'])}" for o in question.get("options", []))
     system = (
-        "The patient was asked this question and typed a free-text answer. Map it to zero, one, "
-        "or more of the allowed option values below - never invent a value outside this list, and "
+        "The patient was asked this question and typed a free-text answer (Slovak or English). Map it to "
+        "zero, one, or more of the allowed option values below - never invent a value outside this list, and "
         f"return an empty list if you're not sure. Question: {question.get('question_en')!r}. "
-        f"Allowed values: {options}. Reply with JSON {{\"values\": [str, ...]}}."
+        f"Allowed values (value = meaning): {meanings}. Reply with JSON {{\"values\": [str, ...]}}."
     )
     try:
         reply = _get_llm().json("parser", system, text)
-    except RuntimeError:
+    except (RuntimeError, ValueError):  # ValueError: invalid JSON twice from the LLM (0330 #2)
         return []
     values = reply.get("values")
     valid = set(options)
     return [v for v in values if isinstance(v, str) and v in valid] if isinstance(values, list) else []
 
 
+def _resolve_active(text: str, question: dict, use_llm: bool) -> tuple:
+    """(resolved, value) for a typed reply to `question` (the raw evidence). "Don't know" resolves to None
+    for every type - it always moves the interview forward, like the "Neviem" button."""
+    reply = _parse_reply(text)
+    if reply == "unknown":
+        return True, None
+    etype = question.get("type", "binary")
+    if etype == "binary":
+        if reply in ("yes", "no"):
+            return True, reply == "yes"
+        if use_llm:
+            yes_no = {"question_en": question.get("question_en"),
+                      "options": [{"value": "yes", "label_en": "yes"}, {"value": "no", "label_en": "no"}]}
+            values = set(_resolve_question_text_llm(text, yes_no))
+            if len(values) == 1:
+                return True, values.pop() == "yes"
+        return False, None
+    yes_no = _yes_no_options(question)
+    if yes_no and reply in yes_no:
+        return True, (yes_no[reply] if etype == "categorical" else [yes_no[reply]])
+    default = question.get("default_value")
+    if etype == "multi" and reply == "no" and default in {o["value"] for o in question.get("options", [])}:
+        return True, [default]  # "does the pain radiate anywhere?" - "nie" -> "nowhere"
+    matched = _resolve_question_text_fallback(text, question)
+    if (not matched or (etype == "categorical" and len(matched) != 1)) and use_llm:
+        matched = _resolve_question_text_llm(text, question)
+    if not matched or (etype == "categorical" and len(matched) != 1):
+        return False, None
+    return True, (matched[0] if etype == "categorical" else matched)
+
+
 def answer_active_question_text(state: dict, text: str) -> dict:
-    """For the current categorical/multi question, resolves typed SK/EN text against ONLY that
-    question's own option values (Martin, ziadosti/0135) - e.g. "it hurts in my jaw and left arm"
-    against a long pain-location list. Returns {"state": ..., "resolved": bool} - deliberately NOT
-    a bare state like the other PLAN.md 5.2 functions, because the caller needs to tell "answered"
-    apart from "ask the patient to clarify" (resolved=False leaves `state` unchanged: never
-    guesses, never silently marks a symptom absent, never advances to a different question).
-    For a categorical question, 2+ candidate options is exactly as unresolved as zero - ambiguous,
-    not a guess. "Don't know" (value=None) and red-flag precedence are untouched; this only ever
-    runs instead of a structured click, through the same validated engine.answer()."""
+    """For the current question, resolves typed SK/EN text against ONLY that question's own values
+    (Martin, ziadosti/0135) - e.g. "it hurts in my jaw and left arm" against a long pain-location list,
+    "áno trochu" / "not really" for a yes/no question, "asi 7" for a 0-10 scale. Returns
+    {"state": ..., "resolved": bool} - deliberately NOT a bare state like the other PLAN.md 5.2
+    functions, because the caller needs to tell "answered" apart from "ask the patient to clarify"
+    (resolved=False leaves `state` unchanged: never guesses, never silently marks a symptom absent,
+    never advances to a different question). For a categorical question, 2+ candidate options is
+    exactly as unresolved as zero - ambiguous, not a guess. A typed "neviem" / "don't know" resolves to
+    value None (same as the "don't know" button), so it always moves forward (ziadosti/0452). Red-flag
+    precedence is untouched; this only ever runs instead of a structured click, through engine.answer()."""
     question = next_question(state)
-    if question is None or question["type"] not in ("categorical", "multi"):
+    if question is None:
         return {"state": state, "resolved": False}
     # next_question() returns the already-localized public shape (one "label" per option, picked
     # for the session's lang) - resolution needs the raw evidence definition, with both
     # label_en/label_sk, so a reply in either language can match.
     model = load_model()
     raw_question = model.evidences_by_id[question["id"]]
-
-    llm = _get_llm()
-    matched = (_resolve_question_text_fallback(text, raw_question) if llm.mock
-               else _resolve_question_text_llm(text, raw_question))
-    if not matched or (question["type"] == "categorical" and len(matched) != 1):
+    resolved, value = _resolve_active(text, raw_question, use_llm=not _get_llm().mock)
+    if not resolved:
         return {"state": state, "resolved": False}
-
-    value = matched[0] if question["type"] == "categorical" else matched
     return {"state": answer(state, question["id"], value), "resolved": True}
 
 
@@ -427,10 +773,11 @@ def update(state: dict, change) -> dict:
         model = load_model()
         if change["evidence_id"] in model.evidences_by_id:
             s["answers"][change["evidence_id"]] = change["value"]
+            _imply_parents(s["answers"], model)
     else:
         text = change.get("text") if isinstance(change, dict) else change
         if text:
-            s = free_text(s, text)
+            s = free_text(s, text, answer_active=False)  # check-back text answers no on-screen question
     return s
 
 
@@ -452,11 +799,13 @@ def result(state: dict) -> dict:
     diseases, evidences_by_id, likelihoods = model.diseases, model.evidences_by_id, model.likelihoods
 
     triggered = _triggered_red_flags(answers, model.red_flags)
+    red_flag_source = None
     red_flag_msg = None
     if triggered:
         worst = _worst_triage(triggered)
         rule = next(r for r in triggered if r["then"] == worst)
         red_flag_msg = _t(rule, "message", lang)
+        red_flag_source = rule.get("source_url")
 
     probability_scores = bayes.log_scores(answers, diseases, evidences_by_id, likelihoods, use_prior=True)
     probability = bayes.normalize(probability_scores)
@@ -481,7 +830,7 @@ def result(state: dict) -> dict:
     # Layer 2 (PLAN.md section 10): diseases beyond the 49, from Patrik's HPO data. Only ever adds
     # entries - never touches triage/confidence/no_confident_match/likely_nothing_serious, all of
     # which stay driven by the DDXPlus/fallback core alone.
-    rare_watch += hpo.hpo_rare_watch(answers, lang)
+    rare_watch += hpo.hpo_rare_watch(answers, lang, include_ai_summary=not red_flag_msg)  # 0330 #5: no LLM call on red flag
 
     top_disease = ranked[0]
     triage = _worst_triage(triggered) or top_disease.get("triage_default", "home")
@@ -514,18 +863,30 @@ def result(state: dict) -> dict:
         "sk": "Vyzerá to na nič vážne, malo by to odznieť samo. ",
         "en": "This looks mild and should settle on its own. ",
     }
-    summary_templates = {
-        "sk": f"{reassurance['sk'] if likely_nothing_serious else ''}"
-              f"Najpravdepodobnejšie ide o {_t(top_disease, 'name', 'sk')} ({confidence_pct} % istota). "
-              f"Ak sa stav do {checkback_days} dní nezlepší alebo sa zhorší, ozvite sa.",
-        "en": f"{reassurance['en'] if likely_nothing_serious else ''}"
-              f"Most likely this is {_t(top_disease, 'name', 'en')} ({confidence_pct}% confidence). "
-              f"If you are not better within {checkback_days} days or you get worse, check back.",
-    }
+    # 0330 #3: no "check back within N days" under emergency/112, and correct singular/plural.
+    days_sk = "1 dňa" if checkback_days == 1 else f"{checkback_days} dní"
+    days_en = "1 day" if checkback_days == 1 else f"{checkback_days} days"
+    if triage in ("112", "emergency"):
+        summary_templates = {
+            "sk": f"Možnou príčinou je {_t(top_disease, 'name', 'sk')} ({confidence_pct} % istota), ale rozhoduje "
+                  f"naliehavosť: {'volajte 112' if triage == '112' else 'choďte hneď na pohotovosť'}.",
+            "en": f"A possible cause is {_t(top_disease, 'name', 'en')} ({confidence_pct}% confidence), but urgency "
+                  f"comes first: {'call 112' if triage == '112' else 'go to the emergency department now'}.",
+        }
+    else:
+        summary_templates = {
+            "sk": f"{reassurance['sk'] if likely_nothing_serious else ''}"
+                  f"Najpravdepodobnejšie ide o {_t(top_disease, 'name', 'sk')} ({confidence_pct} % istota). "
+                  f"Ak sa stav do {days_sk} nezlepší alebo sa zhorší, ozvite sa.",
+            "en": f"{reassurance['en'] if likely_nothing_serious else ''}"
+                  f"Most likely this is {_t(top_disease, 'name', 'en')} ({confidence_pct}% confidence). "
+                  f"If you are not better within {days_en} or you get worse, check back.",
+        }
 
     return {
         "triage": triage,
         "red_flag": red_flag_msg,
+        "red_flag_source_url": red_flag_source,  # 0330 #4: the fired rule's own source
         "top": top,
         "rare_watch": rare_watch,
         "confidence": confidence,
