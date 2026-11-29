@@ -126,9 +126,13 @@ POST /api/sessions/{id}/answer {evidence_id, value} | {text} -> {question|null, 
 GET  /api/sessions/{id}/result
 POST /api/sessions/{id}/change {text}   # "something changed" / check-back
 GET  /api/history                       # all sessions + timeline
-POST /api/sessions/{id}/share           -> {code}
-GET  /api/doctor/case/{code}            # doctor report
+POST /api/sessions/{id}/share           -> {code, expires_at}   # reuses the active code; else issues a new one, 24 h TTL
+GET  /api/sessions/{id}/share           -> {code, expires_at} | null   # the active share only (JSON null when none/expired)
+DELETE /api/sessions/{id}/share         -> 204                  # revokes the code (and clears clinician visits)
+  # expires_at = Unix seconds, UTC. Codes from older local DBs have no expiry (migrated to 0 = expired): reissue them.
+GET  /api/doctor/case/{code}            # doctor report: session_id, profile, timeline, answers, + engine result
 POST /api/doctor/case/{code}/findings {evidence_id|text, value} -> new result
+  # structured findings are validated (unknown evidence ID or a value not matching the evidence options -> 422)
 ```
 
 ## 6. Tasks and first prompts
