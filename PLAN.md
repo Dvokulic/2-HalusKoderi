@@ -99,6 +99,8 @@ engine.result(state) -> {
   "no_confident_match": bool,                                                         # new - true when nothing fits well; top/advice/summary are still filled in, never empty
   "likely_nothing_serious": bool }                                                     # new - true only when every shown disease (top+rare_watch) is itself mild/home-triage; never hides which disease it names
 engine.update(state, change_text | findings) -> state            # check-back or doctor findings
+engine.has_red_flag(state) -> bool  # same rules as result()'s red_flag, skips the differential/HPO -
+                                     # for a cheap "should I stop right now" check (Tomáš, ziadosti/0054)
 ```
 `confidence_level` thresholds: ≥0.8 high (matches the stop rule), 0.4-0.8 medium, <0.4 low - tune later if the numbers say otherwise.
 All three new fields are additive; existing consumers that only read `triage`/`top`/`missing`/etc. keep working unchanged.

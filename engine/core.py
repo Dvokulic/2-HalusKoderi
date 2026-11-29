@@ -70,22 +70,32 @@ _NOT_YET_TRIGGERED = max(_TRIAGE_SEVERITY.values()) + 1  # no filtering: every r
 
 
 def _red_flag_followups(answers: dict, red_flags: list, min_severity_rank: int = _NOT_YET_TRIGGERED) -> set:
-    """Still-unanswered evidence ids that would complete a red flag rule whose *other* conditions
-    already hold, among rules at least as urgent as `min_severity_rank` (lower rank = more urgent).
-    These jump the queue ahead of the normal info-gain ranking and the confidence stop rule
-    (principle 1: red flags before anything else) - otherwise the interview can reach confidence
-    >= 0.8 and stop one question short of ever checking a red flag that was one answer away from
-    firing (found by Patrik testing real red flag data, ziadosti/2335). The severity filter also
-    stops a less urgent already-triggered rule (e.g. "emergency") from masking a more urgent one
-    (e.g. "112") that's still one answer away - only *more* urgent pending rules get to interrupt
-    an already-triggered one; equally or less urgent pending rules don't delay stopping further."""
+    """Still-unanswered evidence ids that would complete a red flag rule that's *genuinely* close
+    to firing: 2+ conditions, at least one already true, and none contradicted. These jump the
+    queue ahead of the normal info-gain ranking and the confidence stop rule (principle 1: red
+    flags before anything else) - otherwise the interview can reach confidence >= 0.8 and stop one
+    question short of ever checking a red flag that was one answer away from firing (Patrik,
+    ziadosti/2335). The severity filter also stops a less urgent already-triggered rule (e.g.
+    "emergency") from masking a more urgent one (e.g. "112") that's still one answer away - only
+    *more* urgent pending rules get to interrupt an already-triggered one.
+
+    A single-condition rule is deliberately excluded (requires "at least one already true" among
+    *other* conditions, so with only one condition total there's nothing to require): otherwise
+    every single-condition red flag evidence (stroke_face, seizure, fainted, ...) would count as
+    "one answer away" from the very first question, before anything supports it - found by Patrik
+    testing the real 22-red-flag data: ~14 of them forced a fixed screening checklist onto every
+    patient first, cutting into the question budget before any real symptom was ever asked. A
+    single-condition rule still fires immediately once its own evidence is answered True - that's
+    `_triggered_red_flags`, unconditional, unaffected by this function."""
     followups = set()
     for rule in red_flags:
-        if _TRIAGE_SEVERITY.get(rule["then"], 9) >= min_severity_rank:
+        conditions = rule["if_all"]
+        if len(conditions) < 2 or _TRIAGE_SEVERITY.get(rule["then"], 9) >= min_severity_rank:
             continue
         unmet = []
+        met_count = 0
         contradicted = False
-        for cond in rule["if_all"]:
+        for cond in conditions:
             eid, _, value = cond.partition("=")
             if eid not in answers:
                 unmet.append(eid)
@@ -93,10 +103,12 @@ def _red_flag_followups(answers: dict, red_flags: list, min_severity_rank: int =
             current = answers[eid]
             met = (value in current) if isinstance(current, list) else (
                 str(current) == value if value else current is True)
-            if not met:
+            if met:
+                met_count += 1
+            else:
                 contradicted = True
                 break
-        if not contradicted and unmet:
+        if not contradicted and unmet and met_count >= 1:
             followups.update(unmet)
     return followups
 
@@ -296,6 +308,14 @@ def update(state: dict, change) -> dict:
 
 
 _GENERIC_RULE_OUT = {"sk": "ďalšie vyšetrenie u lekára", "en": "further evaluation by a doctor"}
+
+
+def has_red_flag(state: dict) -> bool:
+    """Lightweight check (PLAN.md 5.2): same rule matching as result()'s red_flag, skipping the
+    differential and the HPO layer entirely. For callers that only need to know whether to stop
+    immediately (e.g. the app's own fast path), without paying for the full computation."""
+    model = load_model()
+    return bool(_triggered_red_flags(state["answers"], model.red_flags))
 
 
 def result(state: dict) -> dict:

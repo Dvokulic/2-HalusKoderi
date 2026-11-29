@@ -394,6 +394,48 @@ def test_more_severe_pending_red_flag_is_not_masked_by_a_less_severe_triggered_o
     assert engine.result(s2)["triage"] == "112"  # now correctly escalated to the more urgent one
 
 
+def test_single_condition_red_flags_do_not_force_a_screening_checklist(monkeypatch):
+    # Patrik's finding (ziadosti/0055): ~14 single-condition red flags (stroke_face, seizure,
+    # fainted, ...) were each "one answer away" from the very first question (vacuously - a rule
+    # with only one condition has no *other* condition to require), forcing every patient through
+    # a fixed checklist before any real symptom question. A single-condition rule must compete
+    # normally via info gain instead, and still fire immediately once its own evidence is True.
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com", "prior": 1.0, "id": "x", "triage_default": "home",
+               "checkback_days": 3}
+    model = ModelData(
+        diseases=[disease],
+        evidences=[{"id": f"e{i}", "type": "binary", "options": []} for i in range(5)],
+        likelihoods={"x": {f"e{i}": 0.5 for i in range(5)}},
+        red_flags=[{"if_all": [f"e{i}"], "then": "emergency", "message_en": "m", "message_sk": "m",
+                     "source_url": "https://example.com"} for i in range(5)],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    assert engine._red_flag_followups({}, model.red_flags) == set()  # nothing forced before any answer
+
+    # but a single-condition rule still fires immediately once it's actually answered True
+    s = engine.answer(engine.new_session({}, "en"), "e0", True)
+    assert engine.result(s)["triage"] == "emergency"
+
+
+def test_two_condition_red_flag_needs_at_least_one_met_before_forcing_a_followup(monkeypatch):
+    disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
+               "source_url": "https://example.com", "prior": 1.0, "id": "x", "triage_default": "home",
+               "checkback_days": 3}
+    model = ModelData(
+        diseases=[disease],
+        evidences=[{"id": "a", "type": "binary", "options": []}, {"id": "b", "type": "binary", "options": []}],
+        likelihoods={"x": {"a": 0.5, "b": 0.5}},
+        red_flags=[{"if_all": ["a", "b"], "then": "emergency", "message_en": "m", "message_sk": "m",
+                     "source_url": "https://example.com"}],
+        source="fallback",
+    )
+    monkeypatch.setattr(engine, "load_model", lambda: model)
+    assert engine._red_flag_followups({}, model.red_flags) == set()  # neither condition met yet
+    assert engine._red_flag_followups({"a": True}, model.red_flags) == {"b"}  # now genuinely close
+
+
 def test_red_flag_followup_does_not_fire_when_the_other_condition_is_contradicted(monkeypatch):
     disease = {"name_en": "D", "name_sk": "D", "severity": 1, "advice_en": [], "advice_sk": [],
                "source_url": "https://example.com"}
@@ -451,3 +493,12 @@ def test_more_answers_increase_confidence_towards_stopping():
     s = engine.answer(s, "duration", "short")
     r1 = engine.result(s)
     assert r1["confidence"] >= r0["confidence"]
+
+
+def test_has_red_flag_matches_result_without_computing_the_differential():
+    s = engine.new_session({}, "en")
+    assert engine.has_red_flag(s) is False
+    s = engine.answer(s, "chest_pain", True)
+    s = engine.answer(s, "shortness_of_breath", True)
+    assert engine.has_red_flag(s) is True
+    assert engine.result(s)["triage"] == "112"
