@@ -1,10 +1,10 @@
 const i18n = (function () {
   const dictionary = {
     sk: {
-      brand: "HalušKóderi", product: "Virtuálna ambulancia", language: "Jazyk",
+      brand: "HalušKóderi", product: "Domáci lekár", language: "Jazyk",
       home: "Domov", patientPortal: "Pre pacienta", doctorPortal: "Pre lekára",
       disclaimer: "Edukačný prototyp, nie zdravotnícka pomôcka. Rozhoduje lekár.",
-      welcome: "Virtuálna ambulancia", landingTitle: "Od prvého príznaku k lepším otázkam.",
+      welcome: "Domáci lekár", landingTitle: "Od prvého príznaku k lepším otázkam.",
       landingIntro: "Opíš príznaky vlastnými slovami. Odpovedz na doplňujúce otázky a zdieľaj prehľad s lekárom.",
       patientAction: "Začať rozhovor", doctorAction: "Otvoriť správu",
       portalNavigation: "Výber portálu",
@@ -61,10 +61,10 @@ const i18n = (function () {
       mostLikely: "Najpravdepodobnejšie", needsRulingOut: "Treba vylúčiť", advice: "Odporúčania",
     },
     en: {
-      brand: "HalušKóderi", product: "Virtual clinic", language: "Language",
+      brand: "HalušKóderi", product: "Home Doctor", language: "Language",
       home: "Home", patientPortal: "Patient", doctorPortal: "Doctor",
       disclaimer: "Educational prototype, not a medical device. A doctor decides.",
-      welcome: "Virtual clinic", landingTitle: "From the first symptom to better questions.",
+      welcome: "Home Doctor", landingTitle: "From the first symptom to better questions.",
       landingIntro: "Answer questions about your symptoms and share a report with your doctor via a code.",
       patientAction: "Start an interview", doctorAction: "Open a report",
       portalNavigation: "Choose a portal",
@@ -124,7 +124,11 @@ const i18n = (function () {
 
   const patientCopy = {
     sk: {
-      title: "Virtuálny doktor", signIn: "Prihlásiť sa", register: "Vytvoriť účet",
+      title: "Domáci lekár", signIn: "Prihlásiť sa", register: "Vytvoriť účet",
+      doctorThinking: "Premýšľam nad tvojou odpoveďou",
+      doctorRetry: "Teraz sa mi to nepodarilo načítať. Skús to ešte raz.",
+      answerRequired: "Skús mi napísať odpoveď alebo vyber jednu z možností.",
+      doctorAgeRange: "Napíš mi vek ako celé číslo od 0 do 120 alebo pole nechaj prázdne.",
       advice: "Odporúčania",
       email: "E-mail", password: "Heslo", demoAccount: "Použi iba fiktívny účet a vymyslené údaje.",
       profileOptional: "Údaje o prípade (nepovinné)", age: "Vek", sex: "Pohlavie",
@@ -139,7 +143,7 @@ const i18n = (function () {
       optionRangeHint: "Zadaj celé číslo od {min} do {max}.",
       disclaimer: "Edukačný prototyp, nie zdravotnícka pomôcka. Rozhoduje lekár.",
       newCase: "Začať rozhovor", history: "História",
-      patientDetailsTitle: "Tvoje údaje", continueToSymptoms: "Pokračovať",
+      patientDetailsTitle: "Tvoje údaje",
       symptomsTitle: "Čo ťa trápi?", editPatientDetails: "Upraviť údaje",
       logout: "Odhlásiť sa", noHistory: "Zatiaľ nemáš žiadne rozhovory.",
       accountProfile: "Profil", closeProfile: "Zavrieť profil",
@@ -163,7 +167,11 @@ const i18n = (function () {
       more: "Ďalšie možnosti", missingSource: "Pre túto položku nie je dostupný zdroj.",
     },
     en: {
-      title: "Virtual doctor", signIn: "Sign in", register: "Create an account",
+      title: "Home Doctor", signIn: "Sign in", register: "Create an account",
+      doctorThinking: "I’m thinking about your answer",
+      doctorRetry: "I couldn’t load that just now. Please try again.",
+      answerRequired: "Write me an answer or choose one of the options.",
+      doctorAgeRange: "Tell me your age as a whole number from 0 to 120, or leave it blank.",
       advice: "Advice",
       email: "Email", password: "Password", demoAccount: "Use a fictional account and made-up information only.",
       profileOptional: "Case details (optional)", age: "Age", sex: "Sex",
@@ -178,7 +186,7 @@ const i18n = (function () {
       optionRangeHint: "Enter a whole number from {min} to {max}.",
       disclaimer: "Educational prototype, not a medical device. A doctor decides.",
       newCase: "Start an interview", history: "History",
-      patientDetailsTitle: "Your details", continueToSymptoms: "Continue",
+      patientDetailsTitle: "Your details",
       symptomsTitle: "What brings you in?", editPatientDetails: "Edit details",
       logout: "Sign out", noHistory: "You have no interviews yet.",
       accountProfile: "Profile", closeProfile: "Close profile",

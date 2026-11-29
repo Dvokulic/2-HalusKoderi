@@ -41,8 +41,16 @@ async function request(path, method = "GET", body) {
 }
 
 function showError(key) {
+  const doctorFeedback = app.querySelector(".doctor-feedback");
+  if (doctorFeedback) {
+    doctorFeedback.querySelector(".doctor-message").textContent = t(key === "error" ? "doctorRetry" : key);
+    doctorFeedback.dataset.state = "reply";
+    doctorFeedback.hidden = false;
+    return doctorFeedback;
+  }
   notice.textContent = t(key);
   notice.hidden = false;
+  return notice;
 }
 
 function registrationError(detail) {
@@ -56,14 +64,24 @@ async function run(action, credentials = false) {
   pending = true;
   app.setAttribute("aria-busy", "true");
   notice.hidden = true;
-  loading.textContent = t("loading");
+  const doctorFeedback = app.querySelector(".doctor-feedback");
+  let thinkingTimer;
+  if (doctorFeedback) {
+    doctorFeedback.hidden = true;
+    thinkingTimer = setTimeout(() => {
+      doctorFeedback.querySelector(".doctor-message").textContent = t("doctorThinking");
+      doctorFeedback.dataset.state = "thinking";
+      doctorFeedback.hidden = false;
+    }, 1000);
+  } else {
+    loading.textContent = t("loading");
+  }
   const buttons = document.querySelectorAll("#app button:enabled, .header-controls button:enabled");
   for (const button of buttons) button.disabled = true;
   try {
     const feedback = await action();
     if (feedback === "answerStillOpen") {
-      showError(feedback);
-      notice.focus();
+      showError(feedback).focus();
     } else {
       render();
       app.focus();
@@ -77,12 +95,14 @@ async function run(action, credentials = false) {
       render();
     }
     const clarification = error.code === "answer_needs_clarification";
-    showError(error.noticeKey ?? (clarification ? "optionClarify" : error.status === 403 ? "role"
+    const message = showError(error.noticeKey ?? (clarification ? "optionClarify" : error.status === 403 ? "role"
       : error.status === 401 ? (credentials ? "credentials" : "unauthorized")
         : error.status === 409 && credentials ? "duplicate" : "error"));
     if (clarification) app.querySelector('[data-form="option-text"] input')?.focus();
-    else notice.focus();
+    else message.focus();
   } finally {
+    clearTimeout(thinkingTimer);
+    if (doctorFeedback?.dataset.state === "thinking") doctorFeedback.hidden = true;
     for (const button of buttons) button.disabled = false;
     loading.textContent = "";
     pending = false;
@@ -91,7 +111,22 @@ async function run(action, credentials = false) {
 }
 
 function button(action, key, secondary = false) {
-  return `<button type="button" data-action="${action}" ${secondary ? 'class="secondary"' : ""}>${escape(t(key))}</button>`;
+  const style = key === "back" ? "secondary back-action" : secondary ? "secondary" : "";
+  return `<button type="button" data-action="${action}" class="${style}">${escape(t(key))}</button>`;
+}
+
+function renderDoctorFeedback() {
+  return `<div class="doctor-feedback" role="status" tabindex="-1" hidden>
+    <img class="doctor-feedback-avatar" src="../shared/doctor-avatar.svg" alt="" width="54" height="54">
+    <p class="doctor-bubble"><span class="doctor-message"></span><span class="thinking-dots" aria-hidden="true">•••</span></p>
+  </div>`;
+}
+
+function renderDoctorQuestion(text) {
+  return `<p class="question doctor-question" aria-live="polite">
+    <img class="doctor-question-avatar" src="../shared/doctor-avatar.svg" alt="" width="42" height="42">
+    <span>${escape(text)}</span>
+  </p>`;
 }
 
 function patientDetailsKey() {
@@ -104,7 +139,27 @@ function enterPatientFlow() {
   try {
     patientDetails = JSON.parse(localStorage.getItem(patientDetailsKey()));
   } catch { /* The form still works with browser storage disabled. */ }
-  view = patientDetails ? "symptoms" : "details";
+  view = "symptoms";
+}
+
+function readPatientDetails(values) {
+  const details = {};
+  const age = values.get("age");
+  const sex = values.get("sex");
+  const weight = values.get("weight_kg");
+  const pregnancy = values.get("pregnancy_status");
+  if (age !== null && age !== "") details.age = Number(age);
+  if (sex) details.sex = sex;
+  if (weight) details.weight_kg = Number(weight);
+  if (sex === "F" && pregnancy) details.pregnancy_status = pregnancy;
+  return details;
+}
+
+function savePatientDetails(details) {
+  patientDetails = details;
+  try {
+    localStorage.setItem(patientDetailsKey(), JSON.stringify(details));
+  } catch { /* Keep the completed profile for the current page. */ }
 }
 
 function render() {
@@ -112,6 +167,7 @@ function render() {
   const previousForm = formName && app.querySelector(`form[data-form="${formName}"]`);
   const draft = previousForm ? new FormData(previousForm) : null;
   document.documentElement.lang = lang;
+  document.title = t("title");
   document.querySelector("#disclaimer").textContent = t("disclaimer");
   profileToggle.hidden = !user;
   profileToggle.setAttribute("aria-label", t("accountProfile"));
@@ -138,7 +194,7 @@ function render() {
       const field = form.elements.namedItem(name);
       if (field) field.value = value;
     }
-    if (view === "details") updatePregnancyField(form);
+    if (form.elements.sex) updatePregnancyField(form);
   }
 }
 
@@ -155,10 +211,8 @@ function renderAuth() {
     </form>`;
 }
 
-function renderDetails() {
-  return `<h1>${escape(t("patientDetailsTitle"))}</h1>
-    <form data-form="patient-details">
-      <fieldset class="profile-fields">
+function renderProfileFields() {
+  return `<fieldset class="profile-fields">
         <legend>${escape(t("profileOptional"))}</legend>
         <label>${escape(t("age"))}<input name="age" type="number" min="0" max="120" step="1" inputmode="numeric"></label>
         <label>${escape(t("sex"))}<select name="sex">
@@ -175,18 +229,27 @@ function renderDetails() {
             <option value="unknown">${escape(t("noAnswer"))}</option>
           </select></label>
         </div>
-      </fieldset>
+    </fieldset>`;
+}
+
+function renderDetails() {
+  return `<h1>${escape(t("patientDetailsTitle"))}</h1>
+    <form data-form="patient-details">
+      ${renderProfileFields()}
       <div class="actions">
-        <button type="submit">${escape(t("continueToSymptoms"))}</button>
-        ${patientDetails ? button("cancel-details", "back", true) : ""}
+        <button type="submit">${escape(t("save"))}</button>
+        ${button("cancel-details", "back", true)}
       </div>
     </form>`;
 }
 
 function renderSymptoms() {
-  return `<h1>${escape(t("symptomsTitle"))}</h1>
+  return `<h1>${escape(t("title"))}</h1>
+    ${renderDoctorQuestion(t("symptomsTitle"))}
+    ${renderDoctorFeedback()}
     <form data-form="new-case">
       <label>${escape(t("openingDescription"))}<textarea name="description" aria-required="true" maxlength="2000"></textarea></label>
+      ${patientDetails ? "" : renderProfileFields()}
       <div class="actions"><button type="submit">${escape(t("newCase"))}</button></div>
     </form>`;
 }
@@ -222,7 +285,8 @@ function renderInterview() {
   }
   return `<h1>${escape(t("title"))}</h1>
     <p class="muted">${escape(t("answered"))}: <span id="answered-count">${interview.progress.answered}</span></p>
-    <p class="question" aria-live="polite">${escape(question.text)}</p>
+    ${renderDoctorQuestion(question.text)}
+    ${renderDoctorFeedback()}
     ${useText ? answers : `<form data-form="free-text">
       <label>${escape(t("freeText"))}<textarea name="text" required maxlength="2000"></textarea></label>
       <button type="submit">${escape(t("answer"))}</button>
@@ -327,6 +391,7 @@ function renderShare() {
 
 function renderPendingResult() {
   return `<h1>${escape(t("result"))}</h1>
+    ${renderDoctorFeedback()}
     <div class="actions">${button("retry-result", "retryResult")}${button("home", "back", true)}</div>`;
 }
 
@@ -409,6 +474,11 @@ app.addEventListener("submit", (event) => {
     form.elements.description.focus();
     return;
   }
+  if (["free-text", "option-text"].includes(form.dataset.form) && !values.get("text").trim()) {
+    showError("answerRequired");
+    form.elements.text.focus();
+    return;
+  }
   const weight = values.get("weight_kg");
   if (weight && (!Number.isFinite(Number(weight)) || Number(weight) <= 0)) {
     showError("weightInvalid");
@@ -434,25 +504,17 @@ app.addEventListener("submit", (event) => {
         break;
       }
       case "patient-details": {
-        const age = values.get("age");
-        const sex = values.get("sex");
-        const pregnancy = values.get("pregnancy_status");
-        patientDetails = {};
-        if (age !== "") patientDetails.age = Number(age);
-        if (sex) patientDetails.sex = sex;
-        if (weight) patientDetails.weight_kg = Number(weight);
-        if (sex === "F" && pregnancy) patientDetails.pregnancy_status = pregnancy;
-        try {
-          localStorage.setItem(patientDetailsKey(), JSON.stringify(patientDetails));
-        } catch { /* Keep the completed profile for the current page. */ }
+        savePatientDetails(readPatientDetails(values));
         view = detailsBack;
         break;
       }
       case "new-case": {
-        const profile = { ...patientDetails, description };
+        const details = patientDetails ?? readPatientDetails(values);
+        const profile = { ...details, description };
         const payload = JSON.stringify(profile);
         if (openingRequest?.payload !== payload) openingRequest = { payload, id: crypto.randomUUID() };
         interview = await request("/api/sessions", "POST", { ...profile, request_id: openingRequest.id });
+        if (!patientDetails) savePatientDetails(details);
         sharedCase = null;
         await showInterview();
         openingRequest = null;
@@ -489,9 +551,22 @@ app.addEventListener("keydown", (event) => {
   if (!pending && !event.repeat) field.form.requestSubmit();
 });
 
+app.addEventListener("invalid", (event) => {
+  const field = event.target;
+  const errorKey = field.matches('form[data-form="new-case"] [name="age"]') ? "doctorAgeRange"
+    : field.matches('form[data-form="new-case"] [name="weight_kg"]') ? "weightInvalid"
+      : field.matches('form:is([data-form="free-text"], [data-form="option-text"]) [name="text"]') ? "answerRequired" : null;
+  if (!errorKey) return;
+  event.preventDefault();
+  showError(errorKey);
+  field.focus();
+}, true);
+
 app.addEventListener("change", (event) => {
   const field = event.target;
-  if (field.matches('form[data-form="patient-details"] select[name="sex"]')) updatePregnancyField(field.form);
+  if (field.matches('form:is([data-form="patient-details"], [data-form="new-case"]) select[name="sex"]')) {
+    updatePregnancyField(field.form);
+  }
   if (field.matches('form[data-form="multi"] input[name="choice"]')) {
     field.form.querySelector('button[type="submit"]').disabled = !field.form.querySelector('input[name="choice"]:checked');
   }
@@ -545,7 +620,7 @@ function handleAction(event) {
       view = "auth";
       location.replace(`/?lang=${lang}`);
     } else if (action === "home") {
-      view = patientDetails ? "symptoms" : "details";
+      view = "symptoms";
     }
   });
 }

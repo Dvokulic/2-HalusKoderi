@@ -1,4 +1,6 @@
 body { min-height: 100vh; background: radial-gradient(ellipse at 88% 0%, #dceaff, transparent 56%) no-repeat, var(--background); }
+.site-header .header-row { width: calc(100% - 2 * clamp(.75rem, 3vw, 3.5rem)); }
+.landing.container { width: min(92%, 100rem); }
 .landing { padding-block: clamp(1.1rem, 3.5vw, 2.7rem); }
 .hero {
   position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1.08fr .92fr;
