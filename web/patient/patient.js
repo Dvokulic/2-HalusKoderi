@@ -4,7 +4,9 @@ import { qrcode } from "./vendor/qrcode.mjs";
 const app = document.querySelector("#app");
 const notice = document.querySelector("#notice");
 const sharedCopy = await loadSharedCopy();
-let lang = "sk";
+const queryLanguage = new URLSearchParams(location.search).get("lang");
+const requestedLanguage = ["sk", "en"].includes(queryLanguage) ? queryLanguage : null;
+let lang = requestedLanguage ?? sharedCopy?.default?.lang ?? "sk";
 let user;
 let interview;
 let result;
@@ -71,6 +73,8 @@ function button(action, key, secondary = false) {
 }
 
 function render() {
+  const previousForm = view === "home" && app.querySelector('[data-form="new-case"]');
+  const draft = previousForm ? new FormData(previousForm) : null;
   document.documentElement.lang = lang;
   document.querySelector("#disclaimer").textContent = t("disclaimer");
   document.querySelectorAll("[data-language]").forEach((option) => {
@@ -81,6 +85,11 @@ function render() {
   }[view]();
   const mild = view === "result" && result.likely_nothing_serious === true && !isUrgent(result);
   app.innerHTML = `<section class="card"${mild ? ' data-mild-result="true"' : ""}>${content}</section>`;
+  if (draft) {
+    const form = app.querySelector('[data-form="new-case"]');
+    for (const [name, value] of draft) form.elements.namedItem(name).value = value;
+    updatePregnancyField(form);
+  }
 }
 
 function renderAuth() {
@@ -351,15 +360,18 @@ app.addEventListener("submit", (event) => {
   }, form.dataset.form === "auth");
 });
 
-app.addEventListener("change", (event) => {
-  const sex = event.target;
-  if (!sex.matches('form[data-form="new-case"] select[name="sex"]')) return;
-  const field = sex.form.querySelector("[data-pregnancy-field]");
-  const pregnancy = sex.form.elements.pregnancy_status;
-  const visible = sex.value === "F";
+function updatePregnancyField(form) {
+  const field = form.querySelector("[data-pregnancy-field]");
+  const pregnancy = form.elements.pregnancy_status;
+  const visible = form.elements.sex.value === "F";
   field.hidden = !visible;
   pregnancy.disabled = !visible;
   if (!visible) pregnancy.value = "";
+}
+
+app.addEventListener("change", (event) => {
+  const sex = event.target;
+  if (sex.matches('form[data-form="new-case"] select[name="sex"]')) updatePregnancyField(sex.form);
 });
 
 app.addEventListener("click", (event) => {
@@ -413,7 +425,7 @@ try {
   const response = await fetch("/api/me");
   if (response.ok) {
     const account = await response.json();
-    lang = account.lang;
+    lang = requestedLanguage ?? account.lang;
     if (account.role === "patient") {
       user = account;
       view = "home";
