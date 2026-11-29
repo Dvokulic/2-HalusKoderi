@@ -80,6 +80,28 @@ footer { padding-top: .65rem; border-top: 1px solid var(--line); }
   .card form:is([data-form="free-text"], [data-form="option-text"]) { background: #f6f8f0; }
   .result-entry, .history-entry { background: #f8faf3; }
 }
+@media (min-width: 900px) {
+  #app:has(> .card > p.question[aria-live]) { width: min(1080px, calc(100% - 2.5rem)); }
+  .card:has(> p.question[aria-live]) {
+    --portrait-inset: clamp(1.35rem, 3vw, 2.2rem);
+    --portrait-width: clamp(185px, 24vw, 275px);
+    position: relative;
+    min-height: 29rem;
+    padding-inline-start: calc(var(--portrait-width) + var(--portrait-inset) + clamp(1.3rem, 3vw, 2.6rem));
+  }
+  .card:has(> p.question[aria-live])::before {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--portrait-inset);
+    inset-inline-start: var(--portrait-inset);
+    inline-size: var(--portrait-width);
+    block-size: min(34rem, calc(100% - var(--portrait-inset) - var(--portrait-inset)));
+    border: 1px solid #bfd6c4;
+    border-radius: 17px;
+    background: #b3cebf url("./landing-doctor.png") center 55% / auto 104% no-repeat;
+    pointer-events: none;
+  }
+}
 @media (max-width: 440px) {
   .site-header { min-height: 66px; gap: .5rem; }
   .site-header nav { flex-wrap: nowrap; }
