@@ -607,6 +607,9 @@ def _treatment_references(disease_id: str, profile: dict, lang: str, triage: str
                       "not_for": sub.get("not_for", []), "cautions": sub.get("cautions", []),
                       "side_effects": sub.get("side_effects"), "dispensing": sub.get("dispensing", "unknown"),
                       "leaflet_url": sub.get("leaflet_url"), "source_url": sub.get("source_url"),
+                      "dosing": sub.get(f"dosing_{lang}") or sub.get("dosing_en"),
+                      "dispensing_note": sub.get(f"dispensing_note_{lang}") or sub.get("dispensing_note_en"),
+                      "leaflet_note": sub.get(f"leaflet_note_{lang}") or sub.get("leaflet_note_en"),
                       "profile_checks": checks})
     return {**base, "status": "reviewed" if items else "no_reviewed_entry", "items": items,
             "purpose": condition.get(f"purpose_{lang}") or condition.get("purpose_en"),

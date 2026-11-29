@@ -1,0 +1,545 @@
+{
+  "_meta": {
+    "scope": "Non-prescription symptom relief (4 active substances, INN) for 7 common respiratory conditions. Minimal first step of ziadosti/0342 and 0353.",
+    "sources_checked": "2026-11-29",
+    "disclaimer_en": "Symptom relief only, not a cure. Educational prototype, not a medical device. A doctor or pharmacist decides whether a medicine suits you. Read the leaflet before use. Urgent symptoms (trouble breathing, chest pain, confusion): call 112.",
+    "disclaimer_sk": "Len úľava od príznakov, nie liečba príčiny. Edukačný prototyp, nie zdravotnícka pomôcka. O vhodnosti lieku rozhoduje lekár alebo lekárnik. Pred použitím si prečítajte príbalový leták. Pri urgentných príznakoch (ťažké dýchanie, bolesť na hrudi, zmätenosť) volajte 112.",
+    "not_covered_en": "Prescription treatments are not included yet (planned).",
+    "not_covered_sk": "Lieky na predpis zatiaľ nie sú zahrnuté (plánované).",
+    "sukl_snapshot": {
+      "file": "zoznam_liekov.xlsx",
+      "date": "2026-11-02",
+      "url": "https://www.sukl.sk/verejne/Zoznam_liekov/zoznam_liekov_aktualny.zip",
+      "dispensing_codes": {
+        "R": "prescription",
+        "F": "not bound to a prescription",
+        "Rx": "prescription, restricted prescribing",
+        "Rb": "special prescription form (blue stripe)",
+        "--": "unknown"
+      }
+    },
+    "refresh": "python scripts/data_otc_refs.py --xlsx <unzipped>/zoznam_liekov.xlsx --date YYYY-MM-DD"
+  },
+  "substances": {
+    "paracetamol": {
+      "inn": "paracetamol",
+      "atc": "N02BE01",
+      "name_en": "Paracetamol",
+      "name_sk": "Paracetamol",
+      "use_en": "Painkiller that lowers fever and eases aches, headache and sore throat in colds and flu.",
+      "use_sk": "Liek proti bolesti, ktorý znižuje horúčku a zmierňuje bolesti, bolesť hlavy a hrdla pri prechladnutí a chrípke.",
+      "for_whom_en": "Most adults (the source covers adults aged 18 and over). Children need child products; the leaflet and a pharmacist say which.",
+      "for_whom_sk": "Väčšina dospelých (zdroj sa týka dospelých od 18 rokov). Deti potrebujú detské lieky; ktoré, uvádza leták a poradí lekárnik.",
+      "for_whom_source_url": "https://www.nhs.uk/medicines/paracetamol-for-adults/",
+      "not_for": [
+        {
+          "en": "Had an allergic reaction to paracetamol before: do not use.",
+          "sk": "Alergická reakcia na paracetamol v minulosti: nepoužívať.",
+          "source_url": "https://www.nhs.uk/medicines/paracetamol-for-adults/"
+        },
+        {
+          "en": "Liver or kidney disease, alcohol dependence or binge drinking: ask a doctor or pharmacist first.",
+          "sk": "Ochorenie pečene alebo obličiek, závislosť od alkoholu alebo nárazové pitie: najprv sa poraďte s lekárom alebo lekárnikom.",
+          "source_url": "https://www.nhs.uk/medicines/paracetamol-for-adults/"
+        },
+        {
+          "en": "Taking blood thinners such as warfarin, anti-sickness medicines or the antibiotic flucloxacillin: ask a pharmacist first.",
+          "sk": "Užívanie liekov na riedenie krvi (napr. warfarín), liekov proti vracaniu alebo antibiotika flukloxacilín: najprv sa poraďte s lekárnikom.",
+          "source_url": "https://www.nhs.uk/medicines/paracetamol-for-adults/"
+        }
+      ],
+      "cautions": [
+        {
+          "en": "Do not combine with other products that contain paracetamol, such as cold and flu remedies; too much can damage the liver.",
+          "sk": "Nekombinujte s inými liekmi s paracetamolom, napr. liekmi na prechladnutie a chrípku; predávkovanie môže poškodiť pečeň.",
+          "source_url": "https://www.nhs.uk/medicines/paracetamol-for-adults/"
+        },
+        {
+          "en": "If you took more than the leaflet allows, get medical advice even if you feel well.",
+          "sk": "Ak ste užili viac, ako dovoľuje leták, vyhľadajte lekársku pomoc aj vtedy, keď sa cítite dobre.",
+          "source_url": "https://www.nhs.uk/medicines/paracetamol-for-adults/"
+        },
+        {
+          "en": "Do not use it for more than a few days without a doctor's advice (the source says 3 days).",
+          "sk": "Bez porady s lekárom ho neužívajte dlhšie ako niekoľko dní (zdroj uvádza 3 dni).",
+          "source_url": "https://www.nhs.uk/medicines/paracetamol-for-adults/"
+        }
+      ],
+      "side_effects": {
+        "common": [
+          {
+            "en": "Side effects are very rare when it is taken as directed.",
+            "sk": "Pri užívaní podľa letáka sú vedľajšie účinky veľmi zriedkavé."
+          }
+        ],
+        "stop_and_seek_help": [
+          {
+            "en": "Allergic reaction: swollen throat or tongue, itchy raised rash, difficulty breathing.",
+            "sk": "Alergická reakcia: opuch hrdla alebo jazyka, svrbivá vyvýšená vyrážka, ťažkosti s dýchaním."
+          },
+          {
+            "en": "Liver problems: nausea, yellow skin or yellow whites of the eyes.",
+            "sk": "Problémy s pečeňou: nevoľnosť, žltá koža alebo žlté bielka očí."
+          },
+          {
+            "en": "Blood problems: bruising easily or nosebleeds.",
+            "sk": "Problémy s krvou: ľahká tvorba modrín alebo krvácanie z nosa."
+          }
+        ],
+        "source_url": "https://www.nhs.uk/medicines/paracetamol-for-adults/"
+      },
+      "source_url": "https://www.nhs.uk/medicines/paracetamol-for-adults/",
+      "dosing_en": "Dose as directed on the leaflet.",
+      "dosing_sk": "Dávkovanie podľa príbalového letáka.",
+      "dispensing": "non_prescription",
+      "dispensing_raw": "F",
+      "dispensing_note_en": "Available without prescription in at least one registered package (ŠÚKL, 2026-11-02); other packages may need a prescription.",
+      "dispensing_note_sk": "Bez lekárskeho predpisu dostupný aspoň v jednom registrovanom balení (ŠÚKL, 2026-11-02); iné balenia môžu byť na predpis.",
+      "leaflet_url": null,
+      "leaflet_note_en": "The official leaflet of this package could not be linked automatically (the ŠÚKL product page refuses automated requests). Read the leaflet in the box or look the package up in the ŠÚKL register.",
+      "leaflet_note_sk": "Oficiálny príbalový leták tohto balenia sa nepodarilo automaticky prelinkovať (stránka lieku na ŠÚKL odmieta automatické požiadavky). Prečítajte si leták v balení alebo vyhľadajte balenie v registri ŠÚKL.",
+      "registry": {
+        "sukl_code": "4899C",
+        "name": "Paracetamol Dr.Max 500 mg",
+        "package": "tbl 10x500 mg (blis.PVC/PVDC/Al)",
+        "atc": "N02BE01",
+        "dispensing_raw": "F",
+        "f_packages": 85,
+        "r_packages": 68,
+        "other_packages": 0,
+        "lookup_url": "https://www.sukl.sk/pre-verejnost-pacientov-a-media/sluzby-pre-verejnost/vyhladavanie-liekov-a-zdravotnickych-pomocok"
+      },
+      "sk_reviewed": false
+    },
+    "ibuprofen": {
+      "inn": "ibuprofen",
+      "atc": "M01AE01",
+      "name_en": "Ibuprofen",
+      "name_sk": "Ibuprofén",
+      "use_en": "Anti-inflammatory painkiller (NSAID) that eases pain and lowers fever.",
+      "use_sk": "Protizápalový liek proti bolesti (NSAID), ktorý zmierňuje bolesť a znižuje horúčku.",
+      "for_whom_en": "Most adults (the source covers adults aged 18 and over). Children need child products; the leaflet and a pharmacist say which. If paracetamol is suitable, the source suggests trying it first.",
+      "for_whom_sk": "Väčšina dospelých (zdroj sa týka dospelých od 18 rokov). Deti potrebujú detské lieky; ktoré, uvádza leták a poradí lekárnik. Ak je vhodný paracetamol, zdroj odporúča skúsiť najprv ten.",
+      "for_whom_source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/",
+      "not_for": [
+        {
+          "en": "Allergic reaction to ibuprofen, aspirin or another NSAID before: do not use.",
+          "sk": "Alergická reakcia na ibuprofén, aspirín alebo iné NSAID v minulosti: nepoužívať.",
+          "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+        },
+        {
+          "en": "Stomach ulcer now or in the past, blood clotting problems, or a past stroke: ask a doctor first.",
+          "sk": "Žalúdočný vred teraz alebo v minulosti, poruchy zrážania krvi alebo prekonaná mozgová príhoda: najprv sa poraďte s lekárom.",
+          "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+        },
+        {
+          "en": "Heart, liver or kidney disease, asthma or allergies, or chickenpox: ask a doctor or pharmacist first.",
+          "sk": "Ochorenie srdca, pečene alebo obličiek, astma alebo alergie, alebo ovčie kiahne: najprv sa poraďte s lekárom alebo lekárnikom.",
+          "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+        },
+        {
+          "en": "Pregnancy or trying to get pregnant: avoid unless a doctor or pharmacist advises it; breastfeeding: ask first.",
+          "sk": "Tehotenstvo alebo snaha otehotnieť: nepoužívať, ak to neodporučí lekár alebo lekárnik; dojčenie: najprv sa poraďte.",
+          "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+        },
+        {
+          "en": "Taking blood thinners, steroids, antidepressants or blood pressure medicines: ask a pharmacist first.",
+          "sk": "Užívanie liekov na riedenie krvi, steroidov, antidepresív alebo liekov na tlak: najprv sa poraďte s lekárnikom.",
+          "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+        }
+      ],
+      "cautions": [
+        {
+          "en": "Use the smallest amount for the shortest time; do not combine with other NSAIDs such as aspirin or naproxen.",
+          "sk": "Užívajte čo najmenej a čo najkratšie; nekombinujte s inými NSAID, napr. aspirínom alebo naproxénom.",
+          "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+        },
+        {
+          "en": "Stomach ulcer or bleeding history, kidney disease or pregnancy: ask a doctor or pharmacist before using it.",
+          "sk": "Vred alebo krvácanie zo žalúdka v minulosti, ochorenie obličiek alebo tehotenstvo: pred použitím sa poraďte s lekárom alebo lekárnikom.",
+          "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+        },
+        {
+          "en": "See a doctor if the pain gets worse or does not go away.",
+          "sk": "Ak sa bolesť zhoršuje alebo neustupuje, choďte k lekárovi.",
+          "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+        }
+      ],
+      "side_effects": {
+        "common": [
+          {
+            "en": "Indigestion or stomach ache",
+            "sk": "Tráviace ťažkosti alebo bolesť brucha"
+          },
+          {
+            "en": "Nausea or vomiting",
+            "sk": "Nevoľnosť alebo vracanie"
+          },
+          {
+            "en": "Headache or dizziness",
+            "sk": "Bolesť hlavy alebo závrat"
+          },
+          {
+            "en": "Rash",
+            "sk": "Vyrážka"
+          },
+          {
+            "en": "Diarrhoea or constipation",
+            "sk": "Hnačka alebo zápcha"
+          }
+        ],
+        "stop_and_seek_help": [
+          {
+            "en": "Signs of stomach bleeding or ulcer: tummy pain, vomiting blood, black tar-like stool, pale skin, breathlessness.",
+            "sk": "Známky krvácania alebo vredu žalúdka: bolesť brucha, vracanie krvi, čierna dechtovitá stolica, bledosť, dýchavica."
+          },
+          {
+            "en": "Allergic reaction: swollen throat or tongue, itchy raised rash, difficulty breathing.",
+            "sk": "Alergická reakcia: opuch hrdla alebo jazyka, svrbivá vyvýšená vyrážka, ťažkosti s dýchaním."
+          },
+          {
+            "en": "Kidney problems: blood in urine, swollen ankles, feet or hands, breathlessness.",
+            "sk": "Problémy s obličkami: krv v moči, opuch členkov, chodidiel alebo rúk, dýchavica."
+          }
+        ],
+        "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/"
+      },
+      "source_url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/",
+      "dosing_en": "Dose as directed on the leaflet.",
+      "dosing_sk": "Dávkovanie podľa príbalového letáka.",
+      "dispensing": "non_prescription",
+      "dispensing_raw": "F",
+      "dispensing_note_en": "Available without prescription in at least one registered package (ŠÚKL, 2026-11-02); other packages may need a prescription.",
+      "dispensing_note_sk": "Bez lekárskeho predpisu dostupný aspoň v jednom registrovanom balení (ŠÚKL, 2026-11-02); iné balenia môžu byť na predpis.",
+      "leaflet_url": null,
+      "leaflet_note_en": "The official leaflet of this package could not be linked automatically (the ŠÚKL product page refuses automated requests). Read the leaflet in the box or look the package up in the ŠÚKL register.",
+      "leaflet_note_sk": "Oficiálny príbalový leták tohto balenia sa nepodarilo automaticky prelinkovať (stránka lieku na ŠÚKL odmieta automatické požiadavky). Prečítajte si leták v balení alebo vyhľadajte balenie v registri ŠÚKL.",
+      "registry": {
+        "sukl_code": "48225",
+        "name": "Ibuprofen 400 STADA",
+        "package": "tbl flm 20x400 mg (blis.PVC/Al)",
+        "atc": "M01AE01",
+        "dispensing_raw": "F",
+        "f_packages": 285,
+        "r_packages": 59,
+        "other_packages": 0,
+        "lookup_url": "https://www.sukl.sk/pre-verejnost-pacientov-a-media/sluzby-pre-verejnost/vyhladavanie-liekov-a-zdravotnickych-pomocok"
+      },
+      "sk_reviewed": false
+    },
+    "oxymetazoline": {
+      "inn": "oxymetazoline",
+      "atc": "R01AA05",
+      "name_en": "Oxymetazoline (nasal spray)",
+      "name_sk": "Oxymetazolín (nosový sprej)",
+      "use_en": "Decongestant nasal spray that shrinks swelling in the nose and eases a blocked nose and sinus pressure.",
+      "use_sk": "Nosový sprej proti opuchu sliznice, ktorý uvoľňuje upchatý nos a tlak v prinosových dutinách.",
+      "for_whom_en": "Adults and children aged 6 and over; children aged 6 to 12 only with adult supervision, under 6 only if a doctor recommends it.",
+      "for_whom_sk": "Dospelí a deti od 6 rokov; deti od 6 do 12 rokov len pod dohľadom dospelého, deti do 6 rokov len na odporúčanie lekára.",
+      "for_whom_source_url": "https://medlineplus.gov/druginfo/meds/a608026.html",
+      "not_for": [
+        {
+          "en": "Pregnancy: do not use decongestants; a doctor or pharmacist can suggest something else. Breastfeeding: ask first.",
+          "sk": "Tehotenstvo: dekongestíva nepoužívať, lekár alebo lekárnik odporučí inú možnosť. Dojčenie: najprv sa poraďte.",
+          "source_url": "https://www.nhs.uk/medicines/decongestants/"
+        },
+        {
+          "en": "High blood pressure, heart disease, diabetes, glaucoma, thyroid problems or an enlarged prostate: ask a doctor or pharmacist first.",
+          "sk": "Vysoký krvný tlak, ochorenie srdca, cukrovka, glaukóm, ochorenie štítnej žľazy alebo zväčšená prostata: najprv sa poraďte s lekárom alebo lekárnikom.",
+          "source_url": "https://www.nhs.uk/medicines/decongestants/"
+        },
+        {
+          "en": "Taking or recently stopped MAO-inhibitor antidepressants, or taking any other medicines: tell a doctor or pharmacist first.",
+          "sk": "Užívanie (aj nedávno ukončené) antidepresív typu inhibítorov MAO alebo iných liekov: najprv to povedzte lekárovi alebo lekárnikovi.",
+          "source_url": "https://medlineplus.gov/druginfo/meds/a608026.html"
+        }
+      ],
+      "cautions": [
+        {
+          "en": "Use only for a few days (the source says no longer than 3 days); longer use can make the blocked nose worse.",
+          "sk": "Používajte len niekoľko dní (zdroj uvádza najviac 3 dni); dlhšie používanie môže upchatý nos zhoršiť.",
+          "source_url": "https://medlineplus.gov/druginfo/meds/a608026.html"
+        },
+        {
+          "en": "Do not use more than one decongestant at a time; many cold medicines already contain one.",
+          "sk": "Nepoužívajte naraz viac ako jedno dekongestívum; mnohé lieky na prechladnutie ho už obsahujú.",
+          "source_url": "https://www.nhs.uk/medicines/decongestants/"
+        },
+        {
+          "en": "If symptoms do not improve after a few days, stop and see a doctor.",
+          "sk": "Ak sa príznaky po niekoľkých dňoch nezlepšia, prestaňte a choďte k lekárovi.",
+          "source_url": "https://medlineplus.gov/druginfo/meds/a608026.html"
+        }
+      ],
+      "side_effects": {
+        "common": [
+          {
+            "en": "Burning, stinging or dryness in the nose",
+            "sk": "Pálenie, štípanie alebo suchosť v nose"
+          },
+          {
+            "en": "Sneezing or more nasal discharge",
+            "sk": "Kýchanie alebo viac výtoku z nosa"
+          },
+          {
+            "en": "Headache, dizziness or nausea",
+            "sk": "Bolesť hlavy, závrat alebo nevoľnosť"
+          },
+          {
+            "en": "Nervousness or trouble sleeping",
+            "sk": "Nervozita alebo problémy so spánkom"
+          }
+        ],
+        "stop_and_seek_help": [
+          {
+            "en": "Fast or slow heartbeat: call a doctor straight away.",
+            "sk": "Rýchly alebo pomalý tlkot srdca: hneď volajte lekára."
+          }
+        ],
+        "source_url": "https://medlineplus.gov/druginfo/meds/a608026.html"
+      },
+      "source_url": "https://medlineplus.gov/druginfo/meds/a608026.html",
+      "dosing_en": "Dose as directed on the leaflet.",
+      "dosing_sk": "Dávkovanie podľa príbalového letáka.",
+      "dispensing": "non_prescription",
+      "dispensing_raw": "F",
+      "dispensing_note_en": "Available without prescription in at least one registered package (ŠÚKL, 2026-11-02); other packages may need a prescription.",
+      "dispensing_note_sk": "Bez lekárskeho predpisu dostupný aspoň v jednom registrovanom balení (ŠÚKL, 2026-11-02); iné balenia môžu byť na predpis.",
+      "leaflet_url": null,
+      "leaflet_note_en": "The official leaflet of this package could not be linked automatically (the ŠÚKL product page refuses automated requests). Read the leaflet in the box or look the package up in the ŠÚKL register.",
+      "leaflet_note_sk": "Oficiálny príbalový leták tohto balenia sa nepodarilo automaticky prelinkovať (stránka lieku na ŠÚKL odmieta automatické požiadavky). Prečítajte si leták v balení alebo vyhľadajte balenie v registri ŠÚKL.",
+      "registry": {
+        "sukl_code": "45418",
+        "name": "Nasivin 0,05 %",
+        "package": "aer nao 1x10 ml (fľ.PE)",
+        "atc": "R01AA05",
+        "dispensing_raw": "F",
+        "f_packages": 10,
+        "r_packages": 0,
+        "other_packages": 0,
+        "lookup_url": "https://www.sukl.sk/pre-verejnost-pacientov-a-media/sluzby-pre-verejnost/vyhladavanie-liekov-a-zdravotnickych-pomocok"
+      },
+      "sk_reviewed": false
+    },
+    "cetirizine": {
+      "inn": "cetirizine",
+      "atc": "R06AE07",
+      "name_en": "Cetirizine",
+      "name_sk": "Cetirizín",
+      "use_en": "Antihistamine that eases hay fever symptoms such as sneezing, a runny or itchy nose and itchy eyes.",
+      "use_sk": "Antihistaminikum, ktoré zmierňuje príznaky sennej nádchy, napr. kýchanie, výtok alebo svrbenie nosa a svrbenie očí.",
+      "for_whom_en": "Most adults. Children aged 6 and over can use tablets or liquid bought from pharmacies; younger children only liquid, aged 1 only on a doctor's prescription.",
+      "for_whom_sk": "Väčšina dospelých. Deti od 6 rokov môžu užívať tablety alebo sirup z lekárne; mladšie deti len sirup, v 1 roku len na predpis lekára.",
+      "for_whom_source_url": "https://www.nhs.uk/medicines/cetirizine/who-can-and-cannot-take-cetirizine/",
+      "not_for": [
+        {
+          "en": "Allergic reaction to cetirizine or another medicine before, or allergy to food additives: tell a doctor or pharmacist first.",
+          "sk": "Alergická reakcia na cetirizín alebo iný liek v minulosti, alebo alergia na potravinové prídavné látky: najprv to povedzte lekárovi alebo lekárnikovi.",
+          "source_url": "https://www.nhs.uk/medicines/cetirizine/who-can-and-cannot-take-cetirizine/"
+        },
+        {
+          "en": "Kidney failure, epilepsy or risk of seizures, or difficulty passing urine: ask a doctor first.",
+          "sk": "Zlyhanie obličiek, epilepsia alebo riziko kŕčov, alebo ťažkosti s močením: najprv sa poraďte s lekárom.",
+          "source_url": "https://www.nhs.uk/medicines/cetirizine/who-can-and-cannot-take-cetirizine/"
+        },
+        {
+          "en": "Pregnant, trying to get pregnant or breastfeeding: tell your doctor first.",
+          "sk": "Tehotenstvo, snaha otehotnieť alebo dojčenie: najprv to povedzte lekárovi.",
+          "source_url": "https://www.nhs.uk/medicines/cetirizine/pregnancy-breastfeeding-and-fertility-while-taking-cetirizine/"
+        },
+        {
+          "en": "Planned allergy test: it can affect the result, so you may need to stop it beforehand.",
+          "sk": "Plánovaný alergologický test: môže ovplyvniť výsledok, preto ho možno bude treba vopred vysadiť.",
+          "source_url": "https://www.nhs.uk/medicines/cetirizine/who-can-and-cannot-take-cetirizine/"
+        }
+      ],
+      "cautions": [
+        {
+          "en": "It can make some people sleepy; do not drive or cycle if it does.",
+          "sk": "U niektorých ľudí spôsobuje ospalosť; vtedy nešoférujte ani nebicyklujte.",
+          "source_url": "https://www.nhs.uk/medicines/cetirizine/about-cetirizine/"
+        },
+        {
+          "en": "Planned allergy test: tell the doctor, because it can affect the result.",
+          "sk": "Plánovaný alergologický test: povedzte to lekárovi, lebo môže ovplyvniť výsledok.",
+          "source_url": "https://www.nhs.uk/medicines/cetirizine/who-can-and-cannot-take-cetirizine/"
+        }
+      ],
+      "side_effects": {
+        "common": [
+          {
+            "en": "Feeling sleepy or tired",
+            "sk": "Ospalosť alebo únava"
+          },
+          {
+            "en": "Headache",
+            "sk": "Bolesť hlavy"
+          },
+          {
+            "en": "Dry mouth",
+            "sk": "Sucho v ústach"
+          },
+          {
+            "en": "Nausea or dizziness",
+            "sk": "Nevoľnosť alebo závrat"
+          },
+          {
+            "en": "Diarrhoea or sore throat",
+            "sk": "Hnačka alebo bolesť hrdla"
+          }
+        ],
+        "stop_and_seek_help": [
+          {
+            "en": "Bruising more easily or bleeding that takes longer to stop: call a doctor straight away.",
+            "sk": "Ľahšia tvorba modrín alebo krvácanie, ktoré sa dlhšie zastavuje: hneď volajte lekára."
+          },
+          {
+            "en": "Swollen lips, mouth, tongue or throat, or struggling to breathe or swallow: call 112 now.",
+            "sk": "Opuch pier, úst, jazyka alebo hrdla, alebo ťažkosti s dýchaním či prehĺtaním: hneď volajte 112."
+          }
+        ],
+        "source_url": "https://www.nhs.uk/medicines/cetirizine/side-effects-of-cetirizine/"
+      },
+      "source_url": "https://www.nhs.uk/medicines/cetirizine/",
+      "dosing_en": "Dose as directed on the leaflet.",
+      "dosing_sk": "Dávkovanie podľa príbalového letáka.",
+      "dispensing": "non_prescription",
+      "dispensing_raw": "F",
+      "dispensing_note_en": "Available without prescription in at least one registered package (ŠÚKL, 2026-11-02); other packages may need a prescription.",
+      "dispensing_note_sk": "Bez lekárskeho predpisu dostupný aspoň v jednom registrovanom balení (ŠÚKL, 2026-11-02); iné balenia môžu byť na predpis.",
+      "leaflet_url": null,
+      "leaflet_note_en": "The official leaflet of this package could not be linked automatically (the ŠÚKL product page refuses automated requests). Read the leaflet in the box or look the package up in the ŠÚKL register.",
+      "leaflet_note_sk": "Oficiálny príbalový leták tohto balenia sa nepodarilo automaticky prelinkovať (stránka lieku na ŠÚKL odmieta automatické požiadavky). Prečítajte si leták v balení alebo vyhľadajte balenie v registri ŠÚKL.",
+      "registry": {
+        "sukl_code": "92357",
+        "name": "Cetirizine Sandoz 10 mg",
+        "package": "tbl flm 7x10 mg (blis.PVC/Al)",
+        "atc": "R06AE07",
+        "dispensing_raw": "F",
+        "f_packages": 18,
+        "r_packages": 87,
+        "other_packages": 0,
+        "lookup_url": "https://www.sukl.sk/pre-verejnost-pacientov-a-media/sluzby-pre-verejnost/vyhladavanie-liekov-a-zdravotnickych-pomocok"
+      },
+      "sk_reviewed": false
+    }
+  },
+  "conditions": {
+    "influenza": {
+      "substances": [
+        "paracetamol",
+        "ibuprofen"
+      ],
+      "substance_sources": {
+        "paracetamol": "https://www.nhs.uk/conditions/flu/",
+        "ibuprofen": "https://www.nhs.uk/conditions/flu/"
+      },
+      "purpose_en": "Symptom relief only: fever, aches and pains.",
+      "purpose_sk": "Len úľava od príznakov: horúčka, bolesti tela.",
+      "non_drug": [],
+      "source_url": "https://www.nhs.uk/conditions/flu/"
+    },
+    "urti": {
+      "substances": [
+        "paracetamol",
+        "ibuprofen",
+        "oxymetazoline"
+      ],
+      "substance_sources": {
+        "paracetamol": "https://medlineplus.gov/commoncold.html",
+        "ibuprofen": "https://medlineplus.gov/commoncold.html",
+        "oxymetazoline": "https://www.nhs.uk/medicines/decongestants/"
+      },
+      "purpose_en": "Symptom relief only: fever, aches, sore throat and a blocked nose.",
+      "purpose_sk": "Len úľava od príznakov: horúčka, bolesti, bolesť hrdla a upchatý nos.",
+      "non_drug": [
+        {
+          "en": "Saline nose drops, spray or rinse (salt water, not a medicine) can ease a blocked nose.",
+          "sk": "Fyziologický roztok do nosa (kvapky, sprej alebo výplach, nie liek) môže uvoľniť upchatý nos.",
+          "source_url": "https://medlineplus.gov/commoncold.html"
+        }
+      ],
+      "source_url": "https://medlineplus.gov/commoncold.html"
+    },
+    "viral_pharyngitis": {
+      "substances": [
+        "paracetamol",
+        "ibuprofen"
+      ],
+      "substance_sources": {
+        "paracetamol": "https://medlineplus.gov/sorethroat.html",
+        "ibuprofen": "https://medlineplus.gov/sorethroat.html"
+      },
+      "purpose_en": "Symptom relief only: sore throat pain and fever.",
+      "purpose_sk": "Len úľava od príznakov: bolesť hrdla a horúčka.",
+      "non_drug": [],
+      "source_url": "https://medlineplus.gov/sorethroat.html"
+    },
+    "acute_rhinosinusitis": {
+      "substances": [
+        "paracetamol",
+        "ibuprofen",
+        "oxymetazoline"
+      ],
+      "substance_sources": {
+        "paracetamol": "https://medlineplus.gov/sinusitis.html",
+        "ibuprofen": "https://medlineplus.gov/sinusitis.html",
+        "oxymetazoline": "https://medlineplus.gov/sinusitis.html"
+      },
+      "purpose_en": "Symptom relief only: facial pain, fever and a blocked nose.",
+      "purpose_sk": "Len úľava od príznakov: bolesť tváre, horúčka a upchatý nos.",
+      "non_drug": [
+        {
+          "en": "Saline nose drops, spray or rinse (salt water, not a medicine) can ease a blocked nose.",
+          "sk": "Fyziologický roztok do nosa (kvapky, sprej alebo výplach, nie liek) môže uvoľniť upchatý nos.",
+          "source_url": "https://medlineplus.gov/sinusitis.html"
+        }
+      ],
+      "source_url": "https://medlineplus.gov/sinusitis.html"
+    },
+    "allergic_sinusitis": {
+      "substances": [
+        "cetirizine"
+      ],
+      "substance_sources": {
+        "cetirizine": "https://www.nhs.uk/medicines/cetirizine/about-cetirizine/"
+      },
+      "purpose_en": "Symptom relief only: sneezing, runny or itchy nose and itchy eyes from hay fever.",
+      "purpose_sk": "Len úľava od príznakov: kýchanie, výtok alebo svrbenie nosa a svrbenie očí pri sennej nádche.",
+      "non_drug": [
+        {
+          "en": "Saline nose drops, spray or rinse (salt water, not a medicine) can ease a blocked nose.",
+          "sk": "Fyziologický roztok do nosa (kvapky, sprej alebo výplach, nie liek) môže uvoľniť upchatý nos.",
+          "source_url": "https://medlineplus.gov/hayfever.html"
+        }
+      ],
+      "source_url": "https://medlineplus.gov/hayfever.html"
+    },
+    "bronchitis": {
+      "substances": [
+        "paracetamol"
+      ],
+      "substance_sources": {
+        "paracetamol": "https://medlineplus.gov/acutebronchitis.html"
+      },
+      "purpose_en": "Symptom relief only: fever.",
+      "purpose_sk": "Len úľava od príznakov: horúčka.",
+      "non_drug": [],
+      "source_url": "https://medlineplus.gov/acutebronchitis.html"
+    },
+    "acute_laryngitis": {
+      "substances": [
+        "paracetamol",
+        "ibuprofen"
+      ],
+      "substance_sources": {
+        "paracetamol": "https://medlineplus.gov/ency/article/001385.htm",
+        "ibuprofen": "https://medlineplus.gov/ency/article/001385.htm"
+      },
+      "purpose_en": "Symptom relief only: pain from the accompanying cold.",
+      "purpose_sk": "Len úľava od príznakov: bolesť pri sprievodnom prechladnutí.",
+      "non_drug": [],
+      "source_url": "https://medlineplus.gov/ency/article/001385.htm"
+    }
+  }
+}
